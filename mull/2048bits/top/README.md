@@ -50,7 +50,7 @@ callee-saved register state. The runner also checks D8-D15 preservation with
 
 ```sh
 ./do
-CPU=1 REPS=31 CALLS=200000 RANDOM_CASES=200000 ./do
+CPU=1 REPS=51 CALLS=1000000 RANDOM_CASES=200000 ./do
 CC=cc CPU_FLAGS='-mcpu=cortex-a76' ./do
 ```
 
@@ -72,12 +72,10 @@ assuming one ADD per cycle, and labels its cycle counts as estimates.
 
 ## Selected artifact measurement on Pi 5
 
-The selected artifact was measured on December 6, 2026 (Taipei) with
+The selected artifact passed 4,406,540 cases before timing on Pi 5 with
 Linux `6.18.39+rpt-rpi-2712`, GCC 14.2.0-19, GNU Binutils 2.44, and
-glibc 2.41. The exact artifact passed 4,406,540 cases before timing. CPU 1
-used the performance governor at 2.4 GHz, with `throttled=0x0` before and
-after the run. All timing samples used the pinned hardware counter, with
-51 samples of 1,000,000 calls per target.
+glibc 2.41. CPU 1 used the performance governor at 2.4 GHz. Each target
+used 51 samples of 1,000,000 calls and pinned hardware cycles.
 
 | Target | Min cycles/call | Median cycles/call | p90 cycles/call | Median ns/call |
 | --- | ---: | ---: | ---: | ---: |
@@ -85,9 +83,6 @@ after the run. All timing samples used the pinned hardware counter, with
 | C schoolbook | 7230.797 | 7230.814 | 7230.896 | 3014.258 |
 | Empty call | 3.000 | 3.000 | 3.000 | 1.250 |
 
-These numbers come from `./do` in a fresh Pi 5 directory containing only the
-package files. The complete SHA-256 matched before the run. The matched A/B/A
-median was 1,824.853 cycles/call with `__13` controls at 1,831.342 and 1,832.590.
-Native and ARM64 Docker tests passed all 4,406,540 cases and D8-D15 preservation.
-Pi 5 Valgrind 3.24.0 Memcheck reported zero errors for both tests.
-[Archived assembly cycle counts](../README.md#archived-assembly-cycle-counts)
+Pi 5 and arm64 Docker each passed 4,406,540 reference cases and the
+D8-D15 preservation check. Pi 5 Valgrind 3.24.0 Memcheck reported zero
+errors in both tests.

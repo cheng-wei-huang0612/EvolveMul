@@ -38,37 +38,18 @@ estimates cycles from the elapsed time of a dependent integer ADD chain
 using the one-cycle-per-ADD assumption. An invalid hardware sample ends
 the run with an error.
 
-## Verification and measurement
+## Correctness and benchmark
 
-The kernel streams the common Gauss product from scalar Comba columns into
-both NEON output lanes. Two scalar recurrences divide the high halves by 27.
-The native quotient words stay in GPRs through the final additions.
+The selected assembly passed 2,314,247 calls on Raspberry Pi 5 and
+514,247 calls in arm64 Docker. The independent reference checks boundary
+and random inputs, exact aliases, buffer guards, and AAPCS64 register
+preservation.
 
-The selected assembly passed 514,247 calls on Pi 5 and 514,247 calls in
-the ARM64 Docker build with GCC 13.3 and `-march=armv8-a`. The independent
-reference uses four radix-2^32 products and bitwise remainders. It checks
-boundary and sparse inputs, deterministic random inputs, exact aliasing,
-guard words, 8-byte alignment, and the AAPCS64 callee-saved registers.
+The recorded Raspberry Pi 5 result is **708.102 hardware cycles/call**.
+The benchmark uses pinned, unscaled user-mode cycles and includes call and
+loop overhead. These settings run the expanded test suite and a 51-sample
+benchmark.
 
-The long benchmark pins CPU 1 under the performance governor and uses the
-Linux `perf_event_open` pinned, unscaled user-mode core cycle counter.
-Each measurement warms up for 20,000 calls and runs 51 samples of
-1,000,000 calls over 256 deterministic operand sets. Elapsed time uses
-`CLOCK_MONOTONIC_RAW`. The measurements include the wrapper, call, loop
-and operand traversal. The empty call is measured separately.
-
-The isolated package ran on Pi 5 Cortex-A76 r4p1 from 18:19:41 to
-18:20:31 UTC on November 20, 2026. It used Linux
-`6.18.39+rpt-rpi-2712`, GCC 14.2.0-19, GNU Assembler 2.44 and glibc 2.41.
-With `RANDOM_CASES=2000000`, the independent reference, guard, alias and
-register checks passed all **2,314,247 calls** before timing the same
-assembly. The temperature rose from 59.8 to 60.4 °C and both throttle
-readings were zero.
-
-| Target | Min cycles/call | Median cycles/call | p90 cycles/call | Median ns/call |
-| --- | ---: | ---: | ---: | ---: |
-| `__12.opt.e5d8b0cc8964e612.s` | 708.057 | **708.162** | 708.217 | 295.208 |
-| Empty call | 4.000 | 4.000 | 4.000 | 1.667 |
-
-To reproduce the extended run from this directory on Pi 5, use
-`RANDOM_CASES=2000000 CPU=1 REPS=51 CALLS=1000000 ./do`.
+```sh
+RANDOM_CASES=2000000 CPU=1 REPS=51 CALLS=1000000 ./do
+```

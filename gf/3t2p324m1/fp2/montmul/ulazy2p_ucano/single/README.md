@@ -103,4 +103,4 @@ An em dash marks an unavailable measurement.
 | [`__24.opt.2b8c08336412e443.s`](opt/__24.opt.2b8c08336412e443.s) | 256.074 | [93.362557](../../../../../m4-pmu-ulazy2p.csv) |
 | [`__25.opt.276116a508c26650.s`](opt/__25.opt.276116a508c26650.s) | — | [91.576209](../../../../../m4-pmu-ulazy2p.csv) |
 | [`__25.opt.ef1c39b050bc0ff7.s`](opt/__25.opt.ef1c39b050bc0ff7.s) | 255.079 | [90.908355](../../../../../m4-pmu-ulazy2p.csv) |
-| [`__26.opt.889788493107889a.s`](opt/__26.opt.889788493107889a.s) | — | [86.989](top/README.md#apple-m4-p-core-selection) |
+| [`__26.opt.889788493107889a.s`](opt/__26.opt.889788493107889a.s) | — | [86.989](top/README.md#correctness-and-benchmark) |

@@ -64,7 +64,7 @@ An em dash marks an unavailable measurement.
 | [`__7.opt.1f0f96ddba0ad5ae.s`](opt/__7.opt.1f0f96ddba0ad5ae.s) | — | [358.874267](../../../../../m4-pmu-ulazy2p.csv) |
 | [`__8.opt.9434f6851589bba7.s`](opt/__8.opt.9434f6851589bba7.s) | — | [807.488816](../../../../../m4-pmu-ulazy2p.csv) |
 | [`__8.opt.8b4c31b7048f214d.s`](opt/__8.opt.8b4c31b7048f214d.s) | 2037.624 | [795.422101](../../../../../m4-pmu-ulazy2p.csv) |
-| [`__9.opt.8d656f3dc757e98b.s`](opt/__9.opt.8d656f3dc757e98b.s) | 1004.204 | [349.380](top/README.md#apple-m4-p-core-selection) |
+| [`__9.opt.8d656f3dc757e98b.s`](opt/__9.opt.8d656f3dc757e98b.s) | 1004.204 | [349.380](top/README.md#validation-and-hardware-cycle-measurements) |
 | [`__9.opt.54333c1e6515fc8c.s`](opt/__9.opt.54333c1e6515fc8c.s) | — | [358.335720](../../../../../m4-pmu-ulazy2p.csv) |
 | [`__10.opt.b13d0caf9d5b94af.s`](opt/__10.opt.b13d0caf9d5b94af.s) | 1004.656 | [364.538894](../../../../../m4-pmu-ulazy2p.csv) |
 | [`__10.opt.c4346f925a166bd1.s`](opt/__10.opt.c4346f925a166bd1.s) | — | [364.002292](../../../../../m4-pmu-ulazy2p.csv) |

@@ -36,7 +36,7 @@ Hardware columns report independent-call medians or matched measurements.
 
 | Archived assembly | Cortex-A76 hardware cycles/call |
 | --- | ---: |
-| [`__0.opt.d5aefbff15478cc3.s`](opt/__0.opt.d5aefbff15478cc3.s) | [107.338](top/README.md#original-__0-standalone-run) |
+| [`__0.opt.d5aefbff15478cc3.s`](opt/__0.opt.d5aefbff15478cc3.s) | 107.338 |
 | [`__1.opt.f40576646c3c307b.s`](opt/__1.opt.f40576646c3c307b.s) | 90.559 |
 | [`__2.opt.5f01895f065d6372.s`](opt/__2.opt.5f01895f065d6372.s) | 96.833 |
 | [`__3.opt.cd02de28f8ae3e72.s`](opt/__3.opt.cd02de28f8ae3e72.s) | 85.255 |

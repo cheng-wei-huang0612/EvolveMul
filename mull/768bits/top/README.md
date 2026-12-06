@@ -14,9 +14,6 @@ repository and SLOTHY.
 
 The root [`./do`](do) selects Cortex-A76 on AArch64 Linux.
 
-The owning
-[kernel README](../README.md#archived-assembly-cycle-counts) lists per-archive cycle counts.
-
 ```c
 void mul768(uint64_t out[24], const uint64_t a[12], const uint64_t b[12]);
 ```
@@ -70,15 +67,9 @@ rejects multiplexed and zero-running samples. Wall time uses
 `CLOCK_MONOTONIC_RAW`. If the event cannot be opened, the runner reports
 ADD-calibrated cycle estimates with the calibration assumption.
 
-The short qualification ran 31 samples of 200,000 calls and measured
-**299.061** median hardware cycles/call. The matched 51-by-1,000,000 long
-run measured **299.049** for `__22` and **346.097** for the starting `__18`
-control, a **13.59%** reduction.
-
-The independent `top/` copy ran outside the repository on December 4,
-2026 (Taipei). The default runner verified D8–D15 and passed all
-**2,592,940** expanded cases before timing. The saved assembly hash
-matched and throttling was 0x0. Each row uses 51 samples of 1,000,000 calls.
+The selected package passed the D8-D15 check and all 2,592,940 reference
+cases with `RANDOM_CASES=2000000`. Pi 5 CPU 1 recorded hardware cycles for
+51 samples of 1,000,000 calls per target.
 
 | Target | Min cycles/call | Median cycles/call | p90 cycles/call | Median ns/call |
 | --- | ---: | ---: | ---: | ---: |

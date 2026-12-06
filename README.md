@@ -27,11 +27,11 @@ The 505-bit field example computes one product per call with lazy inputs
 and canonical outputs. Each selected archive passed 2,280,614 correctness
 cases in its native environment.
 
-| CPU | Archived assembly | Hardware cycles/call | Measurement |
-| --- | --- | ---: | --- |
-| Cortex-A76 | [`__9.opt.02998e12d1ab9327.s`](gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/opt/__9.opt.02998e12d1ab9327.s) | 564.988 | [Matched median](gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/top/README.md#raspberry-pi-5) |
-| Apple M4 P-core | [`__25.opt.089be702c60e6075.s`](gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/opt/__25.opt.089be702c60e6075.s) | 159.991 | [Geometric mean of matched panels](gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/top/README.md#apple-m4-p-core-selection) |
-| Apple M4 E-core | [`__23.opt.188b4d9380c6b47f.s`](gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/opt/__23.opt.188b4d9380c6b47f.s) | 299.115 | [Standalone median](gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/top/README.md#apple-m4-e-core-selection) |
+| CPU | Archived assembly | Hardware cycles/call |
+| --- | --- | ---: |
+| Cortex-A76 | [`__9.opt.02998e12d1ab9327.s`](gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/opt/__9.opt.02998e12d1ab9327.s) | 564.988 |
+| Apple M4 P-core | [`__25.opt.089be702c60e6075.s`](gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/opt/__25.opt.089be702c60e6075.s) | 159.991 |
+| Apple M4 E-core | [`__23.opt.188b4d9380c6b47f.s`](gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/opt/__23.opt.188b4d9380c6b47f.s) | 299.115 |
 
 ## Run the tests and benchmarks
 

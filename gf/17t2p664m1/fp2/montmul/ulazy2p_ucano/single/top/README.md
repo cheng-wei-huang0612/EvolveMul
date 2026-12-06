@@ -25,83 +25,45 @@ may have identical starts or be disjoint.
 The root [`./do`](do) selects Cortex-A76 on AArch64 Linux.
 On native Apple M4 it selects P-core.
 
-The kernel computes $C=a_0b_0$, $D=a_1b_1$ and
-$E=(a_0+a_1)(b_0+b_1)$. Each base-field product splits at $Y=2^{320}$.
-Two radix-30 SIMD diagonals run alongside the native product of the
-half sums. The fold uses $K=17\cdot2^{24}$ and $KY^2=p+1$.
-Multiplication by $K$ followed by division by $2^{64}$ in the field
-accounts for the Montgomery factor $2^{-704}$. Let $F$ be the folded
-product. The kernel forms $S=2^{32}p+2^{64}-F(D)$ once. Both $F(C)+S$
-and $F(E)-F(C)+S$ are positive for the full lazy input range. The
-$2^{64}$ term provides the unit bias needed after division by one word.
-This removes two sign corrections and 13 instructions. Each three-word
-native leaf retains the second Karatsuba split on its low 128 bits.
-The function has 2,087 instructions.
+## Raspberry Pi 5
 
-On the Pi 5, Debian GCC 14.2.0-19 and GNU Assembler 2.44 built with
-`-mcpu=cortex-a76` on Linux `6.18.39+rpt-rpi-2712`, glibc 2.41.
-The Docker build used Ubuntu GCC 13.3.0 and GNU Assembler 2.42 with
-`-march=armv8-a` in `cesare_ce_dev:arm64` (LinuxKit 6.10.14, glibc
-2.39). Both builds used `-O3 -std=c11 -Wall -Wextra -Werror` and passed
-2,473,478 cases, covering an independent schoolbook and limb-REDC oracle,
-endpoints, single-bit and random inputs, exact aliases, buffer guards,
-and AAPCS64 callee-saved register preservation.
+The runner requires AArch64 Linux with Advanced SIMD, a C11 compiler
+with 128-bit integer support, a GNU-compatible assembler, a POSIX shell,
+and `sha256sum`. Set `CC` or `CPU_FLAGS` to override the compiler or CPU flags.
 
 ```sh
 CPU=1 REPS=51 CALLS=1000000 RANDOM_CASES=2000000 ./do
 ```
 
-On November 22, 2026, a matched comparison held the CPU 1 lock on the
-Pi 5 from 12:36:21 to 12:37:29 UTC. The performance governor held 2.4 GHz
-and the throttle flag was zero at both endpoints. Temperatures were
-60.9 °C and 62.0 °C.
+The Pi 5 and arm64 Docker validation used `-mcpu=cortex-a76` and
+`-march=armv8-a`, respectively. The selected assembly passed
+2,473,478 test cases in each environment. Validation uses an independent C reference and
+checks exact aliases, guard words, and AAPCS64 register preservation.
 
-| Schedule | Min cycles/call | Median cycles/call | p90 cycles/call | Median ns/call |
-| --- | ---: | ---: | ---: | ---: |
-| Previous `__21`, first run | 959.309 | 959.397 | 959.442 | 399.943 |
-| Selected `__23` | 952.148 | **952.346** | 952.416 | 396.992 |
-| Previous `__21`, second run | 959.324 | 959.383 | 959.425 | 399.928 |
+The Pi 5 timings use pinned, unscaled user-mode hardware cycles from
+Linux `perf_event_open`. When the counter cannot open, the runner labels
+estimated cycles separately.
 
-The benchmark uses the pinned, unscaled user-mode hardware CPU-cycle event
-and `CLOCK_MONOTONIC_RAW`. Each run took 51 samples of one million calls
-over 256 deterministic operand pairs after 20,000 warm-up calls. The result
-includes argument traversal, loop, call, wrapper and stores. The empty
-call paired with the selected artifact measured 3.293 median cycles.
-The shared complement saved 7.044 cycles per product, or 0.73%,
-relative to the mean of the two `__21` medians. The direct comparison
-with the opening `__8` measured 1018.656 / 952.325 / 1018.634 cycles
-per call, a reduction of 6.51%.
-
-Isolated copies running the default `./do` passed all 2,473,478 cases
-in both environments. The independent Pi run measured 952.124 /
-952.290 / 952.430 min/median/p90 cycles and 396.972 median ns per call.
-
-Override `CC` or `CPU_FLAGS` for another AArch64 Linux build. If the
-hardware cycle event cannot open, `cortex-a76/speed.c` reports elapsed time and
-an estimated cycle count calibrated by a dependent ADD chain.
+| CPU | Hardware cycles/call |
+| --- | ---: |
+| Cortex-A76 | **952.346** |
 
 ## Apple M4 P-core selection
 
-On native arm64 macOS, `./do` selects
-[__24.opt.2b962bb61d413dc9.s](apple-m4-pcore/__24.opt.2b962bb61d413dc9.s) with full SHA-256
-`2b962bb61d413dc902446895dd2f3c4687b8cbbaea6fcdc0a1b621c1e1451eb7`.
-It passed 2,473,478 native correctness cases, including the existing
-alias, guard-word, and AAPCS64 register tests. The matched PMU panels
-measured 344.629 and 344.584 cycles per call. Their geometric mean was
-**344.606 cycles per call**, saving 11.348% against the opening archive.
-[Archived assembly cycle counts](../README.md#archived-assembly-cycle-counts)
-
-The native runner needs Python 3, Apple Clang with `-mcpu=apple-m4`,
-`otool`, `ld.lld`, and `llvm-objcopy`. It verifies the exact linked kernel
-bytes in the native test and benchmark, then times accepted P-core
-intervals after correctness passes.
+The native runner requires Python 3, Apple Clang with `-mcpu=apple-m4`,
+`otool`, `ld.lld`, and `llvm-objcopy`. It verifies the linked assembly bytes,
+checks correctness, then measures hardware cycles on the P-core PMU.
 
 ```sh
 REPS=51 CALLS=32768 ./do
 ```
 
-The optional
-assembly path selects a different archive with the same entry point.
-`RANDOM_CASES`, `REPS`, and `CALLS` configure the test and timing.
-Set `FEEDBACK=1` to feed each output into the next call in place.
+The native Apple M4 suite passed 2,473,478 test cases.
+
+| CPU | Hardware cycles/call |
+| --- | ---: |
+| Apple M4 P-core | **344.606** |
+
+Set `RANDOM_CASES`, `REPS`, or `CALLS` to change the run size. Set
+`FEEDBACK=1` to feed each output into the next call in place.
 [PMU method](../../../../../../README.md#apple-m4-p-core-pmu-method)

@@ -43,7 +43,7 @@ An em dash marks an unavailable measurement.
 | Archived assembly | Cortex-A76 hardware cycles/call | Apple M4 P-core PMU cycles/call |
 | --- | ---: | ---: |
 | [`__0.opt.a9758c88b2d4fe96.s`](opt/__0.opt.a9758c88b2d4fe96.s) | — | [336.663989](../../../../../m4-pmu-ulazy2p.csv) |
-| [`__0.opt.553b7486ea1f0db4.s`](opt/__0.opt.553b7486ea1f0db4.s) | [957.895](top/README.md#matched-pi-5-results) | [337.360383](../../../../../m4-pmu-ulazy2p.csv) |
+| [`__0.opt.553b7486ea1f0db4.s`](opt/__0.opt.553b7486ea1f0db4.s) | 957.895 | [337.360383](../../../../../m4-pmu-ulazy2p.csv) |
 | [`__1.opt.638e3074219bd52f.s`](opt/__1.opt.638e3074219bd52f.s) | — | [272.292209](../../../../../m4-pmu-ulazy2p.csv) |
 | [`__1.opt.9ef18607419a0eae.s`](opt/__1.opt.9ef18607419a0eae.s) | 894.280 | [270.396355](../../../../../m4-pmu-ulazy2p.csv) |
 | [`__2.opt.911fd5a041762813.s`](opt/__2.opt.911fd5a041762813.s) | 834.053 | [310.465979](../../../../../m4-pmu-ulazy2p.csv) |

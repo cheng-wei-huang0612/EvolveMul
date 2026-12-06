@@ -19,12 +19,14 @@ The public declaration is in `common/field.h`.
 
 The root [`./do`](do) selects Cortex-A76 on AArch64 Linux.
 
+## Validation and performance
+
 Both builds used `-O3 -std=c11 -Wall -Wextra -Werror`.
 
 | Environment | Compiler and assembler | ISA flags | Calls passed |
 | --- | --- | --- | ---: |
-| Raspberry Pi 5 Cortex-A76 r4p1, Linux `6.18.39+rpt-rpi-2712`, glibc 2.41 | Debian GCC 14.2.0-19, GNU Assembler 2.44 | `-mcpu=cortex-a76` | 2,458,543 |
-| `cesare_ce_dev:arm64`, LinuxKit 6.10.14, glibc 2.39 | Ubuntu GCC 13.3.0, GNU Assembler 2.42 | `-march=armv8-a` | 2,458,543 |
+| Raspberry Pi 5 | Debian GCC 14.2.0-19, GNU Assembler 2.44 | `-mcpu=cortex-a76` | 2,458,543 |
+| arm64 Docker | Ubuntu GCC 13.3.0, GNU Assembler 2.42 | `-march=armv8-a` | 2,458,543 |
 
 The reference uses `__uint128_t` schoolbook arithmetic and bitwise
 remainders. It forms four independent products per Fp2 element.
@@ -36,17 +38,14 @@ guards and AAPCS64 callee-saved GPR and D-register checks.
 CPU=1 REPS=51 CALLS=1000000 RANDOM_CASES=2000000 ./do
 ```
 
-The Pi benchmark used CPU 1 with the performance governor and the
-shared CPU 1 lock. Linux `perf_event_open` counted pinned, unscaled
-user-mode `PERF_COUNT_HW_CPU_CYCLES`. Elapsed time used `CLOCK_MONOTONIC_RAW`.
-Each target warmed up for 20,000 calls before 51 samples of one million
-calls over 256 deterministic operand sets. The totals include argument
-traversal, the loop, the call, the AAPCS64 wrapper and stores.
+The Pi 5 timings use pinned, unscaled user-mode hardware cycles from
+Linux `perf_event_open`. When the counter cannot open, the runner labels
+estimated cycles separately.
 
-| Target | Min cycles/call | Median cycles/call | p90 cycles/call | Median ns/call |
-| --- | ---: | ---: | ---: | ---: |
-| `__0.opt.323ce1dfb57cb762.s` | 1698.761 | **1698.863** | 1698.926 | 708.213 |
-| Empty call | 3.250 | 3.305 | 3.357 | 1.377 |
+The benchmark used CPU 1, with 20,000 warm-up calls and 51 samples of
+one million calls over 256 deterministic operand sets. The measurements
+include the function call and benchmark loop overhead.
 
-If the hardware event cannot open, the benchmark reports why and labels
-cycles estimated from a dependent ADD chain separately.
+| CPU | Hardware cycles/call |
+| --- | ---: |
+| Cortex-A76 | **1698.863** |

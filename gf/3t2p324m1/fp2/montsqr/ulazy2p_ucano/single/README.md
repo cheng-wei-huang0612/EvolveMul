@@ -41,7 +41,7 @@ An em dash marks an unavailable measurement.
 | Archived assembly | Cortex-A76 hardware cycles/call | Apple M4 P-core PMU cycles/call |
 | --- | ---: | ---: |
 | [`__0.opt.6e9079eea6367a06.s`](opt/__0.opt.6e9079eea6367a06.s) | — | [129.075481](../../../../../m4-pmu-ulazy2p.csv) |
-| [`__0.opt.5bdf2cff528628eb.s`](opt/__0.opt.5bdf2cff528628eb.s) | [325.082](top/README.md#matched-pi-5-results) | [128.964913](../../../../../m4-pmu-ulazy2p.csv) |
+| [`__0.opt.5bdf2cff528628eb.s`](opt/__0.opt.5bdf2cff528628eb.s) | 325.082 | [128.964913](../../../../../m4-pmu-ulazy2p.csv) |
 | [`__1.opt.9f2ed9d2aa7347e5.s`](opt/__1.opt.9f2ed9d2aa7347e5.s) | — | [79.905091](../../../../../m4-pmu-ulazy2p.csv) |
 | [`__1.opt.fbd7108cbc0f9622.s`](opt/__1.opt.fbd7108cbc0f9622.s) | 290.164 | [78.163778](../../../../../m4-pmu-ulazy2p.csv) |
 | [`__2.opt.fddddd044a6a98db.s`](opt/__2.opt.fddddd044a6a98db.s) | — | [79.529878](../../../../../m4-pmu-ulazy2p.csv) |
@@ -66,5 +66,5 @@ An em dash marks an unavailable measurement.
 | [`__11.opt.92170cef8e0b4f7c.s`](opt/__11.opt.92170cef8e0b4f7c.s) | — | [76.184905](../../../../../m4-pmu-ulazy2p.csv) |
 | [`__12.opt.56c6e0759365984f.s`](opt/__12.opt.56c6e0759365984f.s) | — | [73.553503](../../../../../m4-pmu-ulazy2p.csv) |
 | [`__12.opt.011803990305a443.s`](opt/__12.opt.011803990305a443.s) | — | [72.348759](../../../../../m4-pmu-ulazy2p.csv) |
-| [`__13.opt.110b8ec77529de5e.s`](opt/__13.opt.110b8ec77529de5e.s) | — | [71.916](top/README.md#apple-m4-p-core-selection) |
+| [`__13.opt.110b8ec77529de5e.s`](opt/__13.opt.110b8ec77529de5e.s) | — | [71.916](top/README.md#raspberry-pi-5) |
 | [`__14.opt.c9bf3f3fdd4f5f2c.s`](opt/__14.opt.c9bf3f3fdd4f5f2c.s) | — | 79.915 |

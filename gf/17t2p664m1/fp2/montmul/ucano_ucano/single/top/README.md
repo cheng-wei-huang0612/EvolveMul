@@ -23,27 +23,27 @@ may have identical starts or be disjoint.
 
 The root [`./do`](do) selects Cortex-A76 on AArch64 Linux.
 
-On the Pi 5, Debian GCC 14.2.0-19 and GNU Assembler 2.44 built with
-`-mcpu=cortex-a76` on Linux `6.18.39+rpt-rpi-2712`, glibc 2.41.
-The Docker build used Ubuntu GCC 13.3.0 and GNU Assembler 2.42 with
-`-march=armv8-a` in `cesare_ce_dev:arm64` (LinuxKit 6.10.14, glibc
-2.39). Both builds used `-O3 -std=c11 -Wall -Wextra -Werror` and passed
-2,452,939 cases, covering an independent schoolbook and limb-REDC oracle,
-endpoints, single-bit and random inputs, exact aliases, buffer guards,
-and AAPCS64 callee-saved register preservation.
+## Validation and performance
+
+The Pi 5 and arm64 Docker each passed 2,452,939 cases against the
+independent schoolbook and limb-REDC references. Tests cover boundary
+and random inputs, exact aliases, buffer guards, and AAPCS64 register
+preservation.
 
 ```sh
 CPU=1 REPS=51 CALLS=1000000 RANDOM_CASES=2000000 ./do
 ```
 
-The isolated run on the Pi 5 pinned the benchmark to CPU 1 with the
-performance governor. It measured **1417.278 median cycles/call**
-(1416.583 min, 1417.528 p90) and 590.803 median ns/call. It used the pinned,
-unscaled user-mode hardware CPU-cycle event and `CLOCK_MONOTONIC_RAW`.
-There were 51 samples of one million calls over 256 deterministic operand
-pairs, after 20,000 warm-up calls. The result includes argument traversal,
-loop, call, wrapper and stores. The empty call had a median of 3.330 cycles.
+The Pi 5 timings use pinned, unscaled user-mode hardware cycles from
+Linux `perf_event_open`. When the counter cannot open, the runner labels
+estimated cycles separately.
 
-Override `CC` or `CPU_FLAGS` for another AArch64 Linux build. If the
-hardware cycle event cannot open, `cortex-a76/speed.c` reports elapsed time and
-an estimated cycle count calibrated by a dependent ADD chain.
+The benchmark used 51 samples of one million calls over 256 deterministic
+operand pairs, after 20,000 warm-up calls. Call and loop overhead is included.
+
+| CPU | Hardware cycles/call |
+| --- | ---: |
+| Cortex-A76 | **1417.278** |
+
+Set `CC` or `CPU_FLAGS` to override the compiler or CPU flags.
+The arm64 Docker validation used `CPU_FLAGS=-march=armv8-a`.

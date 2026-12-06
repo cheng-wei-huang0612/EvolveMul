@@ -20,9 +20,8 @@ An optional argument selects another hash-named archive with the same ABI.
   and runs `common/test.c` before building and running `cortex-a76/speed.c`. A build or
   correctness failure exits nonzero. `CPU`, `REPS` and `CALLS` default to
   1, 51 and 1,000,000. It reports pinned, unscaled user hardware cycles per
-  call via `perf_event_open`. When the counter is unavailable, the
-  reported ADD-calibrated cycle estimate uses one dependent ADD per
-  cycle and includes the elapsed ns/call and ADD ns/op.
+  call via `perf_event_open`. When the counter cannot open,
+  the runner labels estimated cycles separately.
 - **arm64 Docker** can run the same correctness suite with
   `TEST_ONLY=1 CPU_FLAGS=-march=armv8-a+simd ./do`.
 - **Apple M4** runs the native correctness suite through the shared
@@ -36,8 +35,11 @@ Each platform uses 2,000,000 deterministic random inputs by default
 (`RANDOM_CASES`), plus edge, alias, register and feedback exercises.
 The package uses temporary build directories.
 
-The selected archive passed 2,001,973 correctness cases per environment.
-The final isolated and matched Pi 5 medians were 580.782 and
-580.850 hardware cycles/call, respectively.
+## Validation and performance
 
-[Archived assembly cycle counts](../README.md#archived-assembly-cycle-counts)
+The selected archive passed 2,001,973 cases on the Pi 5, in arm64 Docker,
+and on Apple M4.
+
+| CPU | Hardware cycles/call |
+| --- | ---: |
+| Cortex-A76 | **580.782** |

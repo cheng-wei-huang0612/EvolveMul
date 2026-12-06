@@ -40,7 +40,7 @@ Hardware columns report independent-call medians or matched measurements.
 | [`__4.opt.bdf27cbd2d013518.s`](opt/__4.opt.bdf27cbd2d013518.s) | 80.002 |
 | [`__5.opt.96979bbd0182f62d.s`](opt/__5.opt.96979bbd0182f62d.s) | 73.752 |
 | [`__6.opt.931d560c66dec0b9.s`](opt/__6.opt.931d560c66dec0b9.s) | 84.626 |
-| [`__7.opt.dead406418478d1e.s`](opt/__7.opt.dead406418478d1e.s) | [72.391](top/README.md#confirmation-after-ten-new-source-variants-2026-11-13-taipei) |
+| [`__7.opt.dead406418478d1e.s`](opt/__7.opt.dead406418478d1e.s) | 72.391 |
 | [`__8.opt.300721da5e468098.s`](opt/__8.opt.300721da5e468098.s) | 76.037 |
 | [`__9.opt.b5db8c931696ee81.s`](opt/__9.opt.b5db8c931696ee81.s) | 85.595 |
 | [`__10.opt.da0fc786e82e0333.s`](opt/__10.opt.da0fc786e82e0333.s) | 85.037 |
@@ -53,8 +53,8 @@ Hardware columns report independent-call medians or matched measurements.
 | [`__17.opt.ea1453b62f42feff.s`](opt/__17.opt.ea1453b62f42feff.s) | 75.835 |
 | [`__17.opt.5a8466237034020a.s`](opt/__17.opt.5a8466237034020a.s) | 73.429 |
 | [`__18.opt.ce6db32ed2db566a.s`](opt/__18.opt.ce6db32ed2db566a.s) | 88.458 |
-| [`__19.opt.f7849ef3eb77997d.s`](opt/__19.opt.f7849ef3eb77997d.s) | [70.264](top/README.md#earlier-__19-after-renewed-performance-search) |
-| [`__20.opt.04d8fdc14b5b5ad0.s`](opt/__20.opt.04d8fdc14b5b5ad0.s) | [64.367](top/README.md#earlier-__20-selection) |
-| [`__21.opt.e1f5eeaec44941e3.s`](opt/__21.opt.e1f5eeaec44941e3.s) | [64.248](top/README.md#earlier-__21-measurement) |
-| [`__22.opt.4f230290d5f38114.s`](opt/__22.opt.4f230290d5f38114.s) | [57.717](top/README.md#earlier-__22-measurement) |
+| [`__19.opt.f7849ef3eb77997d.s`](opt/__19.opt.f7849ef3eb77997d.s) | 70.264 |
+| [`__20.opt.04d8fdc14b5b5ad0.s`](opt/__20.opt.04d8fdc14b5b5ad0.s) | 64.367 |
+| [`__21.opt.e1f5eeaec44941e3.s`](opt/__21.opt.e1f5eeaec44941e3.s) | 64.248 |
+| [`__22.opt.4f230290d5f38114.s`](opt/__22.opt.4f230290d5f38114.s) | 57.717 |
 | [`__23.opt.3c6fdadabdcf07aa.s`](opt/__23.opt.3c6fdadabdcf07aa.s) | [55.553](top/README.md#selected-__23-measurement) |

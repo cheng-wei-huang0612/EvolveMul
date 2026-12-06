@@ -26,8 +26,7 @@ The root [`./do`](do) selects Cortex-A76 on AArch64 Linux.
 On the Pi 5, Debian GCC 14.2.0-19 and GNU Assembler 2.44 built with
 `-mcpu=cortex-a76` on Linux `6.18.39+rpt-rpi-2712`, glibc 2.41.
 The Docker build used Ubuntu GCC 13.3.0 and GNU Assembler 2.42 with
-`-march=armv8-a` in `cesare_ce_dev:arm64` (LinuxKit 6.10.14, glibc
-2.39). Both builds used `-O3 -std=c11 -Wall -Wextra -Werror` and passed
+`-march=armv8-a` in arm64 Docker with glibc 2.39. Both builds used `-O3 -std=c11 -Wall -Wextra -Werror` and passed
 2,260,403 cases, covering an independent schoolbook and limb-REDC oracle,
 endpoints, single-bit and random inputs, exact aliases, buffer guards,
 and AAPCS64 callee-saved register preservation.

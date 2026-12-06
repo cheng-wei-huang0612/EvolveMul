@@ -41,7 +41,7 @@ Hardware columns report independent-call medians or matched measurements.
 
 | Archived assembly | Cortex-A76 hardware cycles/call |
 | --- | ---: |
-| [`__0.opt.8614169725cc1967.s`](opt/__0.opt.8614169725cc1967.s) | [538.564](top/README.md#recorded-validation-and-speed) |
+| [`__0.opt.8614169725cc1967.s`](opt/__0.opt.8614169725cc1967.s) | 538.564 |
 | [`__1.opt.a24d177da6fe48ac.s`](opt/__1.opt.a24d177da6fe48ac.s) | 528.568 |
 | [`__2.opt.8852ffdaffdf40ba.s`](opt/__2.opt.8852ffdaffdf40ba.s) | 503.128 |
 | [`__3.opt.a4ff64a55148f342.s`](opt/__3.opt.a4ff64a55148f342.s) | 478.053 |
@@ -59,5 +59,5 @@ Hardware columns report independent-call medians or matched measurements.
 | [`__13.opt.e2e345d77fc4829f.s`](opt/__13.opt.e2e345d77fc4829f.s) | 424.669 |
 | [`__14.opt.4b1c9d938bbb2db6.s`](opt/__14.opt.4b1c9d938bbb2db6.s) | 412.322 |
 | [`__15.opt.a3cf9ddc882792b7.s`](opt/__15.opt.a3cf9ddc882792b7.s) | [372.256](top/README.md#recorded-validation-and-speed) |
-| [`__15.opt.d76a477b9252911b.s`](opt/__15.opt.d76a477b9252911b.s) | [393.482](top/README.md#recorded-validation-and-speed) |
+| [`__15.opt.d76a477b9252911b.s`](opt/__15.opt.d76a477b9252911b.s) | 393.482 |
 | [`__15.opt.45af2997dcef758e.s`](opt/__15.opt.45af2997dcef758e.s) | 401.008 |

@@ -32,31 +32,37 @@ The runner defaults to `-mcpu=cortex-a76` and builds with
 `-O3 -std=c11 -Wall -Wextra -Werror`. `CC` and `CPU_FLAGS` override the
 compiler and CPU flags. An explicit assembly path can be passed to `do`.
 
+## Benchmark settings
+
+```sh
+./do
+CPU=1 REPS=51 CALLS=1000000 RANDOM_CASES=2000000 ./do
+```
+
+The defaults are CPU 1, 31 samples of 200,000 calls and 200,000 random
+correctness inputs, plus deterministic cases. `REPS` accepts 3–101 and
+`CALLS` accepts at least 1,000.
+
+The Linux benchmark uses pinned, unscaled user-space hardware cycles via
+`perf_event_open`. If opening the event fails, the runner reports the reason
+and labels its ADD-calibrated cycle estimates. An invalid hardware sample
+ends the run with an error.
+
 ## Measurements
 
-The isolated package passed 2,161,412 correctness cases on Pi 5
-with Debian GCC 14.2.0-19, GNU Assembler 2.44, and glibc 2.41 under
-Linux `6.18.39+rpt-rpi-2712`. The run used the independent radix-2^32
-reference, in-place and canonical boundary inputs, guards, ABI checks,
-and `RANDOM_CASES=2000000`. The same artifact passed 361,412 cases in
-`cesare_ce_dev:arm64` under LinuxKit 6.10.14 using GCC 13.3.0, GNU Assembler
-2.42, glibc 2.39, and `-march=armv8-a`.
+The selected package passed **2,161,412 correctness cases** on Pi 5
+using Debian GCC 14.2.0-19, GNU Assembler 2.44, glibc 2.41 and Linux
+`6.18.39+rpt-rpi-2712`. The independent reference uses radix-2^32
+arithmetic. Tests cover boundary cases, aliasing, output guards and
+callee-saved registers.
 
-The 2026-11-20T13:47:32Z to 2026-11-20T13:48:57Z Pi 5 batch used CPU 1,
-the performance governor, and 51 samples of 1,000,000 calls. It used
-the pinned, unscaled user-mode Linux `perf_event_open` CPU-cycle event
-and `CLOCK_MONOTONIC_RAW`. Temperature was 56.5 to 57.1 °C
-and the throttling indicator was `0x0` at both ends. Call, loop, argument
-traversal, stores, arithmetic, and ABI wrapper costs are included.
+An arm64 Docker correctness run passed 361,412 cases with
+GCC 13.3.0, GNU Assembler 2.42, glibc 2.39 and `-march=armv8-a`.
 
-| Exact artifact or benchmark target | Min cycles/call | Median cycles/call | p90 cycles/call | Median ns/call |
+The Pi 5 benchmark used CPU 1 and 51 samples of 1,000,000 calls.
+Results include call, loop and store costs.
+
+| Exact artifact or benchmark target | Min hardware cycles/call | Median hardware cycles/call | p90 hardware cycles/call | Median ns/call |
 | --- | ---: | ---: | ---: | ---: |
-| `__0.opt.ded04cdb44c2a1bd.s` before | 305.776 | 306.080 | 306.152 | 127.588 |
 | `__10.opt.f234d0cd6b3402de.s` | 156.772 | 157.630 | 158.093 | 65.701 |
-| `__0.opt.ded04cdb44c2a1bd.s` after | 305.531 | 305.973 | 306.207 | 127.546 |
 | Empty call, selected run | 4.000 | 4.000 | 4.000 | 1.667 |
-
-`CPU`, `REPS`, `CALLS`, and `RANDOM_CASES` configure a run. If the PMU
-event cannot be opened, the benchmark reports the reason and estimates
-cycles from a chain of dependent ADDs using the one-cycle-per-ADD convention.
-An invalid hardware sample ends the run with an error.

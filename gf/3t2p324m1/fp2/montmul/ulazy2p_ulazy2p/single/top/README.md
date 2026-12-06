@@ -4,41 +4,47 @@ The [kernel contract](../README.md) describes the AAPCS64 entry point,
 the 96-byte coefficient-pair layout and the input and output
 range of `[0, 2p)`.
 
+## Selected artifact
+
 | Actual test CPU | Runner | Selected artifact | Full SHA-256 |
 | --- | --- | --- | --- |
 | Pi 5 Cortex-A76 | [`cortex-a76/do`](cortex-a76/do) | [`__18.opt.a19c46c0f8923679.s`](cortex-a76/__18.opt.a19c46c0f8923679.s) | `a19c46c0f8923679b61cf493c9fd212a05d4ba80c18e5ab6242920cef97ed379` |
 
-The root [`./do`](do) selects Cortex-A76 on AArch64 Linux.
-On native Apple M4, `./do` runs the existing
-correctness check against the Cortex-A76 archive.
+## Run
 
-Run `./do` inside this directory. It uses the archive above by default.
-An optional argument selects another hash-named archive with the same ABI.
+On AArch64 Linux, run `./do` in this directory. It builds and runs the
+correctness suite before timing the selected assembly. It requires Advanced
+SIMD, a GNU-compatible C compiler and assembler, Linux development headers,
+a POSIX shell, and `sha256sum`. The default target is `-mcpu=cortex-a76`.
 
-- **Pi 5** uses an AArch64 GNU-compatible compiler, assembler, POSIX shell
-  and `sha256sum`. The runner defaults to `-mcpu=cortex-a76`. It builds
-  and runs `common/test.c` before building and running `cortex-a76/speed.c`. A build or
-  correctness failure exits nonzero. `CPU`, `REPS` and `CALLS` default to
-  1, 51 and 1,000,000. It reports pinned, unscaled user hardware cycles per
-  call via `perf_event_open`. When the counter is unavailable, the
-  reported ADD-calibrated cycle estimate uses one dependent ADD per
-  cycle and includes the elapsed ns/call and ADD ns/op.
-- **arm64 Docker** can run the same correctness suite with
-  `TEST_ONLY=1 CPU_FLAGS=-march=armv8-a+simd ./do`.
-- **Apple M4** runs the native correctness suite through the shared
-  ELF-to-Mach-O loader. The loader needs Python 3, Apple Clang with
-  `-mcpu=apple-m4`, `ld.lld`, `llvm-objcopy` and `otool`. It verifies
-  the exact linked instruction bytes. The suite verifies P-core residency
-  for each correctness block and replays that block with the same inputs
-  if the thread migrates.
+`CC` and `CPU_FLAGS` override build settings. `CPU`, `RANDOM_CASES`, `REPS`
+and `CALLS` control the validation and benchmark. An optional assembly path
+selects an artifact with the same symbol and arithmetic contract.
 
-Each platform uses 2,000,000 deterministic random inputs by default
-(`RANDOM_CASES`), plus edge, alias, register and feedback exercises.
-The package uses temporary build directories.
+```sh
+CPU=1 RANDOM_CASES=2000000 REPS=51 CALLS=1000000 ./do
+```
 
-The selected archive passed 2,128,668 correctness cases per environment.
-The isolated and matched Pi 5 medians were 223.548 and 223.648 hardware
-cycles/call, respectively. Pi 5 Valgrind 3.24.0 Memcheck ran the same
-suite and reported zero errors.
+For correctness only on arm64 Linux, use `TEST_ONLY=1`. The same test runs
+in an arm64 Docker container with an AArch64 compiler and toolchain.
 
-[Archived assembly cycle counts](../README.md#archived-assembly-cycle-counts)
+```sh
+TEST_ONLY=1 CPU_FLAGS=-march=armv8-a+simd ./do
+```
+
+On native Apple M4, `./do` tests the selected Cortex-A76 artifact. It needs
+Python 3, Apple Clang with `-mcpu=apple-m4`, `ld.lld`, `llvm-objcopy` and
+`otool`. The loader verifies the linked instructions and checks P-core
+residency during correctness testing.
+
+## Measurements
+
+Pi 5 Cortex-A76 measured **223.548 hardware cycles/call** over 51 samples of
+1,000,000 calls each on CPU 1. The benchmark uses unscaled user-mode cycles
+from Linux `perf_event_open` and includes call and loop overhead. When the
+counter cannot be opened, the runner labels its ADD-based estimates separately.
+
+The Pi 5 build passed 2,128,668 cases with GCC 14.2.0 and GNU Assembler 2.44.
+
+Arm64 Docker and native Apple M4 each passed 2,128,668 cases.
+The native M4 run checks correctness only.

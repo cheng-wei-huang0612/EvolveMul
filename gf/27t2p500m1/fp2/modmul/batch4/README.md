@@ -43,7 +43,7 @@ Hardware columns report independent-call medians or matched measurements.
 
 | Archived assembly | Cortex-A76 hardware cycles/call |
 | --- | ---: |
-| [`__0.opt.83b4dfbf041b8ce9.s`](opt/__0.opt.83b4dfbf041b8ce9.s) | [4073.098](top/README.md#pi-5-verification-and-benchmark) |
+| [`__0.opt.83b4dfbf041b8ce9.s`](opt/__0.opt.83b4dfbf041b8ce9.s) | 4073.098 |
 | [`__1.opt.2a7da6b23fca8a4e.s`](opt/__1.opt.2a7da6b23fca8a4e.s) | 3978.551 |
 | [`__2.opt.5f2981d7e1851eec.s`](opt/__2.opt.5f2981d7e1851eec.s) | 3882.889 |
 | [`__3.opt.45f6e0c6ca708921.s`](opt/__3.opt.45f6e0c6ca708921.s) | 3688.144 |
@@ -60,4 +60,4 @@ Hardware columns report independent-call medians or matched measurements.
 | [`__12.opt.d91480fdb53fc523.s`](opt/__12.opt.d91480fdb53fc523.s) | 2804.158 |
 | [`__13.opt.78502ac9c50aef38.s`](opt/__13.opt.78502ac9c50aef38.s) | 2828.266 |
 | [`__14.opt.e39e44fc8aa5ac64.s`](opt/__14.opt.e39e44fc8aa5ac64.s) | 2827.565 |
-| [`__15.opt.fec9b3f96c403517.s`](opt/__15.opt.fec9b3f96c403517.s) | [2747.655](top/README.md#pi-5-verification-and-benchmark) |
+| [`__15.opt.fec9b3f96c403517.s`](opt/__15.opt.fec9b3f96c403517.s) | [2747.655](top/README.md#correctness-and-benchmark) |

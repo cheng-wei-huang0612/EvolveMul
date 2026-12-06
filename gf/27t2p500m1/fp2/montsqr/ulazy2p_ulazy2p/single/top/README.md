@@ -36,8 +36,6 @@ Each platform uses 2,000,000 deterministic random inputs by default
 (`RANDOM_CASES`), plus edge, alias, register and feedback exercises.
 The package uses temporary build directories.
 
-The selected archive passed 2,001,645 correctness cases per environment.
-The final isolated and matched Pi 5 medians were 423.303 and
-423.290 hardware cycles/call, respectively.
-
-[Archived assembly cycle counts](../README.md#archived-assembly-cycle-counts)
+The selected archive passed 2,001,645 correctness cases on Pi 5,
+in arm64 Docker, and on native Apple M4. It measured **423.303 hardware
+cycles/call** on Pi 5.

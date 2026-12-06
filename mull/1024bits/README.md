@@ -41,10 +41,10 @@ Hardware columns report independent-call medians or matched measurements.
 | [`__5.opt.ecf4d69e51f78772.s`](opt/__5.opt.ecf4d69e51f78772.s) | 847.205 |
 | [`__6.opt.a9a67ab1bd02f186.s`](opt/__6.opt.a9a67ab1bd02f186.s) | 1345.031 |
 | [`__7.opt.39328bb2fbb88cc4.s`](opt/__7.opt.39328bb2fbb88cc4.s) | 829.747 |
-| [`__8.opt.2ac21db5a03961cd.s`](opt/__8.opt.2ac21db5a03961cd.s) | [823.928](top/README.md#earlier-__8-result-and-standalone-verification) |
+| [`__8.opt.2ac21db5a03961cd.s`](opt/__8.opt.2ac21db5a03961cd.s) | 823.928 |
 | [`__9.opt.4d547c5e0aa692fd.s`](opt/__9.opt.4d547c5e0aa692fd.s) | 1179.452 |
 | [`__10.opt.2137e382002d2ab4.s`](opt/__10.opt.2137e382002d2ab4.s) | 1518.747 |
-| [`__11.opt.41995cbf2cf0fc94.s`](opt/__11.opt.41995cbf2cf0fc94.s) | [802.810](top/README.md#earlier-__11-selection-after-renewed-search) |
+| [`__11.opt.41995cbf2cf0fc94.s`](opt/__11.opt.41995cbf2cf0fc94.s) | 802.810 |
 | [`__12.opt.194decdf961f0bdc.s`](opt/__12.opt.194decdf961f0bdc.s) | 750.718 |
 | [`__13.opt.149b5e6ffc997c37.s`](opt/__13.opt.149b5e6ffc997c37.s) | 5852.653 |
 | [`__14.opt.cd4ef0ba65876219.s`](opt/__14.opt.cd4ef0ba65876219.s) | 5756.365 |
