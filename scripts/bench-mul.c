@@ -1,12 +1,15 @@
-/* Compare equal-width products with one Pi 5 hardware-counter workload. */
+/* Benchmark equal-width products with a shared Pi 5 hardware-counter workload. */
 #define _GNU_SOURCE
 #include <errno.h>
 #include <stddef.h>
 #include <stdint.h>
-#ifdef BENCH_S2N
-#include <s2n-bignum.h>
-#else
+#if defined(BENCH_EVOLVEMUL) + defined(BENCH_GMP) + defined(BENCH_S2N) != 1
+#error "Select one library to benchmark"
+#endif
+#ifdef BENCH_GMP
 #include <gmp.h>
+#elif defined(BENCH_S2N)
+#include <s2n-bignum.h>
 #endif
 #include <linux/perf_event.h>
 #include <limits.h>
@@ -27,8 +30,6 @@ struct implementation {
     multiply run;
 };
 
-void KERNEL(uint64_t out[2 * limbs], const uint64_t a[limbs],
-            const uint64_t b[limbs]);
 void REFERENCE(uint64_t out[2 * limbs], const uint64_t a[limbs],
                const uint64_t b[limbs]);
 
@@ -86,7 +87,12 @@ static int open_cycles(void)
     return fd;
 }
 
-#ifdef BENCH_S2N
+#if defined(BENCH_EVOLVEMUL)
+void KERNEL(uint64_t out[2 * limbs], const uint64_t a[limbs],
+            const uint64_t b[limbs]);
+
+static const struct implementation choices[] = {{"EvolveMul", KERNEL}};
+#elif defined(BENCH_S2N)
 __attribute__((noinline))
 static void s2n_generic(uint64_t *out, const uint64_t *a, const uint64_t *b)
 {
@@ -121,10 +127,10 @@ static const struct implementation choices[] = {
 #endif
     {"bignum_mul", s2n_generic},
 };
-#else
+#elif defined(BENCH_GMP)
 _Static_assert(GMP_NUMB_BITS == 64, "GMP must use full-width 64-bit limbs");
 _Static_assert(_Generic((mp_limb_t)0, uint64_t: 1, default: 0),
-               "GMP and EvolveMul must use compatible limb types");
+               "GMP limbs must be compatible with uint64_t");
 
 __attribute__((noinline))
 static void gmp_multiply(uint64_t *out, const uint64_t *a, const uint64_t *b)
@@ -193,12 +199,6 @@ static void check_product(const uint64_t *a, const uint64_t *b, unsigned index)
 {
     uint64_t expected[2 * limbs], result[2 * limbs];
     REFERENCE(expected, a, b);
-    memset(result, 0xa5, sizeof result);
-    KERNEL(result, a, b);
-    if (memcmp(expected, result, sizeof expected)) {
-        fprintf(stderr, "%d-bit EvolveMul mismatch on case %u\n", BITS, index);
-        exit(EXIT_FAILURE);
-    }
     for (unsigned i = 0; i < choice_count; ++i) {
         memset(result, 0xa5, sizeof result);
         choices[i].run(result, a, b);
@@ -241,7 +241,7 @@ static double median(double *samples, unsigned count)
     return 0.5 * (samples[count / 2] + samples[(count - 1) / 2]);
 }
 
-static const struct implementation *select_comparator(int fd, unsigned long calls)
+static const struct implementation *select_implementation(int fd, unsigned long calls)
 {
     if (choice_count == 1) {
         return &choices[0];
@@ -280,25 +280,17 @@ int main(void)
     pin_cpu(cpu);
     init_inputs();
     int fd = open_cycles();
-    const struct implementation *comparator = select_comparator(fd, calls);
-    batch(KERNEL, 20000);
-    batch(comparator->run, 20000);
+    const struct implementation *selected = select_implementation(fd, calls);
+    batch(selected->run, 20000);
 
-    double evolvemul[max_samples], baseline[max_samples];
+    double samples[max_samples];
     for (unsigned i = 0; i < reps; ++i) {
-        if (i % 2 == 0) {
-            evolvemul[i] = measure(fd, KERNEL, calls);
-            baseline[i] = measure(fd, comparator->run, calls);
-        } else {
-            baseline[i] = measure(fd, comparator->run, calls);
-            evolvemul[i] = measure(fd, KERNEL, calls);
-        }
+        samples[i] = measure(fd, selected->run, calls);
     }
     close(fd);
-    printf("%8d %22.3f %24.3f %10u", BITS,
-           median(evolvemul, reps), median(baseline, reps), (unsigned)pairs + 3);
+    printf("%8d %24.3f %10u", BITS, median(samples, reps), (unsigned)pairs + 3);
 #ifdef BENCH_S2N
-    printf("  %s", comparator->name);
+    printf("  %s", selected->name);
 #endif
     putchar('\n');
     return 0;

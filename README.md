@@ -9,41 +9,43 @@ SLOTHY for register allocation and instruction scheduling.
 
 ### Full-width multiplication
 
-The columns report medians from Raspberry Pi 5 Cortex-A76 CPU 1. EvolveMul
-was timed alongside each library in separate runs with the same inputs
-and settings. The EvolveMul column uses the GMP run. Each implementation
-uses 51 samples of one million calls per size. The pinned, unscaled
-user-mode hardware cycles include call and loop overhead.
+The columns report separate runs on Raspberry Pi 5 Cortex-A76 CPU 1 with
+the performance governor at 2.4 GHz. Each implementation uses the same
+inputs and reports the median of 51 samples of one million calls per size.
+The pinned, unscaled user-mode hardware cycles include call and loop overhead.
 
 | Operand size | Archived assembly | EvolveMul cycles/call | GMP (tuned) cycles/call | s2n-bignum cycles/call |
 | --- | --- | ---: | ---: | ---: |
-| [256 bits](mull/256bits/top/README.md) | [`__23.opt.3c6fdadabdcf07aa.s`](mull/256bits/opt/__23.opt.3c6fdadabdcf07aa.s) | 55.654 | 112.730 | 61.413 |
-| [512 bits](mull/512bits/top/README.md) | [`__15.opt.afd8aa31c08e2498.s`](mull/512bits/opt/__15.opt.afd8aa31c08e2498.s) | 199.854 | 459.336 | 221.751 |
-| [768 bits](mull/768bits/top/README.md) | [`__22.opt.8ed49a9e897446c5.s`](mull/768bits/opt/__22.opt.8ed49a9e897446c5.s) | 298.968 | 895.220 | 1,018.449 |
-| [1024 bits](mull/1024bits/top/README.md) | [`__31.opt.4d092e03796b4b8d.s`](mull/1024bits/opt/__31.opt.4d092e03796b4b8d.s) | 613.009 | 1,501.071 | 727.782 |
-| [2048 bits](mull/2048bits/top/README.md) | [`__14.opt.cb9135d6735fe35f.s`](mull/2048bits/opt/__14.opt.cb9135d6735fe35f.s) | 1,825.143 | 4,692.734 | 2,379.290 |
+| [256 bits](mull/256bits/top/README.md) | [`__23.opt.3c6fdadabdcf07aa.s`](mull/256bits/opt/__23.opt.3c6fdadabdcf07aa.s) | 55.375 | 112.711 | 61.433 |
+| [512 bits](mull/512bits/top/README.md) | [`__15.opt.afd8aa31c08e2498.s`](mull/512bits/opt/__15.opt.afd8aa31c08e2498.s) | 199.715 | 459.546 | 221.405 |
+| [768 bits](mull/768bits/top/README.md) | [`__22.opt.8ed49a9e897446c5.s`](mull/768bits/opt/__22.opt.8ed49a9e897446c5.s) | 298.919 | 895.118 | 1,018.393 |
+| [1024 bits](mull/1024bits/top/README.md) | [`__31.opt.4d092e03796b4b8d.s`](mull/1024bits/opt/__31.opt.4d092e03796b4b8d.s) | 612.925 | 1,500.907 | 727.854 |
+| [2048 bits](mull/2048bits/top/README.md) | [`__14.opt.cb9135d6735fe35f.s`](mull/2048bits/opt/__14.opt.cb9135d6735fe35f.s) | 1,824.058 | 4,690.752 | 2,379.193 |
 
-Run the comparison on a Raspberry Pi 5 with 64-bit Linux and access to
-user-mode hardware cycle counters.
+Each script benchmarks one implementation. Run them on a Raspberry Pi 5
+with 64-bit Linux and access to user-mode hardware cycle counters.
 
 ```sh
+./scripts/bench-evolvemul.sh
 ./scripts/bench-gmp.sh
 ./scripts/bench-s2n-bignum.sh
 ```
 
 The scripts verify full products against an independent C reference before
-timing. The GMP script builds GMP 6.3.0,
-tunes the equal-width multiplication thresholds, and times `mpn_mul_n`.
+timing. The EvolveMul script uses the selected Cortex-A76 archives. The GMP
+script builds GMP 6.3.0, tunes the equal-width multiplication thresholds, and
+times `mpn_mul_n`.
 The s2n-bignum script builds the pinned ARM64 routines and screens the
 applicable entries before timing the fastest one. In table order, the
 selected entries are `bignum_mul_4_8`, `bignum_mul_8_16`, generic
 `bignum_mul`, `bignum_kmul_16_32`, and `bignum_kmul_32_64`.
 [s2n-bignum source revision](https://github.com/awslabs/s2n-bignum/tree/421518da1a826fff2e412254ae2be79ab61ac1cc)
 
-Later runs reuse verified builds. The scripts need a native C toolchain
-and GNU Make. The GMP setup uses `m4`, curl, and xz. The s2n-bignum setup
-uses Git and GNU binutils. Use `CPU`, `REPS`, and `CALLS` to override the core,
-sample count, or calls per sample.
+The scripts need a native C toolchain. GMP and s2n-bignum reuse verified
+builds and use GNU Make for initial builds. The GMP setup also uses `m4`,
+curl, and xz. The s2n-bignum setup also uses Git and GNU binutils.
+Use `CPU`, `REPS`, and `CALLS` to override the core, sample count, or calls per
+sample.
 
 ## Fp2 Montgomery multiplication
 

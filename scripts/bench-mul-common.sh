@@ -1,4 +1,4 @@
-# Shared setup and archived-kernel checks for the Pi 5 benchmarks.
+# Shared setup for the Pi 5 benchmarks.
 fail() { printf '%s\n' "$*" >&2; exit 1; }
 
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
@@ -29,33 +29,12 @@ compiler_id=$(printf '%s\n' "$compiler_version" | sed -n '1p')
 governor_path="/sys/devices/system/cpu/cpu$CPU/cpufreq/scaling_governor"
 governor=$(cat "$governor_path" 2>/dev/null || printf 'unknown')
 
-select_archive() {
-    archive_bits=$1
-    set -- "$root/mull/${archive_bits}bits/top/cortex-a76/"*.opt.*.s
-    [ "$#" -eq 1 ] && [ -f "$1" ] ||
-        fail "Expected one selected Cortex-A76 archive for $archive_bits bits."
-    filename=${1##*/}
-    hash_prefix=${filename%.s}
-    hash_prefix=${hash_prefix##*.}
-    actual_hash=$(sha256sum "$1" | cut -d ' ' -f 1)
-    case "$hash_prefix" in
-        ''|*[!0-9a-f]*) fail "Invalid SHA-256 prefix in $filename." ;;
-    esac
-    case "$actual_hash" in
-        "$hash_prefix"*) ;;
-        *) fail "SHA-256 mismatch for $filename." ;;
-    esac
-    printf '%s-bit archive %s SHA-256 %s\n' "$archive_bits" "$filename" "$actual_hash" >&2
-    printf '%s\n' "$1"
-}
-
 bench_size() {
     bench_bits=$1
     shift
-    artifact=$(select_archive "$bench_bits")
     "$compiler" -O3 -std=c11 -Wall -Wextra -Werror -mcpu=cortex-a76 \
-        "-DBITS=$bench_bits" "-DKERNEL=mul$bench_bits" "-DREFERENCE=mul${bench_bits}_c" \
+        "-DBITS=$bench_bits" "-DREFERENCE=mul${bench_bits}_c" \
         "$root/scripts/bench-mul.c" "$root/mull/${bench_bits}bits/top/common/baseline.c" \
-        "$artifact" "$@" -o "$work/bench"
+        "$@" -o "$work/bench"
     "$work/bench"
 }
