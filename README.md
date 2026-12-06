@@ -1,4 +1,4 @@
-# a76mul
+# EvolveMul
 
 AArch64 assembly kernels for full-width unsigned multiplication and
 finite-field arithmetic on Raspberry Pi 5 and Apple M4. The project targets
