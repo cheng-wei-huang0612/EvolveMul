@@ -23,6 +23,12 @@ medians use 31 samples of 200,000 calls. Both include call and loop overhead.
 
 ## Fp2 Montgomery multiplication
 
+EvolveMul's Fp2 multiplication and squaring kernels are integrated into
+SQIsign's `arm64-fp2-inline` branch. On Raspberry Pi 5, the integrated ARM64
+build used 57.52% to 64.77% fewer hardware cycles for signature verification
+across Levels 1, 3, and 5 compared with the upstream ARM64 baseline.
+[SQIsign integration and Raspberry Pi 5 results](https://github.com/cheng-wei-huang0612/the-sqisign/tree/arm64-fp2-inline#raspberry-pi-5-results)
+
 The 505-bit field example computes one product per call with lazy inputs
 and canonical outputs. Each selected archive passed 2,280,614 correctness
 cases in its native environment.
