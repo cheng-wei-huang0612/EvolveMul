@@ -1,0 +1,38 @@
+#!/bin/sh
+set -eu
+runner_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+common_dir="$runner_dir/../common"
+artifact=${1:-"$runner_dir/__9.opt.0ecb9a403b601909.s"}
+case "$artifact" in
+    /*) ;;
+    *) artifact="$PWD/$artifact" ;;
+esac
+test -f "$artifact"
+
+SHA=$(sha256sum "$artifact")
+case "$(basename -- "$artifact")" in
+    __*.opt.*.s)
+        prefix=${artifact##*.opt.}
+        prefix=${prefix%.s}
+        case "$SHA" in
+            "$prefix"*) ;;
+            *) echo "Artifact SHA-256 does not match its filename" >&2; exit 1 ;;
+        esac
+        ;;
+    *) echo "Expected a hash-named optimized artifact" >&2; exit 1 ;;
+esac
+printf '%s\n' "$SHA"
+
+compiler=${CC:-cc}
+cpu_flags=${CPU_FLAGS:--mcpu=cortex-a76}
+build=$(mktemp -d "${TMPDIR:-/tmp}/fp2-lazy.XXXXXXXX")
+trap 'rm -rf "$build"' EXIT
+trap 'exit 1' HUP INT TERM
+
+# Intentional word splitting permits conventional compiler and CPU flag lists.
+$compiler -O3 -std=c11 -Wall -Wextra -Werror $cpu_flags "$common_dir/test.c" "$artifact" -o "$build/test"
+RANDOM_CASES=${RANDOM_CASES:-2000000} "$build/test"
+if [ "${TEST_ONLY:-0}" = 1 ]; then exit 0; fi
+$compiler -O3 -std=c11 -Wall -Wextra -Werror $cpu_flags \
+    "-DARTIFACT=\"$(basename -- "$artifact")\"" -I "$common_dir" "$runner_dir/speed.c" "$artifact" -o "$build/speed"
+REPS=${REPS:-51} CALLS=${CALLS:-1000000} "$build/speed"

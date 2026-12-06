@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+runner_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+common_dir="$runner_dir/../common"
+CC=${CC:-cc}
+CPU_FLAGS=${CPU_FLAGS:--mcpu=cortex-a76}
+artifact=${1:-"$runner_dir/__31.opt.4d092e03796b4b8d.s"}
+case "$artifact" in /*) ;; *) artifact="$PWD/$artifact" ;; esac
+test -f "$artifact"
+sha256sum "$artifact"
+build=$(mktemp -d "${TMPDIR:-/tmp}/mull-build.XXXXXXXX")
+trap 'rm -rf "$build"' EXIT HUP INT TERM
+# Compiler and CPU flag lists intentionally use conventional shell splitting.
+$CC -O3 -std=c11 -Wall -Wextra -Werror $CPU_FLAGS "$common_dir/test.c" "$common_dir/baseline.c" "$artifact" -o "$build/test"
+$CC -O3 -std=c11 -Wall -Wextra -Werror $CPU_FLAGS -DBITS=1024 -DFUNCTION=mul1024 \
+    "$common_dir/vector_abi.c" "$artifact" -o "$build/vector_abi"
+"$build/vector_abi"
+"$build/test"
+$CC -O3 -std=c11 -Wall -Wextra -Werror $CPU_FLAGS \
+    "-DARTIFACT=\"$(basename -- "$artifact")\"" -I "$common_dir" "$runner_dir/speed.c" "$common_dir/baseline.c" "$artifact" -o "$build/speed"
+"$build/speed"

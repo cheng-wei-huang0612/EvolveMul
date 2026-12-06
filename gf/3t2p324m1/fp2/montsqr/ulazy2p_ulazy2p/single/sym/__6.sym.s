@@ -1,0 +1,437 @@
+// @id: gf_fp2_3t2p324m1_xp2a1_montsqr_ulazy2p_ulazy2p__6
+// @tags: fp2, montgomery, square, neon, radix28, ulazy2p-ulazy2p, paired-products
+// @parent: gf_fp2_3t2p324m1_xp2a1_montsqr_ulazy2p_ucano__11
+// @note: Reuse the measured A76 arithmetic and return the bounded quotient before the final canonical correction.
+
+// x0 = out, x1 = a. Inputs and outputs use [0,2p). R = 2^384.
+// The real coefficient comes first, with little-endian 64-bit words.
+.text
+.p2align 6
+.global fe3t2p324m1_xp2a1_montsqr_ulazy2p_ulazy2p
+.type fe3t2p324m1_xp2a1_montsqr_ulazy2p_ulazy2p, %function
+fe3t2p324m1_xp2a1_montsqr_ulazy2p_ulazy2p:
+    stp d8, d9, [sp, #-64]!
+    stp d10, d11, [sp, #16]
+    stp d12, d13, [sp, #32]
+    stp d14, d15, [sp, #48]
+    adrp x3, .Lmont_controls28
+    add x3, x3, :lo12:.Lmont_controls28
+    ldp q28, q29, [x3]
+    ldp q30, q31, [x3, #32]
+slothy_zone0_begin:
+    // Form (a0+a1)*(a0-a1) and 2*a0*a1 modulo p in separate lanes.
+    ldr q<raw0>, [x1, #0] // @slothy:reads=[field_buffers]
+    ldr q<raw1>, [x1, #16] // @slothy:reads=[field_buffers]
+    ldr q<raw2>, [x1, #32] // @slothy:reads=[field_buffers]
+    tbl v<digit>.16b, {v<raw0>.16b}, v28.16b
+    ushl v<digit>.4s, v<digit>.4s, v29.4s
+    and v<a0>.16b, v<digit>.16b, v30.16b
+    ext v<window>.16b, v<raw0>.16b, v<raw1>.16b, #14
+    tbl v<digit>.16b, {v<window>.16b}, v28.16b
+    ushl v<digit>.4s, v<digit>.4s, v29.4s
+    and v<a1>.16b, v<digit>.16b, v30.16b
+    ext v<window>.16b, v<raw1>.16b, v<raw2>.16b, #12
+    tbl v<digit>.16b, {v<window>.16b}, v28.16b
+    ushl v<digit>.4s, v<digit>.4s, v29.4s
+    and v<a2>.16b, v<digit>.16b, v30.16b
+    ldr q<raw0>, [x1, #48] // @slothy:reads=[field_buffers]
+    ldr q<raw1>, [x1, #64] // @slothy:reads=[field_buffers]
+    ldr q<raw2>, [x1, #80] // @slothy:reads=[field_buffers]
+    tbl v<digit>.16b, {v<raw0>.16b}, v28.16b
+    ushl v<digit>.4s, v<digit>.4s, v29.4s
+    and v<b0>.16b, v<digit>.16b, v30.16b
+    ext v<window>.16b, v<raw0>.16b, v<raw1>.16b, #14
+    tbl v<digit>.16b, {v<window>.16b}, v28.16b
+    ushl v<digit>.4s, v<digit>.4s, v29.4s
+    and v<b1>.16b, v<digit>.16b, v30.16b
+    ext v<window>.16b, v<raw1>.16b, v<raw2>.16b, #12
+    tbl v<digit>.16b, {v<window>.16b}, v28.16b
+    ushl v<digit>.4s, v<digit>.4s, v29.4s
+    and v<b2>.16b, v<digit>.16b, v30.16b
+    add v<sum0>.4s, v<a0>.4s, v<b0>.4s
+    eor v<complement>.16b, v<b0>.16b, v30.16b
+    add v<difference0>.4s, v<a0>.4s, v<complement>.4s
+    mov x<bias_bits>, #0xffff
+    movk x<bias_bits>, #0xffff, lsl #16
+    fmov d<bias_top>, x<bias_bits>
+    mov x<bias_bits>, #0x0
+    ins v<bias_top>.d[1], x<bias_bits>
+    add v<difference0>.4s, v<difference0>.4s, v<bias_top>.4s
+    shl v<twice_a>.4s, v<a0>.4s, #1
+    zip1 v<left0>.4s, v<sum0>.4s, v<twice_a>.4s
+    zip1 v<right0>.4s, v<difference0>.4s, v<b0>.4s
+    zip2 v<left1>.4s, v<sum0>.4s, v<twice_a>.4s
+    zip2 v<right1>.4s, v<difference0>.4s, v<b0>.4s
+    add v<sum1>.4s, v<a1>.4s, v<b1>.4s
+    eor v<complement>.16b, v<b1>.16b, v30.16b
+    add v<difference1>.4s, v<a1>.4s, v<complement>.4s
+    shl v<twice_a>.4s, v<a1>.4s, #1
+    zip1 v<left2>.4s, v<sum1>.4s, v<twice_a>.4s
+    zip1 v<right2>.4s, v<difference1>.4s, v<b1>.4s
+    zip2 v<left3>.4s, v<sum1>.4s, v<twice_a>.4s
+    zip2 v<right3>.4s, v<difference1>.4s, v<b1>.4s
+    add v<sum2>.4s, v<a2>.4s, v<b2>.4s
+    eor v<complement>.16b, v<b2>.16b, v30.16b
+    add v<difference2>.4s, v<a2>.4s, v<complement>.4s
+    mov x<bias_bits>, #0x0
+    fmov d<bias_top>, x<bias_bits>
+    mov x<bias_bits>, #0x0
+    movk x<bias_bits>, #0xf006, lsl #48
+    ins v<bias_top>.d[1], x<bias_bits>
+    add v<difference2>.4s, v<difference2>.4s, v<bias_top>.4s
+    shl v<twice_a>.4s, v<a2>.4s, #1
+    zip1 v<left4>.4s, v<sum2>.4s, v<twice_a>.4s
+    zip1 v<right4>.4s, v<difference2>.4s, v<b2>.4s
+    zip2 v<left5>.4s, v<sum2>.4s, v<twice_a>.4s
+    zip2 v<right5>.4s, v<difference2>.4s, v<b2>.4s
+    addp v<left_sum0>.2d, v<left0>.2d, v<left1>.2d
+    addp v<left_sum1>.2d, v<left2>.2d, v<left3>.2d
+    addp v<left_sum2>.2d, v<left4>.2d, v<left5>.2d
+    zip1 v<eval_even>.2d, v<right0>.2d, v<right1>.2d
+    zip2 v<eval_odd>.2d, v<right0>.2d, v<right1>.2d
+    add v<right_sum0>.4s, v<eval_even>.4s, v<eval_odd>.4s
+    addp v<right_sum1>.2d, v<right2>.2d, v<right3>.2d
+    addp v<right_sum2>.2d, v<right4>.2d, v<right5>.2d
+    // Convolve column 0 with one coefficient in each lane.
+    smull v<accumulator0>.2d, v<left0>.2s, v<right0>.2s
+    smull2 v<upper0>.2d, v<left0>.4s, v<right0>.4s
+    smull v<cross0>.2d, v<left_sum0>.2s, v<right_sum0>.2s
+    sub v<cross0>.2d, v<cross0>.2d, v<accumulator0>.2d
+    sub v<cross0>.2d, v<cross0>.2d, v<upper0>.2d
+    orr v<wide0>.16b, v<accumulator0>.16b, v<accumulator0>.16b
+    // Convolve column 1 with one coefficient in each lane.
+    ssra v<cross0>.2d, v<accumulator0>.2d, #28
+    sli v<wide0>.2d, v<cross0>.2d, #28
+    // Convolve column 2 with one coefficient in each lane.
+    smull v<accumulator0>.2d, v<left1>.2s, v<right0>.2s
+    smull2 v<upper1>.2d, v<left1>.4s, v<right0>.4s
+    ext v<right_eval>.16b, v<right_sum0>.16b, v<right_sum0>.16b, #8
+    smull2 v<cross1>.2d, v<left_sum0>.4s, v<right_eval>.4s
+    smlal v<accumulator0>.2d, v<left0>.2s, v<right1>.2s
+    smlal2 v<upper1>.2d, v<left0>.4s, v<right1>.4s
+    ext v<right_eval>.16b, v<right_sum0>.16b, v<right_sum0>.16b, #8
+    smlal v<cross1>.2d, v<left_sum0>.2s, v<right_eval>.2s
+    sub v<cross1>.2d, v<cross1>.2d, v<accumulator0>.2d
+    sub v<cross1>.2d, v<cross1>.2d, v<upper1>.2d
+    add v<accumulator0>.2d, v<accumulator0>.2d, v<upper0>.2d
+    ssra v<accumulator0>.2d, v<cross0>.2d, #28
+    sli v<wide0>.2d, v<accumulator0>.2d, #56
+    sshr v<wide1>.2d, v<accumulator0>.2d, #8
+    // Convolve column 3 with one coefficient in each lane.
+    ssra v<cross1>.2d, v<accumulator0>.2d, #28
+    sli v<wide1>.2d, v<cross1>.2d, #20
+    // Convolve column 4 with one coefficient in each lane.
+    smull v<accumulator0>.2d, v<left2>.2s, v<right0>.2s
+    smull2 v<upper0>.2d, v<left2>.4s, v<right0>.4s
+    smull v<cross0>.2d, v<left_sum1>.2s, v<right_sum0>.2s
+    smlal v<accumulator0>.2d, v<left1>.2s, v<right1>.2s
+    smlal2 v<upper0>.2d, v<left1>.4s, v<right1>.4s
+    smlal2 v<cross0>.2d, v<left_sum0>.4s, v<right_sum0>.4s
+    smlal v<accumulator0>.2d, v<left0>.2s, v<right2>.2s
+    smlal2 v<upper0>.2d, v<left0>.4s, v<right2>.4s
+    smlal v<cross0>.2d, v<left_sum0>.2s, v<right_sum1>.2s
+    sub v<cross0>.2d, v<cross0>.2d, v<accumulator0>.2d
+    sub v<cross0>.2d, v<cross0>.2d, v<upper0>.2d
+    add v<accumulator0>.2d, v<accumulator0>.2d, v<upper1>.2d
+    ssra v<accumulator0>.2d, v<cross1>.2d, #28
+    sli v<wide1>.2d, v<accumulator0>.2d, #48
+    sshr v<wide2>.2d, v<accumulator0>.2d, #16
+    // Convolve column 5 with one coefficient in each lane.
+    ssra v<cross0>.2d, v<accumulator0>.2d, #28
+    sli v<wide2>.2d, v<cross0>.2d, #12
+    // Convolve column 6 with one coefficient in each lane.
+    smull v<accumulator0>.2d, v<left3>.2s, v<right0>.2s
+    smull2 v<upper1>.2d, v<left3>.4s, v<right0>.4s
+    ext v<right_eval>.16b, v<right_sum0>.16b, v<right_sum0>.16b, #8
+    smull2 v<cross1>.2d, v<left_sum1>.4s, v<right_eval>.4s
+    smlal v<accumulator0>.2d, v<left2>.2s, v<right1>.2s
+    smlal2 v<upper1>.2d, v<left2>.4s, v<right1>.4s
+    ext v<right_eval>.16b, v<right_sum0>.16b, v<right_sum0>.16b, #8
+    smlal v<cross1>.2d, v<left_sum1>.2s, v<right_eval>.2s
+    smlal v<accumulator0>.2d, v<left1>.2s, v<right2>.2s
+    smlal2 v<upper1>.2d, v<left1>.4s, v<right2>.4s
+    ext v<right_eval>.16b, v<right_sum1>.16b, v<right_sum1>.16b, #8
+    smlal2 v<cross1>.2d, v<left_sum0>.4s, v<right_eval>.4s
+    smlal v<accumulator0>.2d, v<left0>.2s, v<right3>.2s
+    smlal2 v<upper1>.2d, v<left0>.4s, v<right3>.4s
+    ext v<right_eval>.16b, v<right_sum1>.16b, v<right_sum1>.16b, #8
+    smlal v<cross1>.2d, v<left_sum0>.2s, v<right_eval>.2s
+    sub v<cross1>.2d, v<cross1>.2d, v<accumulator0>.2d
+    sub v<cross1>.2d, v<cross1>.2d, v<upper1>.2d
+    add v<accumulator0>.2d, v<accumulator0>.2d, v<upper0>.2d
+    ssra v<accumulator0>.2d, v<cross0>.2d, #28
+    sli v<wide2>.2d, v<accumulator0>.2d, #40
+    sshr v<wide3>.2d, v<accumulator0>.2d, #24
+    // Convolve column 7 with one coefficient in each lane.
+    ssra v<cross1>.2d, v<accumulator0>.2d, #28
+    sli v<wide3>.2d, v<cross1>.2d, #4
+    // Convolve column 8 with one coefficient in each lane.
+    smull v<accumulator0>.2d, v<left4>.2s, v<right0>.2s
+    smull2 v<upper0>.2d, v<left4>.4s, v<right0>.4s
+    smull v<cross0>.2d, v<left_sum2>.2s, v<right_sum0>.2s
+    smlal v<accumulator0>.2d, v<left3>.2s, v<right1>.2s
+    smlal2 v<upper0>.2d, v<left3>.4s, v<right1>.4s
+    smlal2 v<cross0>.2d, v<left_sum1>.4s, v<right_sum0>.4s
+    smlal v<accumulator0>.2d, v<left2>.2s, v<right2>.2s
+    smlal2 v<upper0>.2d, v<left2>.4s, v<right2>.4s
+    smlal v<cross0>.2d, v<left_sum1>.2s, v<right_sum1>.2s
+    smlal v<accumulator0>.2d, v<left1>.2s, v<right3>.2s
+    smlal2 v<upper0>.2d, v<left1>.4s, v<right3>.4s
+    smlal2 v<cross0>.2d, v<left_sum0>.4s, v<right_sum1>.4s
+    smlal v<accumulator0>.2d, v<left0>.2s, v<right4>.2s
+    smlal2 v<upper0>.2d, v<left0>.4s, v<right4>.4s
+    smlal v<cross0>.2d, v<left_sum0>.2s, v<right_sum2>.2s
+    sub v<cross0>.2d, v<cross0>.2d, v<accumulator0>.2d
+    sub v<cross0>.2d, v<cross0>.2d, v<upper0>.2d
+    add v<accumulator0>.2d, v<accumulator0>.2d, v<upper1>.2d
+    ssra v<accumulator0>.2d, v<cross1>.2d, #28
+    sli v<wide3>.2d, v<accumulator0>.2d, #32
+    // Convolve column 9 with one coefficient in each lane.
+    ssra v<cross0>.2d, v<accumulator0>.2d, #28
+    sli v<wide3>.2d, v<cross0>.2d, #60
+    sshr v<wide4>.2d, v<cross0>.2d, #4
+    // Convolve column 10 with one coefficient in each lane.
+    smull v<accumulator0>.2d, v<left5>.2s, v<right0>.2s
+    smull2 v<upper1>.2d, v<left5>.4s, v<right0>.4s
+    ext v<right_eval>.16b, v<right_sum0>.16b, v<right_sum0>.16b, #8
+    smull2 v<cross1>.2d, v<left_sum2>.4s, v<right_eval>.4s
+    smlal v<accumulator0>.2d, v<left4>.2s, v<right1>.2s
+    smlal2 v<upper1>.2d, v<left4>.4s, v<right1>.4s
+    ext v<right_eval>.16b, v<right_sum0>.16b, v<right_sum0>.16b, #8
+    smlal v<cross1>.2d, v<left_sum2>.2s, v<right_eval>.2s
+    smlal v<accumulator0>.2d, v<left3>.2s, v<right2>.2s
+    smlal2 v<upper1>.2d, v<left3>.4s, v<right2>.4s
+    ext v<right_eval>.16b, v<right_sum1>.16b, v<right_sum1>.16b, #8
+    smlal2 v<cross1>.2d, v<left_sum1>.4s, v<right_eval>.4s
+    smlal v<accumulator0>.2d, v<left2>.2s, v<right3>.2s
+    smlal2 v<upper1>.2d, v<left2>.4s, v<right3>.4s
+    ext v<right_eval>.16b, v<right_sum1>.16b, v<right_sum1>.16b, #8
+    smlal v<cross1>.2d, v<left_sum1>.2s, v<right_eval>.2s
+    smlal v<accumulator0>.2d, v<left1>.2s, v<right4>.2s
+    smlal2 v<upper1>.2d, v<left1>.4s, v<right4>.4s
+    ext v<right_eval>.16b, v<right_sum2>.16b, v<right_sum2>.16b, #8
+    smlal2 v<cross1>.2d, v<left_sum0>.4s, v<right_eval>.4s
+    smlal v<accumulator0>.2d, v<left0>.2s, v<right5>.2s
+    smlal2 v<upper1>.2d, v<left0>.4s, v<right5>.4s
+    ext v<right_eval>.16b, v<right_sum2>.16b, v<right_sum2>.16b, #8
+    smlal v<cross1>.2d, v<left_sum0>.2s, v<right_eval>.2s
+    sub v<cross1>.2d, v<cross1>.2d, v<accumulator0>.2d
+    sub v<cross1>.2d, v<cross1>.2d, v<upper1>.2d
+    add v<accumulator0>.2d, v<accumulator0>.2d, v<upper0>.2d
+    ssra v<accumulator0>.2d, v<cross0>.2d, #28
+    sli v<wide4>.2d, v<accumulator0>.2d, #24
+    // Convolve column 11 with one coefficient in each lane.
+    ssra v<cross1>.2d, v<accumulator0>.2d, #28
+    sli v<wide4>.2d, v<cross1>.2d, #52
+    sshr v<wide5>.2d, v<cross1>.2d, #12
+    // Convolve column 12 with one coefficient in each lane.
+    smull v<accumulator0>.2d, v<left5>.2s, v<right1>.2s
+    smull2 v<upper0>.2d, v<left5>.4s, v<right1>.4s
+    smull2 v<cross0>.2d, v<left_sum2>.4s, v<right_sum0>.4s
+    smlal v<accumulator0>.2d, v<left4>.2s, v<right2>.2s
+    smlal2 v<upper0>.2d, v<left4>.4s, v<right2>.4s
+    smlal v<cross0>.2d, v<left_sum2>.2s, v<right_sum1>.2s
+    smlal v<accumulator0>.2d, v<left3>.2s, v<right3>.2s
+    smlal2 v<upper0>.2d, v<left3>.4s, v<right3>.4s
+    smlal2 v<cross0>.2d, v<left_sum1>.4s, v<right_sum1>.4s
+    smlal v<accumulator0>.2d, v<left2>.2s, v<right4>.2s
+    smlal2 v<upper0>.2d, v<left2>.4s, v<right4>.4s
+    smlal v<cross0>.2d, v<left_sum1>.2s, v<right_sum2>.2s
+    smlal v<accumulator0>.2d, v<left1>.2s, v<right5>.2s
+    smlal2 v<upper0>.2d, v<left1>.4s, v<right5>.4s
+    smlal2 v<cross0>.2d, v<left_sum0>.4s, v<right_sum2>.4s
+    sub v<cross0>.2d, v<cross0>.2d, v<accumulator0>.2d
+    sub v<cross0>.2d, v<cross0>.2d, v<upper0>.2d
+    add v<accumulator0>.2d, v<accumulator0>.2d, v<upper1>.2d
+    ssra v<accumulator0>.2d, v<cross1>.2d, #28
+    sli v<wide5>.2d, v<accumulator0>.2d, #16
+    // Convolve column 13 with one coefficient in each lane.
+    ssra v<cross0>.2d, v<accumulator0>.2d, #28
+    sli v<wide5>.2d, v<cross0>.2d, #44
+    sshr v<wide6>.2d, v<cross0>.2d, #20
+    // Convolve column 14 with one coefficient in each lane.
+    smull v<accumulator0>.2d, v<left5>.2s, v<right2>.2s
+    smull2 v<upper1>.2d, v<left5>.4s, v<right2>.4s
+    ext v<right_eval>.16b, v<right_sum1>.16b, v<right_sum1>.16b, #8
+    smull2 v<cross1>.2d, v<left_sum2>.4s, v<right_eval>.4s
+    smlal v<accumulator0>.2d, v<left4>.2s, v<right3>.2s
+    smlal2 v<upper1>.2d, v<left4>.4s, v<right3>.4s
+    ext v<right_eval>.16b, v<right_sum1>.16b, v<right_sum1>.16b, #8
+    smlal v<cross1>.2d, v<left_sum2>.2s, v<right_eval>.2s
+    smlal v<accumulator0>.2d, v<left3>.2s, v<right4>.2s
+    smlal2 v<upper1>.2d, v<left3>.4s, v<right4>.4s
+    ext v<right_eval>.16b, v<right_sum2>.16b, v<right_sum2>.16b, #8
+    smlal2 v<cross1>.2d, v<left_sum1>.4s, v<right_eval>.4s
+    smlal v<accumulator0>.2d, v<left2>.2s, v<right5>.2s
+    smlal2 v<upper1>.2d, v<left2>.4s, v<right5>.4s
+    ext v<right_eval>.16b, v<right_sum2>.16b, v<right_sum2>.16b, #8
+    smlal v<cross1>.2d, v<left_sum1>.2s, v<right_eval>.2s
+    sub v<cross1>.2d, v<cross1>.2d, v<accumulator0>.2d
+    sub v<cross1>.2d, v<cross1>.2d, v<upper1>.2d
+    add v<accumulator0>.2d, v<accumulator0>.2d, v<upper0>.2d
+    ssra v<accumulator0>.2d, v<cross0>.2d, #28
+    sli v<wide6>.2d, v<accumulator0>.2d, #8
+    // Convolve column 15 with one coefficient in each lane.
+    ssra v<cross1>.2d, v<accumulator0>.2d, #28
+    sli v<wide6>.2d, v<cross1>.2d, #36
+    // Convolve column 16 with one coefficient in each lane.
+    smull v<accumulator0>.2d, v<left5>.2s, v<right3>.2s
+    smull2 v<upper0>.2d, v<left5>.4s, v<right3>.4s
+    smull2 v<cross0>.2d, v<left_sum2>.4s, v<right_sum1>.4s
+    smlal v<accumulator0>.2d, v<left4>.2s, v<right4>.2s
+    smlal2 v<upper0>.2d, v<left4>.4s, v<right4>.4s
+    smlal v<cross0>.2d, v<left_sum2>.2s, v<right_sum2>.2s
+    smlal v<accumulator0>.2d, v<left3>.2s, v<right5>.2s
+    smlal2 v<upper0>.2d, v<left3>.4s, v<right5>.4s
+    smlal2 v<cross0>.2d, v<left_sum1>.4s, v<right_sum2>.4s
+    sub v<cross0>.2d, v<cross0>.2d, v<accumulator0>.2d
+    sub v<cross0>.2d, v<cross0>.2d, v<upper0>.2d
+    add v<accumulator0>.2d, v<accumulator0>.2d, v<upper1>.2d
+    ssra v<accumulator0>.2d, v<cross1>.2d, #28
+    orr v<wide7>.16b, v<accumulator0>.16b, v<accumulator0>.16b
+    // Convolve column 17 with one coefficient in each lane.
+    ssra v<cross0>.2d, v<accumulator0>.2d, #28
+    sli v<wide7>.2d, v<cross0>.2d, #28
+    // Convolve column 18 with one coefficient in each lane.
+    smull v<accumulator0>.2d, v<left5>.2s, v<right4>.2s
+    smull2 v<upper1>.2d, v<left5>.4s, v<right4>.4s
+    ext v<right_eval>.16b, v<right_sum2>.16b, v<right_sum2>.16b, #8
+    smull2 v<cross1>.2d, v<left_sum2>.4s, v<right_eval>.4s
+    smlal v<accumulator0>.2d, v<left4>.2s, v<right5>.2s
+    smlal2 v<upper1>.2d, v<left4>.4s, v<right5>.4s
+    ext v<right_eval>.16b, v<right_sum2>.16b, v<right_sum2>.16b, #8
+    smlal v<cross1>.2d, v<left_sum2>.2s, v<right_eval>.2s
+    sub v<cross1>.2d, v<cross1>.2d, v<accumulator0>.2d
+    sub v<cross1>.2d, v<cross1>.2d, v<upper1>.2d
+    add v<accumulator0>.2d, v<accumulator0>.2d, v<upper0>.2d
+    ssra v<accumulator0>.2d, v<cross0>.2d, #28
+    sli v<wide7>.2d, v<accumulator0>.2d, #56
+    sshr v<wide8>.2d, v<accumulator0>.2d, #8
+    // Convolve column 19 with one coefficient in each lane.
+    ssra v<cross1>.2d, v<accumulator0>.2d, #28
+    sli v<wide8>.2d, v<cross1>.2d, #20
+    // Convolve column 20 with one coefficient in each lane.
+    smull v<accumulator0>.2d, v<left5>.2s, v<right5>.2s
+    smull2 v<upper0>.2d, v<left5>.4s, v<right5>.4s
+    smull2 v<cross0>.2d, v<left_sum2>.4s, v<right_sum2>.4s
+    sub v<cross0>.2d, v<cross0>.2d, v<accumulator0>.2d
+    sub v<cross0>.2d, v<cross0>.2d, v<upper0>.2d
+    add v<accumulator0>.2d, v<accumulator0>.2d, v<upper1>.2d
+    ssra v<accumulator0>.2d, v<cross1>.2d, #28
+    sli v<wide8>.2d, v<accumulator0>.2d, #48
+    sshr v<wide9>.2d, v<accumulator0>.2d, #16
+    // Convolve column 21 with one coefficient in each lane.
+    ssra v<cross0>.2d, v<accumulator0>.2d, #28
+    sli v<wide9>.2d, v<cross0>.2d, #12
+    // Convolve column 22 with one coefficient in each lane.
+    orr v<accumulator0>.16b, v<upper0>.16b, v<upper0>.16b
+    ssra v<accumulator0>.2d, v<cross0>.2d, #28
+    sli v<wide9>.2d, v<accumulator0>.2d, #40
+    sshr v<wide10>.2d, v<accumulator0>.2d, #24
+    mov x<modulus_top_plus_one>, #0x30
+    umov x<real0>, v<wide0>.d[0]
+    umov x<real1>, v<wide1>.d[0]
+    umov x<real2>, v<wide2>.d[0]
+    umov x<real3>, v<wide3>.d[0]
+    umov x<real4>, v<wide4>.d[0]
+    umov x<real5>, v<wide5>.d[0]
+    umov x<real6>, v<wide6>.d[0]
+    umov x<real7>, v<wide7>.d[0]
+    umov x<real8>, v<wide8>.d[0]
+    umov x<real9>, v<wide9>.d[0]
+    umov x<real10>, v<wide10>.d[0]
+
+    // W = 2^64, R = W^6 and p = 48*W^5 - 1.
+    // m = ((T mod R)*(1+48*W^5)) mod R. The carry from its top word is e.
+    mul x<partial48>, x<real0>, x<modulus_top_plus_one>
+    adds x<real5>, x<real5>, x<partial48>
+    // U = (T + m*p)/R = (T >> 384) + floor(48*m/W) + e.
+    mul x<partial48>, x<real1>, x<modulus_top_plus_one>
+    adcs x<real6>, x<real6>, x<partial48>
+    mul x<partial48>, x<real2>, x<modulus_top_plus_one>
+    adcs x<real7>, x<real7>, x<partial48>
+    mul x<partial48>, x<real3>, x<modulus_top_plus_one>
+    adcs x<real8>, x<real8>, x<partial48>
+    mul x<partial48>, x<real4>, x<modulus_top_plus_one>
+    adcs x<real9>, x<real9>, x<partial48>
+    mul x<partial48>, x<real5>, x<modulus_top_plus_one>
+    adcs x<real10>, x<real10>, x<partial48>
+    adc x<result_top>, xzr, xzr
+    // Add the upper halves to produce the unbiased quotient.
+    umulh x<partial48>, x<real0>, x<modulus_top_plus_one>
+    adds x<real6>, x<real6>, x<partial48>
+    umulh x<partial48>, x<real1>, x<modulus_top_plus_one>
+    adcs x<real7>, x<real7>, x<partial48>
+    umulh x<partial48>, x<real2>, x<modulus_top_plus_one>
+    adcs x<real8>, x<real8>, x<partial48>
+    umulh x<partial48>, x<real3>, x<modulus_top_plus_one>
+    adcs x<real9>, x<real9>, x<partial48>
+    umulh x<partial48>, x<real4>, x<modulus_top_plus_one>
+    adcs x<real10>, x<real10>, x<partial48>
+    umulh x<partial48>, x<real5>, x<modulus_top_plus_one>
+    adc x<result_top>, x<result_top>, x<partial48>
+
+    stp x<real6>, x<real7>, [x0, #0] // @slothy:writes=[field_buffers]
+    stp x<real8>, x<real9>, [x0, #16] // @slothy:writes=[field_buffers]
+    stp x<real10>, x<result_top>, [x0, #32] // @slothy:writes=[field_buffers]
+    umov x<imag0>, v<wide0>.d[1]
+    umov x<imag1>, v<wide1>.d[1]
+    umov x<imag2>, v<wide2>.d[1]
+    umov x<imag3>, v<wide3>.d[1]
+    umov x<imag4>, v<wide4>.d[1]
+    umov x<imag5>, v<wide5>.d[1]
+    umov x<imag6>, v<wide6>.d[1]
+    umov x<imag7>, v<wide7>.d[1]
+    umov x<imag8>, v<wide8>.d[1]
+    umov x<imag9>, v<wide9>.d[1]
+    umov x<imag10>, v<wide10>.d[1]
+
+    // W = 2^64, R = W^6 and p = 48*W^5 - 1.
+    // m = ((T mod R)*(1+48*W^5)) mod R. The carry from its top word is e.
+    mul x<partial48>, x<imag0>, x<modulus_top_plus_one>
+    adds x<imag5>, x<imag5>, x<partial48>
+    // U = (T + m*p)/R = (T >> 384) + floor(48*m/W) + e.
+    mul x<partial48>, x<imag1>, x<modulus_top_plus_one>
+    adcs x<imag6>, x<imag6>, x<partial48>
+    mul x<partial48>, x<imag2>, x<modulus_top_plus_one>
+    adcs x<imag7>, x<imag7>, x<partial48>
+    mul x<partial48>, x<imag3>, x<modulus_top_plus_one>
+    adcs x<imag8>, x<imag8>, x<partial48>
+    mul x<partial48>, x<imag4>, x<modulus_top_plus_one>
+    adcs x<imag9>, x<imag9>, x<partial48>
+    mul x<partial48>, x<imag5>, x<modulus_top_plus_one>
+    adcs x<imag10>, x<imag10>, x<partial48>
+    adc x<result_top>, xzr, xzr
+    // Add the upper halves to produce the unbiased quotient.
+    umulh x<partial48>, x<imag0>, x<modulus_top_plus_one>
+    adds x<imag6>, x<imag6>, x<partial48>
+    umulh x<partial48>, x<imag1>, x<modulus_top_plus_one>
+    adcs x<imag7>, x<imag7>, x<partial48>
+    umulh x<partial48>, x<imag2>, x<modulus_top_plus_one>
+    adcs x<imag8>, x<imag8>, x<partial48>
+    umulh x<partial48>, x<imag3>, x<modulus_top_plus_one>
+    adcs x<imag9>, x<imag9>, x<partial48>
+    umulh x<partial48>, x<imag4>, x<modulus_top_plus_one>
+    adcs x<imag10>, x<imag10>, x<partial48>
+    umulh x<partial48>, x<imag5>, x<modulus_top_plus_one>
+    adc x<result_top>, x<result_top>, x<partial48>
+
+    stp x<imag6>, x<imag7>, [x0, #48] // @slothy:writes=[field_buffers]
+    stp x<imag8>, x<imag9>, [x0, #64] // @slothy:writes=[field_buffers]
+    stp x<imag10>, x<result_top>, [x0, #80] // @slothy:writes=[field_buffers]
+slothy_zone0_end:
+
+    ldp d14, d15, [sp, #48]
+    ldp d12, d13, [sp, #32]
+    ldp d10, d11, [sp, #16]
+    ldp d8, d9, [sp], #64
+    ret
+.size fe3t2p324m1_xp2a1_montsqr_ulazy2p_ulazy2p, .-fe3t2p324m1_xp2a1_montsqr_ulazy2p_ulazy2p
+.section .rodata
+.p2align 6
+.Lmont_controls28:
+.quad 0x0605040303020100, 0x0d0c0b0a0a090807
+.quad 0xfffffffc00000000, 0xfffffffc00000000
+.quad 0x0fffffff0fffffff, 0x0fffffff0fffffff
+.quad 0x1ffffffe1ffffffe, 0x1ffffffe1ffffffe
+.section .note.GNU-stack,"",%progbits

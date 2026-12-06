@@ -1,0 +1,24 @@
+#!/bin/sh
+set -eu
+runner_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+common_dir="$runner_dir/../common"
+operation=FIELD_SQR
+artifact=${1:-"$runner_dir/__4.opt.ded48abfdd81bc8f.s"}
+case "$artifact" in /*) ;; *) artifact="$PWD/$artifact" ;; esac
+test -f "$artifact"
+sha256sum "$artifact"
+
+compiler=${CC:-cc}
+cpu_flags=${CPU_FLAGS:--mcpu=cortex-a76}
+build=$(mktemp -d "${TMPDIR:-/tmp}/fe25519.XXXXXXXX")
+trap 'rm -rf "$build"' EXIT
+trap 'exit 1' HUP INT TERM
+
+# Intentional word splitting permits compiler and CPU flag lists.
+$compiler -O3 -std=c11 -Wall -Wextra -Werror $cpu_flags \
+    "-DFIELD_OPERATION=$operation" "$common_dir/test.c" "$artifact" -o "$build/test"
+"$build/test"
+$compiler -O3 -std=c11 -Wall -Wextra -Werror $cpu_flags \
+    "-DFIELD_OPERATION=$operation" "-DARTIFACT=\"$(basename -- "$artifact")\"" \
+    -I "$common_dir" "$runner_dir/speed.c" "$artifact" -o "$build/speed"
+"$build/speed"

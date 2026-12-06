@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+runner_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+common_dir="$runner_dir/../common"
+artifact=${1:-"$runner_dir/__14.opt.07029129cce5de93.s"}
+exec python3 -B "$common_dir/benchmark_m4.py" --standalone batch4 "$artifact"

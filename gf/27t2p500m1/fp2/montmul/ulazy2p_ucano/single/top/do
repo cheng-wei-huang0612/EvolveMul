@@ -1,0 +1,28 @@
+#!/bin/sh
+set -eu
+cd "$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+case "$(uname -s)" in
+    Darwin) target=apple-m4-pcore ;;
+    Linux) target=cortex-a76 ;;
+    *)
+        printf '%s\n' 'Run this on AArch64 Linux or native arm64 macOS.' >&2
+        exit 1
+        ;;
+esac
+
+# Keep accepting bare filenames of packaged archives.
+artifact=${1:-}
+case "${artifact#./}" in
+    "" | */*) ;;
+    *)
+        if [ ! -f "$artifact" ]; then
+            for directory in cortex-a76 apple-m4-pcore apple-m4-ecore; do
+                if [ -f "$directory/$artifact" ]; then
+                    set -- "$directory/$artifact"
+                    break
+                fi
+            done
+        fi
+        ;;
+esac
+exec "./$target/do" "$@"

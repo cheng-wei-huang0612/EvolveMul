@@ -1,0 +1,44 @@
+# fe17t2p664m1_xp2a1_montmul
+
+## ABI
+
+Registers `x0` (`out`), `x1` (`a`), `x2` (`b`) carry the arguments in order under
+AAPCS64. All arguments are buffer pointers.
+
+```c
+void fe17t2p664m1_xp2a1_montmul(
+    uint64_t out[22],
+    const uint64_t a[22],
+    const uint64_t b[22]);
+```
+
+Work in $\mathbb F_p[i]$ with $p=17\cdot 2^{664} - 1$ and $i^2=-1$. An Fp2 element
+stores the real coefficient followed by the coefficient of $i$, with 11 little-endian
+64-bit limbs each. The Montgomery radix is $R=2^{704}$.
+
+### Preconditions
+
+- Each pointer covers 176 valid bytes, readable for input and writable for output, with
+  eight-byte alignment. Buffer pairs may have identical start addresses or be disjoint.
+- Each input coefficient is an unsigned integer in $[0,p)$.
+
+### Postconditions
+
+- The output is congruent to $ABR^{-1}$ modulo $p$, with each output coefficient in
+  $[0,p)$. The result uses the input values at entry, including for exact aliases.
+- The function writes the full output buffer. Input-only buffers and AAPCS64
+  callee-saved state are preserved.
+
+## Fastest measured assembly
+
+| CPU | Archived assembly | Hardware cycles/call |
+| --- | --- | ---: |
+| Cortex-A76 | [`__0.opt.be5ba43a91fe4f40.s`](opt/__0.opt.be5ba43a91fe4f40.s) | **1417.278** |
+
+## Archived assembly cycle counts
+
+Hardware columns report independent-call medians or matched measurements.
+
+| Archived assembly | Cortex-A76 hardware cycles/call |
+| --- | ---: |
+| [`__0.opt.be5ba43a91fe4f40.s`](opt/__0.opt.be5ba43a91fe4f40.s) | 1417.278 |

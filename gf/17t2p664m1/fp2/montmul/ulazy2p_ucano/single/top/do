@@ -1,0 +1,29 @@
+#!/bin/sh
+set -eu
+cd "$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+
+# Resolve a bare artifact name relative to the package.
+artifact=${1:-}
+case "${artifact#./}" in
+    "" | */*) ;;
+    *)
+        if [ ! -f "$artifact" ]; then
+            for directory in cortex-a76 apple-m4-pcore ../opt; do
+                if [ -f "$directory/$artifact" ]; then
+                    shift
+                    set -- "$directory/$artifact" "$@"
+                    break
+                fi
+            done
+        fi
+        ;;
+esac
+
+case "$(uname -s)" in
+    Linux) exec ./cortex-a76/do "$@" ;;
+    Darwin) exec ./apple-m4-pcore/do "$@" ;;
+    *)
+        printf '%s\n' 'Use ./cortex-a76/do on AArch64 Linux or ./apple-m4-pcore/do on native Apple M4.' >&2
+        exit 1
+        ;;
+esac

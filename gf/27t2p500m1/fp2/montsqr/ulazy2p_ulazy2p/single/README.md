@@ -1,0 +1,58 @@
+# Fp2 Montgomery square with lazy output
+
+## ABI
+
+Registers `x0` (`out`), `x1` (`a`) carry the arguments in order under AAPCS64. All
+arguments are buffer pointers.
+
+```c
+void fe27t2p500m1_xp2a1_montsqr_ulazy2p_ulazy2p(
+    uint64_t out[16],
+    const uint64_t a[16]);
+```
+
+Work in $\mathbb F_p[i]$ with $p=27\cdot 2^{500} - 1$ and $i^2=-1$. An Fp2 element
+stores the real coefficient followed by the coefficient of $i$, with 8 little-endian
+64-bit limbs each. The Montgomery radix is $R=2^{512}$.
+
+### Preconditions
+
+- Each pointer covers 128 valid bytes, readable for input and writable for output, with
+  eight-byte alignment. Buffer pairs may have identical start addresses or be disjoint.
+- Each input coefficient is an unsigned integer in $[0,2p)$.
+
+### Postconditions
+
+- The output is congruent to $A^2R^{-1}$ modulo $p$, with each output coefficient in
+  $[0,2p)$. The result uses the input values at entry, including for exact aliases.
+- The function writes the full output buffer. Input-only buffers and AAPCS64
+  callee-saved state are preserved.
+
+## Fastest measured assembly
+
+| CPU | Archived assembly | Hardware cycles/call |
+| --- | --- | ---: |
+| Cortex-A76 | [`__15.opt.fef7a6191c0b62dd.s`](opt/__15.opt.fef7a6191c0b62dd.s) | **423.303** |
+
+## Archived assembly cycle counts
+
+Hardware columns report independent-call medians or matched measurements.
+
+| Archived assembly | Cortex-A76 hardware cycles/call |
+| --- | ---: |
+| [`__0.opt.d4de2f3fe908f4ef.s`](opt/__0.opt.d4de2f3fe908f4ef.s) | 578.562 |
+| [`__1.opt.725a48ce2d6afce2.s`](opt/__1.opt.725a48ce2d6afce2.s) | 449.946 |
+| [`__2.opt.aa4a19c23ec0f7a1.s`](opt/__2.opt.aa4a19c23ec0f7a1.s) | 444.341 |
+| [`__3.opt.a26760bddf02b35a.s`](opt/__3.opt.a26760bddf02b35a.s) | 448.116 |
+| [`__4.opt.035f43c41b86d638.s`](opt/__4.opt.035f43c41b86d638.s) | 453.705 |
+| [`__5.opt.4d4aa7b250f6aaaf.s`](opt/__5.opt.4d4aa7b250f6aaaf.s) | 440.351 |
+| [`__6.opt.407dcd0529a5ea0e.s`](opt/__6.opt.407dcd0529a5ea0e.s) | 432.429 |
+| [`__7.opt.a065feef7fcd3841.s`](opt/__7.opt.a065feef7fcd3841.s) | 437.057 |
+| [`__8.opt.656a8ff746314a9d.s`](opt/__8.opt.656a8ff746314a9d.s) | 426.643 |
+| [`__9.opt.cc3415ed78e65a86.s`](opt/__9.opt.cc3415ed78e65a86.s) | 435.038 |
+| [`__10.opt.49a56a64ce1890a6.s`](opt/__10.opt.49a56a64ce1890a6.s) | 426.424 |
+| [`__11.opt.dac0666d5e375c94.s`](opt/__11.opt.dac0666d5e375c94.s) | 436.721 |
+| [`__12.opt.a2cd60e2438cfe24.s`](opt/__12.opt.a2cd60e2438cfe24.s) | 492.877 |
+| [`__13.opt.0e2101c358ebe897.s`](opt/__13.opt.0e2101c358ebe897.s) | 616.902 |
+| [`__14.opt.67d2f90b774f5138.s`](opt/__14.opt.67d2f90b774f5138.s) | 426.064 |
+| [`__15.opt.fef7a6191c0b62dd.s`](opt/__15.opt.fef7a6191c0b62dd.s) | 423.303 |
