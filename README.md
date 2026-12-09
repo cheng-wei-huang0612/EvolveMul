@@ -9,7 +9,12 @@ SLOTHY for register allocation and instruction scheduling.
 
 ### Full-width multiplication
 
-The columns report separate runs on Raspberry Pi 5 Cortex-A76 CPU 1 with
+On Raspberry Pi 5, EvolveMul used **50.9%–66.6% fewer cycles than tuned GMP**
+and **9.8%–70.6% fewer cycles than s2n-bignum** across the five tested sizes.
+
+![Hardware cycles per call for EvolveMul, s2n-bignum, and tuned GMP at 256, 512, 768, 1024, and 2048 bits on Raspberry Pi 5.](docs/benchmarks/pi5-full-width-multiplication.png)
+
+The table reports separate runs on Raspberry Pi 5 Cortex-A76 CPU 1 with
 the performance governor at 2.4 GHz. Each implementation uses the same
 inputs and reports the median of 51 samples of one million calls per size.
 The pinned, unscaled user-mode hardware cycles include call and loop overhead.
