@@ -1,4 +1,4 @@
-"""Load an exact AArch64 ELF archive and verify its native Mach-O image."""
+"""Validate an exact AArch64 ELF archive and optionally time it on Apple M4."""
 
 import argparse
 import hashlib
@@ -13,6 +13,10 @@ import tempfile
 CC = "/usr/bin/cc"
 NATIVE_FLAGS = ["-arch", "arm64", "-mcpu=apple-m4", "-O3", "-std=c11", "-Wall",
                 "-Wextra", "-Werror"]
+
+
+def native_flags(core):
+    return [*NATIVE_FLAGS, "-DM4_E_CORE"] if core == "ecore" else NATIVE_FLAGS
 
 
 def verify_image(executable, expected):
@@ -67,9 +71,19 @@ def prepare_kernel(artifact, directory):
     return digest, symbol, expected
 
 
+def build_test(package, directory, expected, core):
+    executable = directory / "test"
+    subprocess.run([CC, *native_flags(core), "-DM4_VALIDATE_CORE", package / "test.c",
+                    "entry.o", "-o", executable], cwd=directory, check=True)
+    verify_image(executable, expected)
+    return executable
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("artifact", type=Path)
+    parser.add_argument("--core", choices=("pcore", "ecore"), default="pcore")
+    parser.add_argument("--benchmark", action="store_true")
     args = parser.parse_args()
     if (platform.system(), platform.machine()) != ("Darwin", "arm64"):
         parser.error("Run this on the native arm64 macOS host.")
@@ -77,18 +91,27 @@ def main():
     package = Path(__file__).resolve().parent
     with tempfile.TemporaryDirectory(prefix="fp2-m4-test-") as tmp:
         directory = Path(tmp)
-        digest, _, expected = prepare_kernel(args.artifact, directory)
-        subprocess.run([CC, *NATIVE_FLAGS, "-DM4_VALIDATE_P_CORE", package / "test.c",
-                        "entry.o", "-o", "test"], cwd=directory, check=True)
-        verify_image(directory / "test", expected)
+        digest, symbol, expected = prepare_kernel(args.artifact, directory)
+        test = build_test(package, directory, expected, args.core)
         print(f"{args.artifact.name} SHA-256 {digest}", flush=True)
         env = {"RANDOM_CASES": "2000000", **os.environ}
         for _ in range(4):
-            result = subprocess.run([directory / "test"], env=env, check=False)
+            result = subprocess.run([test], env=env, check=False)
             if result.returncode != 75:
                 result.check_returncode()
-                return
-        raise SystemExit("Apple M4 P-core validation could not complete without migration")
+                break
+        else:
+            raise SystemExit(f"Apple M4 {args.core} validation could not complete without migration")
+
+        if args.benchmark:
+            speed = directory / "speed"
+            subprocess.run([CC, *native_flags(args.core), f"-DM4_TARGET={symbol}",
+                            package / "benchmark_m4.c", "entry.o", "-o", speed],
+                           cwd=directory, check=True)
+            verify_image(speed, expected)
+            calls = "32768" if args.core == "pcore" else "65536"
+            env = {"REPS": "51", "CALLS": calls, "FEEDBACK": "0", **os.environ}
+            subprocess.run([speed], env=env, check=True)
 
 
 if __name__ == "__main__":

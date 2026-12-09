@@ -31,7 +31,13 @@ limbs each. The Montgomery radix is $R=2^{384}$.
 | CPU | Archived assembly | Hardware cycles/call |
 | --- | --- | ---: |
 | Cortex-A76 | [`__7.opt.f3d4af1d550467e8.s`](opt/__7.opt.f3d4af1d550467e8.s) | **230.786** |
-| Apple M4 P-core | [`__13.opt.110b8ec77529de5e.s`](opt/__13.opt.110b8ec77529de5e.s) | **71.916** |
+| Apple M4 P-core | [`__16.opt.fc5a1dd9707ada6e.s`](opt/__16.opt.fc5a1dd9707ada6e.s) | **71.165** |
+| Apple M4 E-core | [`__15.opt.bc65cc6880054d5f.s`](opt/__15.opt.bc65cc6880054d5f.s) | **126.529** |
+
+The Pi 5 row reports the standalone median. The Apple M4 rows report
+paired PMU scores for independent calls in each archive's selection
+comparison.
+[Standalone verification](top/README.md#standalone-verification)
 
 ## Archived assembly cycle counts
 
@@ -68,3 +74,79 @@ An em dash marks an unavailable measurement.
 | [`__12.opt.011803990305a443.s`](opt/__12.opt.011803990305a443.s) | — | [72.348759](../../../../../m4-pmu-ulazy2p.csv) |
 | [`__13.opt.110b8ec77529de5e.s`](opt/__13.opt.110b8ec77529de5e.s) | — | [71.916](top/README.md#raspberry-pi-5) |
 | [`__14.opt.c9bf3f3fdd4f5f2c.s`](opt/__14.opt.c9bf3f3fdd4f5f2c.s) | — | 79.915 |
+
+## Apple M4 core selections, 2026-12-07
+
+The archived candidates were linked and checked byte for byte on a native
+Apple M4 running macOS 27.0.1, using Apple Clang 21.0.0 and LLD 21.1.1.
+Each archive passed the reference suite with 4,096 deterministic random
+inputs and its deterministic edge and ABI cases on each target core.
+The accepted correctness runs had zero counter activity on the other core.
+
+The screen compared all passing archives in 11 shuffled A/B/A rounds at
+16,384 calls per leg on P-core and 32,768 on E-core. The long comparison
+used 51 rounds with the calls per leg listed below. Close rankings were
+rechecked with reversed link order and a second 51-round panel. Matched
+cycles come from the median candidate-to-bracketing-control ratio scaled
+by the pooled median control cycles. For rechecked candidates, the table
+uses the geometric mean across panels. The measurements use
+`thread_selfcounts` hardware cycles with core residency and retired-
+instruction filters. Call and loop costs are included.
+
+| Target | Selected archive | Full SHA-256 | Archives timed | Finalists |
+| --- | --- | --- | ---: | ---: |
+| Apple M4 P-core | [`__13.opt.110b8ec77529de5e.s`](opt/__13.opt.110b8ec77529de5e.s) | `110b8ec77529de5e17b77bc1f3fd0e67ceb0488bb370c4d6fe282d5a212a6fb3` | 28/28 | 5 |
+| Apple M4 E-core | [`__13.opt.110b8ec77529de5e.s`](opt/__13.opt.110b8ec77529de5e.s) | `110b8ec77529de5e17b77bc1f3fd0e67ceb0488bb370c4d6fe282d5a212a6fb3` | 28/28 | 5 |
+
+| Target | Matched PMU cycles/call | Standalone PMU cycles/call | Calls per sample | Correctness cases |
+| --- | ---: | ---: | ---: | ---: |
+| Apple M4 P-core | 71.857 | 71.877 | 32,768 | 2,000,775 |
+| Apple M4 E-core | 131.267 | 131.132 | 65,536 | 2,000,775 |
+
+The selected archives passed the native correctness suite with
+2,000,000 deterministic random inputs in copies of `top/` outside the repository.
+[Standalone package](top/README.md)
+
+## Apple M4 E-core research selection 15 bc65cc68, 2026-12-08
+
+The square lifts the real difference by three moduli in redundant radix-28 digits. Its direct input windows reuse a preloaded upper lift, and both products use the paired word fold. This source qualifies under mutation criterion 4a from its
+3.57% measured improvement on Apple M4 E-core.
+
+| Evidence | Exact artifact or result |
+| --- | --- |
+| Source | [`__15.sym.s`](sym/__15.sym.s), SHA-256 `39008520689ab6245681ec1496ac64510bd6dc158f240805405add1111c65431` |
+| Optimized assembly | [`__15.opt.bc65cc6880054d5f.s`](opt/__15.opt.bc65cc6880054d5f.s), SHA-256 `bc65cc6880054d5f86a1db2a9a5fbf0971f360f5bf011c91a21578545d9d2302` |
+| Frozen incumbent | [`__13.opt.110b8ec77529de5e.s`](opt/__13.opt.110b8ec77529de5e.s), SHA-256 `110b8ec77529de5e17b77bc1f3fd0e67ceb0488bb370c4d6fe282d5a212a6fb3` |
+| SQIsign control image | SHA-256 `1ed83e60f374bbaeadf3c32597cda6dfe5e13f7b247f38b188df913ec33368af` |
+| SLOTHY configuration | Architecture, timing model, tools, settings and their hashes are recorded in the optimized assembly header |
+| E-core correctness | 2,000,775 cases, including 2,000,000 random inputs and the boundary, alias and ABI exercises |
+| Paired PMU cycles/call against the incumbent | 126.529 |
+| Research goal score | 126.529 cycles/call |
+| Research goal | At most 104.968 cycles/call. Difference +21.561 |
+| Standalone package | 126.472 PMU cycles/call, 2,000,775 cases |
+
+The paired result is the geometric mean of two opposite reference and link
+orders, with 51 A/B/A rounds per order and 65,536 calls per leg. Each call
+draws from the same deterministic bank of 256 independent inputs.
+
+## Apple M4 P-core research selection 16 fc5a1dd9, 2026-12-08
+
+Retire the paired radix-27 convolution into native quotient words and compute the sparse product while the remaining columns are in flight. This source qualifies under mutation criterion 4a from its
+1.06% measured improvement on Apple M4 P-core.
+
+| Evidence | Exact artifact or result |
+| --- | --- |
+| Source | [`__16.sym.s`](sym/__16.sym.s), SHA-256 `083671199db975d7bcfa57ad9d18653cb1ce98d2e2dd7f8af724077119131483` |
+| Optimized assembly | [`__16.opt.fc5a1dd9707ada6e.s`](opt/__16.opt.fc5a1dd9707ada6e.s), SHA-256 `fc5a1dd9707ada6ee79af4e5a9e78dd20d12fb8646880e4b7c7e03883ec80cb5` |
+| Frozen incumbent | [`__13.opt.110b8ec77529de5e.s`](opt/__13.opt.110b8ec77529de5e.s), SHA-256 `110b8ec77529de5e17b77bc1f3fd0e67ceb0488bb370c4d6fe282d5a212a6fb3` |
+| SQIsign control image | SHA-256 `1ed83e60f374bbaeadf3c32597cda6dfe5e13f7b247f38b188df913ec33368af` |
+| SLOTHY configuration | Architecture, timing model, tools, settings and their hashes are recorded in the optimized assembly header |
+| P-core correctness | 2,000,775 cases, including 2,000,000 random inputs and the boundary, alias and ABI exercises |
+| Paired PMU cycles/call against the incumbent | 71.165 |
+| Research goal score | 71.165 cycles/call |
+| Research goal | At most 57.540 cycles/call. Difference +13.625 |
+| Standalone package | 71.177 PMU cycles/call, 2,000,775 cases |
+
+The paired result is the geometric mean of two opposite reference and link
+orders, with 51 A/B/A rounds per order and 32,768 calls per leg. Each call
+draws from the same deterministic bank of 256 independent inputs.

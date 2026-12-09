@@ -1,5 +1,17 @@
 #!/bin/sh
 set -eu
+
+# Resolve an explicit relative path before changing to the package directory.
+case "${1:-}" in
+    "" | /*) ;;
+    *)
+        if [ -f "$1" ]; then
+            artifact="$PWD/$1"
+            shift
+            set -- "$artifact" "$@"
+        fi
+        ;;
+esac
 cd "$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 
 # Resolve a bare artifact name relative to the package.
@@ -8,7 +20,7 @@ case "${artifact#./}" in
     "" | */*) ;;
     *)
         if [ ! -f "$artifact" ]; then
-            for directory in cortex-a76 apple-m4-pcore ../opt; do
+            for directory in cortex-a76 apple-m4-pcore apple-m4-ecore ../opt; do
                 if [ -f "$directory/$artifact" ]; then
                     shift
                     set -- "$directory/$artifact" "$@"
@@ -19,9 +31,9 @@ case "${artifact#./}" in
         ;;
 esac
 
-case "$(uname -s)" in
-    Linux) exec ./cortex-a76/do "$@" ;;
-    Darwin) exec ./apple-m4-pcore/do "$@" ;;
+case "$(uname -s):$(uname -m)" in
+    Linux:aarch64 | Linux:arm64) exec ./cortex-a76/do "$@" ;;
+    Darwin:arm64) exec ./apple-m4-pcore/do "$@" ;;
     *)
         printf '%s\n' 'Use ./cortex-a76/do on AArch64 Linux or ./apple-m4-pcore/do on native Apple M4.' >&2
         exit 1

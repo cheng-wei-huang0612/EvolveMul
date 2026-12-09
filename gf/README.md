@@ -6,6 +6,31 @@ Fp2 kernels use `fp2/modmul/{single,batch4}/` and
 Each modulus README gives the
 shared representation and links to the available operations and batch sizes.
 
+## Fp2 Montgomery standalone benchmarks
+
+Each package computes one product or square per call with input
+coefficients in $[0,2p)$. The entries are median hardware cycles per call
+for the selected archives and include call and loop overhead.
+
+| Field | Operation | Output coefficient | Pi 5 Cortex-A76 | Apple M4 P-core | Apple M4 E-core | Standalone package |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| 326-bit | Multiply | $[0,2p)$ | 223.548 | 87.062 | 149.466 | [Runners](3t2p324m1/fp2/montmul/ulazy2p_ulazy2p/single/top/README.md#standalone-verification) |
+| 326-bit | Square | $[0,p)$ | 230.786 | 71.177 | 126.472 | [Runners](3t2p324m1/fp2/montsqr/ulazy2p_ucano/single/top/README.md#standalone-verification) |
+| 326-bit | Square | $[0,2p)$ | 215.580 | 69.746 | 113.939 | [Runners](3t2p324m1/fp2/montsqr/ulazy2p_ulazy2p/single/top/README.md#standalone-verification) |
+| 505-bit | Multiply | $[0,2p)$ | 476.299 | 157.504 | 290.340 | [Runners](27t2p500m1/fp2/montmul/ulazy2p_ulazy2p/single/top/README.md#standalone-verification) |
+| 505-bit | Square | $[0,p)$ | 461.607 | 116.249 | 234.226 | [Runners](27t2p500m1/fp2/montsqr/ulazy2p_ucano/single/top/README.md#standalone-verification) |
+| 505-bit | Square | $[0,2p)$ | 423.303 | 111.590 | 227.982 | [Runners](27t2p500m1/fp2/montsqr/ulazy2p_ulazy2p/single/top/README.md#standalone-verification) |
+| 669-bit | Multiply | $[0,2p)$ | 837.365 | 322.033 | 535.391 | [Runners](17t2p664m1/fp2/montmul/ulazy2p_ulazy2p/single/top/README.md#standalone-verification) |
+| 669-bit | Square | $[0,p)$ | 616.097 | 198.813 | 373.757 | [Runners](17t2p664m1/fp2/montsqr/ulazy2p_ucano/single/top/README.md#standalone-verification) |
+| 669-bit | Square | $[0,2p)$ | 580.791 | 191.713 | 350.294 | [Runners](17t2p664m1/fp2/montsqr/ulazy2p_ulazy2p/single/top/README.md#standalone-verification) |
+
+The Pi 5 runners use pinned, unscaled user-mode cycles from
+`perf_event_open`. The Apple M4 measurements use `thread_selfcounts`
+over independent calls and filter cross-core activity and anomalous
+retired-instruction counts. The package READMEs give the exact archive,
+sample settings, and correctness results. The kernel READMEs record the
+separate paired PMU scores used for archive selection.
+
 ## Implementation contracts
 
 The entry points use AAPCS64. Arguments use consecutive registers starting at `x0` in
@@ -818,9 +843,11 @@ and link order. The figures are matched PMU cycles per call.
 | [505-bit](27t2p500m1/fp2/montsqr/ulazy2p_ucano/single/README.md#archived-assembly-cycle-counts) | [`__17`](27t2p500m1/fp2/montsqr/ulazy2p_ucano/single/sym/__17.sym.s) | 126.395 → 121.600 | 117.428 | 162.154 → 137.656 | 131.371 |
 | [669-bit](17t2p664m1/fp2/montsqr/ulazy2p_ucano/single/README.md#archived-assembly-cycle-counts) | [`__13`](17t2p664m1/fp2/montsqr/ulazy2p_ucano/single/sym/__13.sym.s) | 221.379 → 208.864 | 206.130 | 231.305 → 223.068 | 217.938 |
 
-The macOS defaults select the scalar archive for the 505-bit and 669-bit
-squares and the SIMD archive for the 326-bit square. The retained 326-bit
-scalar archive is available for dependent calls.
+At the time of this comparison, the macOS defaults selected the scalar
+archive for the 505-bit and 669-bit squares and the SIMD archive for the
+326-bit square. The retained 326-bit scalar archive is available for
+dependent calls. The [standalone benchmark table](#fp2-montgomery-standalone-benchmarks)
+links to the current per-core selections.
 [326-bit standalone package](3t2p324m1/fp2/montsqr/ulazy2p_ucano/single/top/README.md)
 · [505-bit standalone package](27t2p500m1/fp2/montsqr/ulazy2p_ucano/single/top/README.md)
 · [669-bit standalone package](17t2p664m1/fp2/montsqr/ulazy2p_ucano/single/top/README.md)

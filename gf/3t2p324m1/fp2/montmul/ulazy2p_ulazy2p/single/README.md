@@ -34,6 +34,11 @@ limbs each. The Montgomery radix is $R=2^{384}$.
 | CPU | Archived assembly | Hardware cycles/call |
 | --- | --- | ---: |
 | Cortex-A76 | [`__18.opt.a19c46c0f8923679.s`](opt/__18.opt.a19c46c0f8923679.s) | **223.548** |
+| Apple M4 P-core | [`__15.opt.10bd2ddb2b83188a.s`](opt/__15.opt.10bd2ddb2b83188a.s) | **87.367** |
+| Apple M4 E-core | [`__3.opt.0f766c22ab122f83.s`](opt/__3.opt.0f766c22ab122f83.s) | **149.623** |
+
+Apple M4 entries report paired independent-call PMU scores.
+[Selection and validation](#apple-m4-pmu-selection)
 
 ## Archived assembly cycle counts
 
@@ -63,3 +68,51 @@ Hardware columns report independent-call medians or matched measurements.
 | [`__17.opt.250adf8f2d05e310.s`](opt/__17.opt.250adf8f2d05e310.s) | 235.210 |
 | [`__17.opt.26e944b3c581d120.s`](opt/__17.opt.26e944b3c581d120.s) | 227.910 |
 | [`__18.opt.a19c46c0f8923679.s`](opt/__18.opt.a19c46c0f8923679.s) | 223.548 |
+
+## Apple M4 PMU selection
+
+The 2026-12-09 archive comparison covered 22
+archived files, containing 22 distinct
+resolved machine images. The independent C suite screened each qualified
+image on its test core with 4,096 random inputs and the existing directed
+cases. The packaged selections then passed the full 2,000,000-random-input
+suite, including its directed and ABI cases, from copies outside the
+repository.
+
+The ranking used `FEEDBACK=0` and one bank of 256 deterministic input
+pairs. Finalists were measured in two panels of 51 accepted A/B/A groups
+with the reference and link order swapped. Each leg used 32,768 calls on
+P-core or 65,536 calls on E-core. The ranking score is the paired cycle
+ratio rescaled to the in-run reference. It includes the entire function,
+call, and loop. The native macOS 27.0.1 builds used Apple Clang 21.0.0 with
+`-mcpu=apple-m4` and LLD 21.1.1. The benchmark rejects intervals with
+cross-core activity or anomalous retired instruction counts from
+`thread_selfcounts`.
+
+| Target | Images qualified | Selected archive | Full SHA-256 | Matched hardware cycles/call | Runner-up (cycles/call) |
+| --- | ---: | --- | --- | ---: | --- |
+| Apple M4 P-core | 22/22 | `__15.opt.10bd2ddb2b83188a.s` | `10bd2ddb2b83188a30c5ada616463f35bfdedecfc31ba0d10f03eb68c6bb68c0` | 87.367 | `__13.opt.489971c0ee312546.s` (87.597) |
+| Apple M4 E-core | 22/22 | `__3.opt.0f766c22ab122f83.s` | `0f766c22ab122f833addd019464affccca71f1b2931df8bfd137f55203904c40` | 149.623 | `__9.opt.787fd4b756d07239.s` (150.942) |
+
+[Standalone runners and measurements](top/README.md)
+
+The close Apple M4 P-core pair `__15.opt.10bd2ddb2b83188a.s` and `__13.opt.489971c0ee312546.s` was rechecked in 4 panels of 71 groups with both reference and link orders. The first-to-second cycle ratios were 0.997671, 0.995942, 0.998008, 0.997850.
+
+### SQIsign ARM64 independent-call comparison
+
+The comparison uses the selected assembly and the original fused
+`fp2_mul` from [SQIsign `f417ebd4c2c3`](https://github.com/SQISign/the-sqisign/commit/f417ebd4c2c336ad6a9feb6f9255f95fc03acc41).
+The control's resolved instruction image has SHA-256 `9d099c3ffe0e9d9d3beee0389d243f549d98afe3d7afa80c181fc228fe28a70a`.
+Both functions receive the same 256 input pairs with coefficients in
+$[0,2^{326})$, the common supported range. Correctness uses the
+independent C reference modulo $p$ and checks the control's published
+output bound separately.
+
+The two opposite reference and link orders each used 51 accepted A/B/A
+groups and the same per-core call counts as the archive comparison. The
+cycle saving is relative to the paired SQIsign control.
+
+| Target | Selected PMU cycles/call | SQIsign PMU cycles/call | Cycle saving |
+| --- | ---: | ---: | ---: |
+| Apple M4 P-core | 87.241 | 119.099 | +26.75% |
+| Apple M4 E-core | 149.262 | 324.228 | +53.96% |

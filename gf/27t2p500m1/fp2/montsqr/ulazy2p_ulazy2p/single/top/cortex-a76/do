@@ -2,7 +2,7 @@
 set -eu
 runner_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 common_dir="$runner_dir/../common"
-artifact=${1:-"$runner_dir/__15.opt.fef7a6191c0b62dd.s"}
+artifact=${1:-"$runner_dir/../common/artifacts/__15.opt.fef7a6191c0b62dd.s"}
 case "$artifact" in
     /*) ;;
     *) artifact="$PWD/$artifact" ;;

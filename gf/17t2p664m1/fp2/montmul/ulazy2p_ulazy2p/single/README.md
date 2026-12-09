@@ -34,6 +34,11 @@ stores the real coefficient followed by the coefficient of $i$, with 11 little-e
 | CPU | Archived assembly | Hardware cycles/call |
 | --- | --- | ---: |
 | Cortex-A76 | [`__22.opt.7ac7caca517702b1.s`](opt/__22.opt.7ac7caca517702b1.s) | **837.365** |
+| Apple M4 P-core | [`__21.opt.b890d093a7fb24bc.s`](opt/__21.opt.b890d093a7fb24bc.s) | **322.715** |
+| Apple M4 E-core | [`__16.opt.ee90978b0fe33ed4.s`](opt/__16.opt.ee90978b0fe33ed4.s) | **535.043** |
+
+Apple M4 entries report paired independent-call PMU scores.
+[Selection and validation](#apple-m4-pmu-selection)
 
 ## Archived assembly cycle counts
 
@@ -65,3 +70,53 @@ Hardware columns report independent-call medians or matched measurements.
 | [`__20.opt.2e632f5edc20ada1.s`](opt/__20.opt.2e632f5edc20ada1.s) | 842.331 |
 | [`__21.opt.b890d093a7fb24bc.s`](opt/__21.opt.b890d093a7fb24bc.s) | 839.007 |
 | [`__22.opt.7ac7caca517702b1.s`](opt/__22.opt.7ac7caca517702b1.s) | 837.365 |
+
+## Apple M4 PMU selection
+
+The 2026-12-09 archive comparison covered 24
+archived files, containing 24 distinct
+resolved machine images. The independent C suite screened each qualified
+image on its test core with 4,096 random inputs and the existing directed
+cases. The packaged selections then passed the full 2,000,000-random-input
+suite, including its directed and ABI cases, from copies outside the
+repository.
+
+The ranking used `FEEDBACK=0` and one bank of 256 deterministic input
+pairs. Finalists were measured in two panels of 51 accepted A/B/A groups
+with the reference and link order swapped. Each leg used 32,768 calls on
+P-core or 65,536 calls on E-core. The ranking score is the paired cycle
+ratio rescaled to the in-run reference. It includes the entire function,
+call, and loop. The native macOS 27.0.1 builds used Apple Clang 21.0.0 with
+`-mcpu=apple-m4` and LLD 21.1.1. The benchmark rejects intervals with
+cross-core activity or anomalous retired instruction counts from
+`thread_selfcounts`.
+
+| Target | Images qualified | Selected archive | Full SHA-256 | Matched hardware cycles/call | Runner-up (cycles/call) |
+| --- | ---: | --- | --- | ---: | --- |
+| Apple M4 P-core | 24/24 | `__21.opt.b890d093a7fb24bc.s` | `b890d093a7fb24bc6c2f61b4d01e7910078b5a57922aa114099c3c15ae6274e5` | 322.715 | `__22.opt.7ac7caca517702b1.s` (322.907) |
+| Apple M4 E-core | 24/24 | `__16.opt.ee90978b0fe33ed4.s` | `ee90978b0fe33ed49986f46993f1a9d42e418fa0eedcffeff8174a460a74e8e7` | 535.043 | `__17.opt.afb54d60fad809e2.s` (536.501) |
+
+[Standalone runners and measurements](top/README.md)
+
+The close Apple M4 P-core pair `__21.opt.b890d093a7fb24bc.s` and `__22.opt.7ac7caca517702b1.s` was rechecked in 4 panels of 71 groups with both reference and link orders. The first-to-second cycle ratios were 0.997995, 1.000515, 0.998138, 1.000971.
+
+The close Apple M4 E-core pair `__16.opt.ee90978b0fe33ed4.s` and `__17.opt.afb54d60fad809e2.s` was rechecked in 4 panels of 71 groups with both reference and link orders. The first-to-second cycle ratios were 0.997575, 0.998616, 0.993915, 0.999029.
+
+### SQIsign ARM64 independent-call comparison
+
+The comparison uses the selected assembly and the original fused
+`fp2_mul` from [SQIsign `f417ebd4c2c3`](https://github.com/SQISign/the-sqisign/commit/f417ebd4c2c336ad6a9feb6f9255f95fc03acc41).
+The control's resolved instruction image has SHA-256 `d40a233bcb88c794d77e87e1c3a71e8b62ad2c9e29a9338e0e72e1a3fbbf0fed`.
+Both functions receive the same 256 input pairs with coefficients in
+$[0,2^{669})$, the common supported range. Correctness uses the
+independent C reference modulo $p$ and checks the control's published
+output bound separately.
+
+The two opposite reference and link orders each used 51 accepted A/B/A
+groups and the same per-core call counts as the archive comparison. The
+cycle saving is relative to the paired SQIsign control.
+
+| Target | Selected PMU cycles/call | SQIsign PMU cycles/call | Cycle saving |
+| --- | ---: | ---: | ---: |
+| Apple M4 P-core | 321.774 | 336.614 | +4.41% |
+| Apple M4 E-core | 535.878 | 912.129 | +41.25% |

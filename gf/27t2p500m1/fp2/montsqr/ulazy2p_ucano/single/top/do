@@ -8,7 +8,7 @@ case "${artifact#./}" in
     "" | */*) ;;
     *)
         if [ ! -f "$artifact" ]; then
-            for directory in cortex-a76 apple-m4-pcore ../opt; do
+            for directory in cortex-a76 apple-m4-pcore apple-m4-ecore ../opt; do
                 if [ -f "$directory/$artifact" ]; then
                     shift
                     set -- "$directory/$artifact" "$@"

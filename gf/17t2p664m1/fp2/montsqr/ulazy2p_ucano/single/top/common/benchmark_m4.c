@@ -1,10 +1,9 @@
 #define _DARWIN_C_SOURCE
 #include "field.h"
+#include "m4_pmu.h"
 
 #include <errno.h>
 #include <inttypes.h>
-#include <pthread.h>
-#include <pthread/qos.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -34,14 +33,6 @@ static bench_operand out;
 static volatile uint64_t sink;
 static int feedback;
 
-/* XNU bsd/sys/resource_private.h, with one counter pair per core type. */
-enum { THSC_CPI_PER_PERF_LEVEL = 2, PERFORMANCE = 0, EFFICIENCY = 1 };
-struct counters {
-    uint64_t instructions;
-    uint64_t cycles;
-};
-extern int thread_selfcounts(uint32_t kind, void *dst, size_t size);
-
 static uint64_t rejected;
 static uint64_t wrong_core;
 
@@ -60,13 +51,6 @@ static uint64_t now_ns(void) {
     return clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW);
 }
 
-static void read_counters(struct counters counts[static 2]) {
-    if (thread_selfcounts(THSC_CPI_PER_PERF_LEVEL, counts, 2 * sizeof *counts) != 0) {
-        perror("thread_selfcounts");
-        exit(1);
-    }
-}
-
 static struct mark start_measurement(void) {
     struct mark mark = {0};
     read_counters(mark.counts);
@@ -77,22 +61,10 @@ static struct mark start_measurement(void) {
 static struct timing end_measurement(struct mark before, unsigned long operations) {
     uint64_t elapsed = now_ns() - before.ns;
     struct timing result = {.ns = elapsed / (double)operations};
-    struct counters after[2];
-    read_counters(after);
-    for (unsigned core = 0; core < 2; ++core) {
-        if (after[core].cycles < before.counts[core].cycles ||
-            after[core].instructions < before.counts[core].instructions) {
-            fputs("thread_selfcounts returned decreasing counters\n", stderr);
-            exit(1);
-        }
-        after[core].cycles -= before.counts[core].cycles;
-        after[core].instructions -= before.counts[core].instructions;
-    }
-    result.instructions = after[PERFORMANCE].instructions;
-    if (after[EFFICIENCY].cycles || after[EFFICIENCY].instructions ||
-        !after[PERFORMANCE].cycles || !after[PERFORMANCE].instructions)
-        return result;
-    result.cycles = after[PERFORMANCE].cycles / (double)operations;
+    struct counters delta;
+    if (m4_target_delta(before.counts, &delta))
+        result.cycles = delta.cycles / (double)operations;
+    result.instructions = delta.instructions;
     return result;
 }
 
@@ -153,10 +125,10 @@ static struct timing time_calls(kernel_function kernel, unsigned long calls, uin
     uint64_t original_wrong_core = wrong_core;
     uint64_t begin = now_ns();
     struct timing sample = {0};
-    struct timing initial[3];
+    struct timing initial[9];
     unsigned initial_count = 0;
     unsigned attempt = 0;
-    for (; attempt < 2048 && (attempt < 64 || now_ns() - begin < UINT64_C(500000000)); ++attempt) {
+    for (; attempt < 4096 && (attempt < 64 || now_ns() - begin < UINT64_C(3000000000)); ++attempt) {
         if (feedback)
             memcpy(out, inputs[0].a, sizeof out);
         struct mark before = start_measurement();
@@ -171,13 +143,22 @@ static struct timing time_calls(kernel_function kernel, unsigned long calls, uin
             if (initial_count < sizeof initial / sizeof *initial)
                 continue;
             qsort(initial, initial_count, sizeof *initial, compare_instructions);
-            sample = initial[initial_count / 2];
-            *expected = sample.instructions;
+            for (unsigned i = 1; i + 1 < initial_count; ++i) {
+                uint64_t center = initial[i].instructions;
+                uint64_t tolerance = center / 1000 > 128 ? center / 1000 : 128;
+                if (center - initial[i - 1].instructions <= tolerance &&
+                    initial[i + 1].instructions - center <= tolerance) {
+                    *expected = center;
+                    break;
+                }
+            }
+            initial_count = 0;
+            continue;
         }
         if (accept_pmu(sample, *expected))
             return sample;
     }
-    fprintf(stderr, "P-core timing failed after %u attempts, last P-core instructions=%" PRIu64
+    fprintf(stderr, M4_CORE_NAME " timing failed after %u attempts, last instructions=%" PRIu64
             ", expected=%" PRIu64 ", rejected core=%" PRIu64 ", rejected retired=%" PRIu64 "\n",
             attempt, sample.instructions, *expected, wrong_core - original_wrong_core,
             rejected - original_rejections - (wrong_core - original_wrong_core));
@@ -194,6 +175,22 @@ __attribute__((noinline)) static void empty(bench_operand r, const bench_operand
     __asm__ volatile("" : : "r"(r), "r"(a), "r"(b) : "memory");
 }
 #endif
+
+
+static void settle_core(void) {
+    uint64_t begin = now_ns();
+    unsigned streak = 0;
+    while (now_ns() - begin < UINT64_C(3000000000)) {
+        struct counters before[2], delta;
+        read_counters(before);
+        run_batch(empty, 20000);
+        streak = m4_target_delta(before, &delta) ? streak + 1 : 0;
+        if (streak >= 5 && now_ns() - begin >= UINT64_C(100000000))
+            return;
+    }
+    fputs("Could not warm up the requested " M4_CORE_NAME "\n", stderr);
+    exit(1);
+}
 
 static int compare(const void *a, const void *b) {
     double x = *(const double *)a, y = *(const double *)b;
@@ -268,11 +265,7 @@ int main(void) {
     unsigned reps = (unsigned)setting("REPS", 31, 3, 101);
     unsigned long calls = setting("CALLS", 200000, 1000, ~0UL);
     feedback = (int)setting("FEEDBACK", 0, 0, 1);
-    int error = pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0);
-    if (error) {
-        fprintf(stderr, "Setting user-interactive QoS: %s\n", strerror(error));
-        return 1;
-    }
+    m4_request_qos();
     uint64_t state = UINT64_C(0x243f6a8885a308d3);
     for (unsigned i = 0; i < 256; ++i) {
         fill_operand(inputs[i].a, &state);
@@ -280,9 +273,10 @@ int main(void) {
         fill_operand(inputs[i].b, &state);
 #endif
     }
-    puts("backend=P-core PMU (thread_selfcounts), elapsed=CLOCK_MONOTONIC_RAW");
+    puts("backend=" M4_CORE_NAME " PMU (thread_selfcounts), elapsed=CLOCK_MONOTONIC_RAW");
     if (feedback)
         puts("workload=in-place feedback, output feeds the next call");
+    settle_core();
     report("empty", empty, reps, calls);
 #ifdef M4_MATCHED
     compare_archives(reps, calls);

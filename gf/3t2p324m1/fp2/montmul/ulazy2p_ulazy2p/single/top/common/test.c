@@ -391,8 +391,8 @@ int main(void) {
         }
         first = last;
     }
-#ifdef M4_VALIDATE_P_CORE
-    puts("Native correctness core: Apple M4 P-core, zero E-core retired instructions in accepted blocks");
+#if defined(M4_VALIDATE_P_CORE) || defined(M4_VALIDATE_CORE)
+    puts("Native correctness core: Apple M4 " M4_CORE_NAME);
 #endif
     printf("PASS %lu cases (radix-2^32 products, bitwise remainder, independent Montgomery inverse, alias and guard checks); "
            "AAPCS64 GPR and D-register checks passed\n", cases);

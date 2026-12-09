@@ -8,7 +8,7 @@ case "${artifact#./}" in
     "" | */*) ;;
     *)
         if [ ! -f "$artifact" ]; then
-            for directory in cortex-a76; do
+            for directory in cortex-a76 apple-m4-pcore apple-m4-ecore ../opt; do
                 if [ -f "$directory/$artifact" ]; then
                     shift
                     set -- "$directory/$artifact" "$@"
@@ -21,13 +21,9 @@ esac
 
 case "$(uname -s)" in
     Linux) exec ./cortex-a76/do "$@" ;;
-    Darwin)
-        artifact=${1:-cortex-a76/__9.opt.0ecb9a403b601909.s}
-        test -f "$artifact"
-        exec python3 -B ./common/m4_kernel_image.py "$artifact"
-        ;;
+    Darwin) exec ./apple-m4-pcore/do "$@" ;;
     *)
-        printf '%s\n' 'Use ./cortex-a76/do on AArch64 Linux or run the native M4 correctness check.' >&2
+        printf '%s\n' 'Use ./cortex-a76/do on AArch64 Linux or ./apple-m4-pcore/do on native Apple M4.' >&2
         exit 1
         ;;
 esac

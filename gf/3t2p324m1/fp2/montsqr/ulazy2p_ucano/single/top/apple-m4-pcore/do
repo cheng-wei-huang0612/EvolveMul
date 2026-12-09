@@ -1,6 +1,5 @@
 #!/bin/sh
 set -eu
 runner_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-common_dir="$runner_dir/../common"
-artifact=${1:-"$runner_dir/__13.opt.110b8ec77529de5e.s"}
-exec python3 -B "$common_dir/benchmark_m4.py" --standalone single "$artifact"
+artifact=${1:-"$runner_dir/../apple-m4-pcore/__16.opt.fc5a1dd9707ada6e.s"}
+exec python3 -B "$runner_dir/../common/benchmark_m4.py" --core pcore --standalone single "$artifact"

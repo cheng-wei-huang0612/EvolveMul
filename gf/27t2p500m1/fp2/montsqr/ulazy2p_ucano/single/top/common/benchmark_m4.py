@@ -19,6 +19,10 @@ NATIVE_FLAGS = ["-arch", "arm64", "-mcpu=apple-m4", "-O3", "-std=c11", "-Wall",
                 "-Wextra", "-Werror"]
 
 
+def native_flags(core):
+    return [*NATIVE_FLAGS, "-DM4_E_CORE"] if core == "ecore" else NATIVE_FLAGS
+
+
 def packaged_sources(kernel):
     package = kernel / "top"
     common = package / "common"
@@ -47,15 +51,14 @@ def verify_image(executable, expected):
             raise ValueError(f"Kernel image verification failed for {executable}")
 
 
-def build(artifact, directory, *, package_dir=None):
+def build(artifact, directory, *, package_dir=None, core="pcore"):
     artifact = artifact.resolve()
     if package_dir is None:
         kernel = artifact.parent.parent
         operation = kernel.parent.parent.name
-        shapes = {"montmul": {"single", "batch4"}, "montsqr": {"single"}}
-        if (artifact.parent.name != "opt" or kernel.name not in shapes.get(operation, ())
-                or kernel.parent.name != "ulazy2p_ucano"):
-            raise ValueError(f"Expected an archived ulazy2p_ucano Montgomery kernel: {artifact}")
+        if (artifact.parent.name != "opt" or operation != "montsqr" or kernel.name != "single"
+                or kernel.parent.name not in {"ulazy2p_ucano", "ulazy2p_ulazy2p"}):
+            raise ValueError(f"Expected an archived lazy-input Montgomery square: {artifact}")
         package_dir = packaged_sources(kernel)
     content = artifact.read_bytes()
     digest = hashlib.sha256(content).hexdigest()
@@ -88,13 +91,13 @@ def build(artifact, directory, *, package_dir=None):
                    cwd=directory, check=True)
     expected = (directory / "kernel.bin").read_bytes()
     for source, name in [(package_dir / "test.c", "test"), (SPEED, "speed")]:
-        subprocess.run([CC, *NATIVE_FLAGS, "-I", package_dir, f"-DM4_TARGET={symbol}",
+        subprocess.run([CC, *native_flags(core), "-I", package_dir, f"-DM4_TARGET={symbol}",
                         source, "entry.o", "-o", name], cwd=directory, check=True)
         verify_image(directory / name, expected)
     return digest
 
 
-def build_matched(images, reference, directory, *, package_dir=None):
+def build_matched(images, reference, directory, *, package_dir=None, core="pcore"):
     """Link the same tested images into one executable, each at a 4 KiB boundary."""
     if package_dir is None:
         package_dir = packaged_sources(reference.parent.parent)
@@ -126,7 +129,7 @@ def build_matched(images, reference, directory, *, package_dir=None):
         *entries, "};", "",
     ]))
     (directory / "entries.s").write_text("\n".join(assembly) + "\n")
-    subprocess.run([CC, *NATIVE_FLAGS, "-I", package_dir, "-I", ".",
+    subprocess.run([CC, *native_flags(core), "-I", package_dir, "-I", ".",
                     "-DM4_MATCHED", SPEED, "entries.s", "-o", "matched"],
                    cwd=directory, check=True)
     executable = directory / "matched"
@@ -178,8 +181,9 @@ def matched_samples(executable, env):
     return median(control_costs), rows
 
 
-def validate(artifact, directory, *, standalone=None):
-    digest = build(artifact, directory, package_dir=SPEED.parent if standalone else None)
+def validate(artifact, directory, *, standalone=None, core="pcore"):
+    package_dir = SPEED.parent if standalone else None
+    digest = build(artifact, directory, package_dir=package_dir, core=core)
     print(f"{artifact.name} SHA-256 {digest}", flush=True)
     shape = standalone or artifact.parent.parent.name
     random_cases = "500000" if shape == "batch4" else "2000000"
@@ -190,11 +194,13 @@ def validate(artifact, directory, *, standalone=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("artifact", type=Path)
+    parser.add_argument("--core", choices=("pcore", "ecore"), default="pcore",
+                        help="Measure the performance or efficiency core.")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--compare-all", action="store_true",
                       help="Compare every archive in the same opt/ directory with this reference.")
     mode.add_argument("--standalone", choices=("single", "batch4"),
-                      help="Use the test.c and field.h packaged alongside this runner.")
+                      help="Use the test.c and field.h in the package's common/ directory.")
     args = parser.parse_args()
     if (platform.system(), platform.machine()) != ("Darwin", "arm64"):
         parser.error("Run this on the native arm64 macOS host.")
@@ -202,7 +208,7 @@ def main():
         build_dir = Path(tmp)
         reference = args.artifact.resolve()
         if not args.compare_all:
-            validate(reference, build_dir, standalone=args.standalone)
+            validate(reference, build_dir, standalone=args.standalone, core=args.core)
             subprocess.run([build_dir / "speed"], check=True)
             return
         images = {}
@@ -211,7 +217,7 @@ def main():
             work = build_dir / artifact.stem
             work.mkdir()
             try:
-                validate(artifact, work)
+                validate(artifact, work, core=args.core)
             except (subprocess.CalledProcessError, ValueError) as exc:
                 print(f"{artifact.name}: {exc}", file=sys.stderr)
                 errors.append(artifact)
@@ -219,7 +225,7 @@ def main():
             images[artifact] = work / "kernel.bin"
         if reference not in images:
             raise SystemExit(f"The reference must pass native validation: {reference}")
-        executable = build_matched(images, reference, build_dir)
+        executable = build_matched(images, reference, build_dir, core=args.core)
         env = {"REPS": "51", "CALLS": "50000", **os.environ}
         control, rows = matched_samples(executable, env)
         archives = {path.name.split(".")[-2]: path.name for path in images}

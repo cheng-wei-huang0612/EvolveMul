@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+runner_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+artifact=${1:-"$runner_dir/__3.opt.0f766c22ab122f83.s"}
+exec python3 -B "$runner_dir/../common/m4_kernel_image.py" --core ecore --benchmark "$artifact"

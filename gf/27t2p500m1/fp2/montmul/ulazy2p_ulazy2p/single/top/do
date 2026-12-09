@@ -1,5 +1,17 @@
 #!/bin/sh
 set -eu
+
+# Resolve an explicit relative path before changing to the package directory.
+case "${1:-}" in
+    "" | /*) ;;
+    *)
+        if [ -f "$1" ]; then
+            artifact="$PWD/$1"
+            shift
+            set -- "$artifact" "$@"
+        fi
+        ;;
+esac
 cd "$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 
 # Resolve a bare artifact name relative to the package.
@@ -8,7 +20,7 @@ case "${artifact#./}" in
     "" | */*) ;;
     *)
         if [ ! -f "$artifact" ]; then
-            for directory in cortex-a76; do
+            for directory in cortex-a76 apple-m4-pcore apple-m4-ecore common/artifacts ../opt; do
                 if [ -f "$directory/$artifact" ]; then
                     shift
                     set -- "$directory/$artifact" "$@"
@@ -19,15 +31,11 @@ case "${artifact#./}" in
         ;;
 esac
 
-case "$(uname -s)" in
-    Linux) exec ./cortex-a76/do "$@" ;;
-    Darwin)
-        artifact=${1:-cortex-a76/__17.opt.4c0e38f3731f34af.s}
-        test -f "$artifact"
-        exec python3 -B ./common/m4_kernel_image.py "$artifact"
-        ;;
+case "$(uname -s):$(uname -m)" in
+    Linux:aarch64 | Linux:arm64) exec ./cortex-a76/do "$@" ;;
+    Darwin:arm64) exec ./apple-m4-pcore/do "$@" ;;
     *)
-        printf '%s\n' 'Use ./cortex-a76/do on AArch64 Linux or run the native M4 correctness check.' >&2
+        printf '%s\n' 'Use ./cortex-a76/do on AArch64 Linux or the P-core or E-core runner on native Apple M4.' >&2
         exit 1
         ;;
 esac
