@@ -1,24 +1,56 @@
 # Standalone fe17t2p664m1_sqr
 
-Run `./do` on AArch64 Linux with Advanced SIMD, a GCC-compatible compiler,
-GNU assembler and `sha256sum`. The runner prints the artifact digest
-and runs the correctness suite before timing. An optional argument
-selects a different assembly file that exports the same symbol.
+## ABI
 
-The modulus is $p=17\cdot2^{664}-1$. Each coefficient occupies 11
-little-endian `uint64_t` limbs and uses the ordinary representative in
-$[0,p)$. Buffers are 88 bytes and eight-byte aligned. Any two buffers
-can have identical addresses or be disjoint.
-The single input is squared.
-The public declaration is in `common/field.h`.
+Registers `x0` (`out`), `x1` (`a`) carry the arguments in order under AAPCS64. All
+arguments are buffer pointers.
 
-| Actual test CPU | Runner | Selected artifact | Full SHA-256 |
+```c
+void fe17t2p664m1_sqr(uint64_t out[11], const uint64_t a[11]);
+```
+
+Work modulo $p=17\cdot 2^{664} - 1$. A field element uses 11 little-endian 64-bit limbs.
+
+### Preconditions
+
+- Each pointer covers 88 valid bytes, readable for input and writable for output, with
+  eight-byte alignment. Buffer pairs may have identical start addresses or be disjoint.
+- Each field-element input is an unsigned integer in $[0,p)$.
+
+### Postconditions
+
+- The output is congruent to $A^2$ modulo $p$, with each output field element in
+  $[0,p)$. The result uses the input values at entry, including for exact aliases.
+- The function writes the full output buffer. Input-only buffers and AAPCS64
+  callee-saved state are preserved.
+
+## Selected assembly
+
+| Architecture | Runner | Selected assembly | Full SHA-256 |
 | --- | --- | --- | --- |
-| Pi 5 Cortex-A76 | [`cortex-a76/do`](cortex-a76/do) | [`__0.opt.6cf0d9d4f8f9fd63.s`](cortex-a76/__0.opt.6cf0d9d4f8f9fd63.s) | `6cf0d9d4f8f9fd639773ac8aad86e7507653d47de30f29e8bffabfc2e372e629` |
+| `cortex-a76` | [`cortex-a76/do`](cortex-a76/do) | [`__0.opt.6cf0d9d4f8f9fd63.s`](cortex-a76/__0.opt.6cf0d9d4f8f9fd63.s) | `6cf0d9d4f8f9fd639773ac8aad86e7507653d47de30f29e8bffabfc2e372e629` |
 
-The root [`./do`](do) selects Cortex-A76 on AArch64 Linux.
+## Run
 
-## Validation and performance
+Run the commands below from the package directory. `./do` selects the Cortex-A76 runner
+on AArch64 Linux.
+The runners verify the archive before timing it. An optional path
+selects another assembly with the same ABI and arithmetic contract.
+
+### Raspberry Pi 5
+
+Use AArch64 Linux with Advanced SIMD, a GNU-compatible C11 compiler
+and assembler, a POSIX shell, and `sha256sum`. Use `CC` and `CPU_FLAGS`
+to override the compiler and target flags. The command below runs the
+standalone verification and benchmark.
+
+```sh
+CPU=1 RANDOM_CASES=2000000 REPS=51 CALLS=1000000 ./do
+```
+
+For arm64 Docker, set `CPU_FLAGS=-march=armv8-a`.
+
+## Verification and benchmarks
 
 Both builds used `-O3 -std=c11 -Wall -Wextra -Werror`.
 
@@ -33,10 +65,6 @@ The suite includes two million deterministic random inputs, modulus and
 fold boundaries, single-bit operands, carry-heavy inputs, exact aliases,
 guards and AAPCS64 callee-saved GPR and D-register checks.
 
-```sh
-CPU=1 REPS=51 CALLS=1000000 RANDOM_CASES=2000000 ./do
-```
-
 The Pi 5 timings use pinned, unscaled user-mode hardware cycles from
 Linux `perf_event_open`. When the counter cannot open, the runner labels
 estimated cycles separately.
@@ -45,6 +73,6 @@ The benchmark used CPU 1, with 20,000 warm-up calls and 51 samples of
 one million calls over 256 deterministic operand sets. The measurements
 include the function call and benchmark loop overhead.
 
-| CPU | Hardware cycles/call |
+| CPU | Median hardware cycles/call |
 | --- | ---: |
 | Cortex-A76 | **567.304** |
