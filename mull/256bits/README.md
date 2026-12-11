@@ -1,4 +1,4 @@
-# Unsigned 256-bit multiplication on Pi 5
+# Unsigned 256-bit multiplication
 
 ## ABI
 
@@ -21,40 +21,32 @@ The operands are unsigned 256-bit integers in little-endian 64-bit limbs.
 - `out` receives all 8 limbs of the full 512-bit unsigned product $AB$. Both inputs and
   AAPCS64 callee-saved state are preserved.
 
-## Fastest measured assembly
-
-| CPU | Archived assembly | Hardware cycles/call |
-| --- | --- | ---: |
-| Cortex-A76 | [`__23.opt.3c6fdadabdcf07aa.s`](opt/__23.opt.3c6fdadabdcf07aa.s) | **55.553** |
-
 ## Archived assembly cycle counts
-
-Hardware columns report independent-call medians or matched measurements.
 
 | Archived assembly | Cortex-A76 hardware cycles/call |
 | --- | ---: |
 | [`__0.opt.329990f4180145d4.s`](opt/__0.opt.329990f4180145d4.s) | 112.002 |
-| [`__1.opt.e0ab3a76a0c8fdb0.s`](opt/__1.opt.e0ab3a76a0c8fdb0.s) | 112.002 |
-| [`__2.opt.973f747796652cb7.s`](opt/__2.opt.973f747796652cb7.s) | 112.006 |
-| [`__3.opt.daf700a03b719792.s`](opt/__3.opt.daf700a03b719792.s) | 112.019 |
+| [`__1.opt.e0ab3a76a0c8fdb0.s`](opt/__1.opt.e0ab3a76a0c8fdb0.s) | 112.001 |
+| [`__2.opt.973f747796652cb7.s`](opt/__2.opt.973f747796652cb7.s) | 112.001 |
+| [`__3.opt.daf700a03b719792.s`](opt/__3.opt.daf700a03b719792.s) | 112.001 |
 | [`__4.opt.bdf27cbd2d013518.s`](opt/__4.opt.bdf27cbd2d013518.s) | 80.002 |
 | [`__5.opt.96979bbd0182f62d.s`](opt/__5.opt.96979bbd0182f62d.s) | 73.752 |
-| [`__6.opt.931d560c66dec0b9.s`](opt/__6.opt.931d560c66dec0b9.s) | 84.626 |
-| [`__7.opt.dead406418478d1e.s`](opt/__7.opt.dead406418478d1e.s) | 72.391 |
-| [`__8.opt.300721da5e468098.s`](opt/__8.opt.300721da5e468098.s) | 76.037 |
-| [`__9.opt.b5db8c931696ee81.s`](opt/__9.opt.b5db8c931696ee81.s) | 85.595 |
-| [`__10.opt.da0fc786e82e0333.s`](opt/__10.opt.da0fc786e82e0333.s) | 85.037 |
-| [`__11.opt.af16e6df1a0defb4.s`](opt/__11.opt.af16e6df1a0defb4.s) | 84.786 |
-| [`__12.opt.f6bf8cd6b98615e7.s`](opt/__12.opt.f6bf8cd6b98615e7.s) | 87.250 |
-| [`__13.opt.a668fb371c0293dd.s`](opt/__13.opt.a668fb371c0293dd.s) | 87.419 |
-| [`__14.opt.3e0f1959e26aed9f.s`](opt/__14.opt.3e0f1959e26aed9f.s) | 87.659 |
-| [`__15.opt.25dc3017de09b62d.s`](opt/__15.opt.25dc3017de09b62d.s) | 89.379 |
-| [`__16.opt.bec1e2b92bdb3a9c.s`](opt/__16.opt.bec1e2b92bdb3a9c.s) | 85.033 |
-| [`__17.opt.ea1453b62f42feff.s`](opt/__17.opt.ea1453b62f42feff.s) | 75.835 |
-| [`__17.opt.5a8466237034020a.s`](opt/__17.opt.5a8466237034020a.s) | 73.429 |
+| [`__6.opt.931d560c66dec0b9.s`](opt/__6.opt.931d560c66dec0b9.s) | 84.639 |
+| [`__7.opt.dead406418478d1e.s`](opt/__7.opt.dead406418478d1e.s) | 72.220 |
+| [`__8.opt.300721da5e468098.s`](opt/__8.opt.300721da5e468098.s) | 76.162 |
+| [`__9.opt.b5db8c931696ee81.s`](opt/__9.opt.b5db8c931696ee81.s) | 85.598 |
+| [`__10.opt.da0fc786e82e0333.s`](opt/__10.opt.da0fc786e82e0333.s) | 85.034 |
+| [`__11.opt.af16e6df1a0defb4.s`](opt/__11.opt.af16e6df1a0defb4.s) | 84.789 |
+| [`__12.opt.f6bf8cd6b98615e7.s`](opt/__12.opt.f6bf8cd6b98615e7.s) | 87.296 |
+| [`__13.opt.a668fb371c0293dd.s`](opt/__13.opt.a668fb371c0293dd.s) | 86.763 |
+| [`__14.opt.3e0f1959e26aed9f.s`](opt/__14.opt.3e0f1959e26aed9f.s) | 87.740 |
+| [`__15.opt.25dc3017de09b62d.s`](opt/__15.opt.25dc3017de09b62d.s) | 89.446 |
+| [`__16.opt.bec1e2b92bdb3a9c.s`](opt/__16.opt.bec1e2b92bdb3a9c.s) | 85.035 |
+| [`__17.opt.5a8466237034020a.s`](opt/__17.opt.5a8466237034020a.s) | 73.565 |
+| [`__17.opt.ea1453b62f42feff.s`](opt/__17.opt.ea1453b62f42feff.s) | 75.793 |
 | [`__18.opt.ce6db32ed2db566a.s`](opt/__18.opt.ce6db32ed2db566a.s) | 88.458 |
-| [`__19.opt.f7849ef3eb77997d.s`](opt/__19.opt.f7849ef3eb77997d.s) | 70.264 |
-| [`__20.opt.04d8fdc14b5b5ad0.s`](opt/__20.opt.04d8fdc14b5b5ad0.s) | 64.367 |
-| [`__21.opt.e1f5eeaec44941e3.s`](opt/__21.opt.e1f5eeaec44941e3.s) | 64.248 |
-| [`__22.opt.4f230290d5f38114.s`](opt/__22.opt.4f230290d5f38114.s) | 57.717 |
-| [`__23.opt.3c6fdadabdcf07aa.s`](opt/__23.opt.3c6fdadabdcf07aa.s) | [55.553](top/README.md#selected-__23-measurement) |
+| [`__19.opt.f7849ef3eb77997d.s`](opt/__19.opt.f7849ef3eb77997d.s) | 70.322 |
+| [`__20.opt.04d8fdc14b5b5ad0.s`](opt/__20.opt.04d8fdc14b5b5ad0.s) | 64.359 |
+| [`__21.opt.e1f5eeaec44941e3.s`](opt/__21.opt.e1f5eeaec44941e3.s) | 64.252 |
+| [`__22.opt.4f230290d5f38114.s`](opt/__22.opt.4f230290d5f38114.s) | 57.752 |
+| [`__23.opt.3c6fdadabdcf07aa.s`](opt/__23.opt.3c6fdadabdcf07aa.s) (selected) | 55.489 |
