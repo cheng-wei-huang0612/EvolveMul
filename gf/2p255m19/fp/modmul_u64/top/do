@@ -1,5 +1,32 @@
 #!/bin/sh
 set -eu
+
+case ${1:-} in
+    -h|--help)
+        cat <<'EOF'
+Usage
+  ./do [assembly-file]
+  ./do --help
+
+On AArch64 Linux, build the selected Cortex-A76 assembly, run its correctness
+tests, and benchmark it after the tests pass. An optional assembly file with
+the same ABI overrides the selection. Relative paths are resolved from the
+package directory.
+
+Requirements
+  GNU-compatible C compiler and assembler, Linux development headers, sha256sum.
+
+Environment
+  CC, CPU_FLAGS    Compiler and CPU flags. See cortex-a76/do for build defaults.
+  CPU             Linux CPU to pin the benchmark to.
+  REPS, CALLS     Samples and calls per sample. See cortex-a76/speed.c for defaults and limits.
+  RANDOM_CASES    Random input count. See common/test.c for the default.
+  TMPDIR          Directory for temporary build products.
+EOF
+        exit 0
+        ;;
+esac
+
 cd "$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 
 # Resolve a bare artifact name relative to the package.

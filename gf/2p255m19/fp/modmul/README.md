@@ -24,22 +24,14 @@ Work modulo $p=2^{255} - 19$. A field element uses 4 little-endian 64-bit limbs.
 - The function writes the full output buffer. Input-only buffers and AAPCS64
   callee-saved state are preserved.
 
-## Fastest measured assembly
-
-| CPU | Archived assembly | Hardware cycles/call |
-| --- | --- | ---: |
-| Cortex-A76 | [`__6.opt.8910f2b66456ec84.s`](opt/__6.opt.8910f2b66456ec84.s) | **101.897** |
-
 ## Archived assembly cycle counts
-
-Hardware columns report independent-call medians or matched measurements.
 
 | Archived assembly | Cortex-A76 hardware cycles/call |
 | --- | ---: |
-| [`__0.opt.60da87ced0eba76c.s`](opt/__0.opt.60da87ced0eba76c.s) | 154.175 |
-| [`__1.opt.bef4971ccfaab6e9.s`](opt/__1.opt.bef4971ccfaab6e9.s) | 110.210 |
-| [`__2.opt.7e02c3b9a1cecefe.s`](opt/__2.opt.7e02c3b9a1cecefe.s) | 105.045 |
-| [`__3.opt.b727822c00a373d9.s`](opt/__3.opt.b727822c00a373d9.s) | 104.421 |
-| [`__4.opt.50d7575cc73226a7.s`](opt/__4.opt.50d7575cc73226a7.s) | 102.698 |
-| [`__5.opt.32f534882ae79244.s`](opt/__5.opt.32f534882ae79244.s) | 102.902 |
-| [`__6.opt.8910f2b66456ec84.s`](opt/__6.opt.8910f2b66456ec84.s) | [101.897](top/README.md#current-standalone-verification) |
+| [`__0.opt.60da87ced0eba76c.s`](opt/__0.opt.60da87ced0eba76c.s) | 154.185 |
+| [`__1.opt.bef4971ccfaab6e9.s`](opt/__1.opt.bef4971ccfaab6e9.s) | 110.256 |
+| [`__2.opt.7e02c3b9a1cecefe.s`](opt/__2.opt.7e02c3b9a1cecefe.s) | 105.039 |
+| [`__3.opt.b727822c00a373d9.s`](opt/__3.opt.b727822c00a373d9.s) | 104.393 |
+| [`__4.opt.50d7575cc73226a7.s`](opt/__4.opt.50d7575cc73226a7.s) | 102.704 |
+| [`__5.opt.32f534882ae79244.s`](opt/__5.opt.32f534882ae79244.s) | 102.699 |
+| [`__6.opt.8910f2b66456ec84.s`](opt/__6.opt.8910f2b66456ec84.s) (selected) | 101.985 |
