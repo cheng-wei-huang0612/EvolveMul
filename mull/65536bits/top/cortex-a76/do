@@ -1,0 +1,34 @@
+#!/bin/sh
+set -eu
+runner_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+common_dir="$runner_dir/../common"
+artifact="$runner_dir/__15.opt.5f3fb2b718cddcdb.s"
+digest=5f3fb2b718cddcdb4f533c437d89d15e2bfdb3d380ed2d404dafc2049bfafeb4
+if [ "$#" -ne 0 ]; then
+    printf '%s\n' 'This package builds its selected archive. Configure it with environment variables.' >&2
+    exit 1
+fi
+printf '%s  %s\n' "$digest" "$artifact" | sha256sum --check --status
+printf '%s  %s\n' "$digest" "${artifact##*/}"
+
+compiler=${CC:-cc}
+cpu_flags=${CPU_FLAGS:--mcpu=cortex-a76}
+build=$(mktemp -d "${TMPDIR:-/tmp}/mul65536.XXXXXXXX")
+trap 'rm -rf -- "$build"' EXIT
+trap 'exit 1' HUP INT TERM
+
+compile() {
+    # Intentional word splitting permits conventional compiler and CPU flag lists.
+    $compiler -O3 -std=c11 -Wall -Wextra -Werror $cpu_flags \
+        -DBITS=65536 -DFUNCTION=mul65536 -I "$common_dir" "$@"
+}
+compile "$common_dir/test.c" "$common_dir/baseline.c" "$artifact" -o "$build/test"
+compile "$common_dir/vector_abi.c" "$artifact" -o "$build/vector_abi"
+"$build/test"
+"$build/vector_abi"
+if [ "${TEST_ONLY:-0}" = 1 ]; then
+    exit 0
+fi
+compile "-DARTIFACT=\"${artifact##*/}\"" "$runner_dir/speed.c" \
+    "$common_dir/baseline.c" "$artifact" -o "$build/speed"
+"$build/speed"

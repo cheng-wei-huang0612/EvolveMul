@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+directory=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+case "$(uname -s):$(uname -m)" in
+    Linux:aarch64) exec "$directory/cortex-a76/do" "$@" ;;
+    *)
+        printf '%s\n' 'Run this package on AArch64 Linux.' >&2
+        exit 1
+        ;;
+esac
