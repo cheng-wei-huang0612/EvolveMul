@@ -61,4 +61,4 @@ Hardware columns report independent-call medians or matched measurements.
 | [`__20.opt.95b686d48bd28187.s`](opt/__20.opt.95b686d48bd28187.s) | 317.733 |
 | [`__21.opt.c21667cb9d63ac88.s`](opt/__21.opt.c21667cb9d63ac88.s) | 312.230 |
 | [`__21.opt.1e17cc8b5161cff6.s`](opt/__21.opt.1e17cc8b5161cff6.s) | 311.082 |
-| [`__22.opt.8ed49a9e897446c5.s`](opt/__22.opt.8ed49a9e897446c5.s) | [299.112](top/README.md#pi-5-benchmark) |
+| [`__22.opt.8ed49a9e897446c5.s`](opt/__22.opt.8ed49a9e897446c5.s) | 299.112 |
