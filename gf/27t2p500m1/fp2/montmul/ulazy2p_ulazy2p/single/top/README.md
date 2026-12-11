@@ -1,62 +1,83 @@
 # Standalone 505-bit Fp2 Montgomery multiplication with lazy output
 
-The AAPCS64 entry point is `fe27t2p500m1_xp2a1_montmul_ulazy2p_ulazy2p`.
-Each buffer occupies 128 bytes and holds the real coefficient followed
-by the imaginary coefficient in little-endian 64-bit limbs. The buffers
-are eight-byte aligned and can be disjoint or exactly aliased. Input and
-output coefficients are in $[0,2p)$, with Montgomery radix $R=2^{512}$.
-[Kernel contract](../README.md#abi)
+## ABI
 
-| Actual test CPU | Runner | Selected archive | Full SHA-256 |
+Registers `x0` (`out`), `x1` (`a`), `x2` (`b`) carry the arguments in order under
+AAPCS64. All arguments are buffer pointers.
+
+```c
+void fe27t2p500m1_xp2a1_montmul_ulazy2p_ulazy2p(
+    uint64_t out[16],
+    const uint64_t a[16],
+    const uint64_t b[16]);
+```
+
+Work in $\mathbb F_p[i]$ with $p=27\cdot 2^{500} - 1$ and $i^2=-1$. An Fp2 element
+stores the real coefficient followed by the coefficient of $i$, with 8 little-endian
+64-bit limbs each. The Montgomery radix is $R=2^{512}$.
+
+### Preconditions
+
+- Each pointer covers 128 valid bytes, readable for input and writable for output, with
+  eight-byte alignment. Buffer pairs may have identical start addresses or be disjoint.
+- Each input coefficient is an unsigned integer in $[0,2p)$.
+
+### Postconditions
+
+- The output is congruent to $ABR^{-1}$ modulo $p$, with each output coefficient in
+  $[0,2p)$. The result uses the input values at entry, including for exact aliases.
+- The function writes the full output buffer. Input-only buffers and AAPCS64
+  callee-saved state are preserved.
+
+## Selected assembly
+
+| Architecture | Runner | Selected assembly | Full SHA-256 |
 | --- | --- | --- | --- |
-| Pi 5 Cortex-A76 | [`cortex-a76/do`](cortex-a76/do) | [`__17.opt.4c0e38f3731f34af.s`](cortex-a76/__17.opt.4c0e38f3731f34af.s) | `4c0e38f3731f34afbdcc387b2f278860722175ca73455292fbf69b4c09a8ca24` |
-| Apple M4 P-core | [`apple-m4-pcore/do`](apple-m4-pcore/do) | [`__5.opt.7ab9ebf95ce962ec.s`](apple-m4-pcore/__5.opt.7ab9ebf95ce962ec.s) | `7ab9ebf95ce962ecbfa86a20f7e13ef8aefcb2d4937f8a1ade26e06f9d6cd7f5` |
-| Apple M4 E-core | [`apple-m4-ecore/do`](apple-m4-ecore/do) | [`__13.opt.addf6c77f5b1b8fe.s`](apple-m4-ecore/__13.opt.addf6c77f5b1b8fe.s) | `addf6c77f5b1b8fee263f0524ca93c0b3aee2d4ca3e89ea0f8c7e9de3a5f2d54` |
+| `apple-m4-ecore` | [`apple-m4-ecore/do`](apple-m4-ecore/do) | [`__13.opt.addf6c77f5b1b8fe.s`](apple-m4-ecore/__13.opt.addf6c77f5b1b8fe.s) | `addf6c77f5b1b8fee263f0524ca93c0b3aee2d4ca3e89ea0f8c7e9de3a5f2d54` |
+| `apple-m4-pcore` | [`apple-m4-pcore/do`](apple-m4-pcore/do) | [`__5.opt.7ab9ebf95ce962ec.s`](apple-m4-pcore/__5.opt.7ab9ebf95ce962ec.s) | `7ab9ebf95ce962ecbfa86a20f7e13ef8aefcb2d4937f8a1ade26e06f9d6cd7f5` |
+| `cortex-a76` | [`cortex-a76/do`](cortex-a76/do) | [`__17.opt.4c0e38f3731f34af.s`](cortex-a76/__17.opt.4c0e38f3731f34af.s) | `4c0e38f3731f34afbdcc387b2f278860722175ca73455292fbf69b4c09a8ca24` |
 
-## Running the package
+## Run
 
-The root [`./do`](do) selects Cortex-A76 on AArch64 Linux and P-core on
-native Apple M4. Run `./apple-m4-ecore/do` for E-core. Each runner can
-take an optional path to another hash-named archive with the same ABI.
-The root runner also resolves bare archive filenames from the package
-or the sibling `opt/` directory when the package is in a checkout.
+Run the commands below from the package directory. `./do` selects Cortex-A76 on AArch64
+Linux and P-core on native Apple M4. For E-core, use `./apple-m4-ecore/do`.
+The runners verify the archive before timing it. An optional path
+selects another assembly with the same ABI and arithmetic contract.
 
-On Raspberry Pi 5, run from the package directory.
+### Raspberry Pi 5
+
+Use AArch64 Linux with Advanced SIMD, a GNU-compatible C11 compiler
+and assembler, a POSIX shell, and `sha256sum`. Use `CC` and `CPU_FLAGS`
+to override the compiler and target flags. The command below runs the
+standalone verification and benchmark.
 
 ```sh
 CPU=1 RANDOM_CASES=2000000 REPS=51 CALLS=1000000 ./do
 ```
 
-Linux requires Advanced SIMD, a POSIX shell, `sha256sum`, and a
-GNU-compatible C11 compiler and assembler with 128-bit integer support.
-The default build uses `-mcpu=cortex-a76 -O3 -std=c11 -Wall -Wextra -Werror`.
-`CC` and `CPU_FLAGS` override the compiler and CPU settings.
-Use `TEST_ONLY=1 CPU_FLAGS=-march=armv8-a+simd ./do` for correctness
-testing in an arm64 Docker container.
+For an arm64 Docker correctness run, use
+`TEST_ONLY=1 CPU_FLAGS=-march=armv8-a+simd ./do`.
 
-On native Apple M4, run from the package directory.
+### Apple M4
+
+Use Python 3, Apple Clang with `-mcpu=apple-m4`, `ld.lld`,
+`llvm-objcopy`, and `otool`. The runner checks the linked
+instruction bytes and runs the reference suite before timing.
 
 ```sh
-taskpolicy -l 0 -t 0 env FEEDBACK=0 REPS=51 CALLS=32768 ./do
-taskpolicy -c background env FEEDBACK=0 REPS=51 CALLS=65536 ./apple-m4-ecore/do
+taskpolicy -l 0 -t 0 env FEEDBACK=0 RANDOM_CASES=2000000 REPS=51 CALLS=32768 ./apple-m4-pcore/do
+taskpolicy -c background env FEEDBACK=0 RANDOM_CASES=2000000 REPS=51 CALLS=65536 ./apple-m4-ecore/do
 ```
 
-The M4 runners require Python 3, Apple Clang, `ld.lld`, `llvm-objcopy`,
-and `otool`. They assemble the archived source for `aarch64-linux-gnu`
-with `-mcpu=apple-m4`, resolve it without linker relaxation, and verify
-the instruction bytes linked into the native Mach-O executables. The
-native C builds use `-arch arm64 -mcpu=apple-m4 -O3 -std=c11 -Wall
--Wextra -Werror`. For correctness only, pass an archive to
-`python3 -B common/m4_kernel_image.py` and select the core with `--core`.
+`FEEDBACK=0` measures independent calls. `FEEDBACK=1` measures
+dependent in-place calls.
 
-The runners check the archive hash prefix and complete the independent C
-reference suite before timing. The suite defaults to 2,000,000
-deterministic random inputs plus boundary, exact-alias, ABI, and
-feedback checks. `RANDOM_CASES`, `REPS`, and `CALLS` configure the run.
-On Apple M4, `FEEDBACK=0` measures independent calls and `FEEDBACK=1`
-measures dependent in-place calls.
+To check the Cortex-A76 archive on native Apple M4, run
+`python3 -B common/m4_kernel_image.py cortex-a76/__17.opt.4c0e38f3731f34af.s`.
 
-## Standalone verification
+## Verification and benchmarks
+
+### Standalone verification
 
 The M4 selections passed from a copy of `top/` outside the repository on
 2026-12-09 with macOS 27.0.1, Apple Clang 21.0.0, and LLD 21.1.1. The Pi 5
@@ -75,4 +96,3 @@ time, and dependent-ADD estimates separately. Apple M4 uses 256
 deterministic pairs of independent inputs and the requested core's
 hardware cycles from `thread_selfcounts` with residency and
 retired-instruction filters.
-[Paired selection results](../README.md#apple-m4-pmu-selection)

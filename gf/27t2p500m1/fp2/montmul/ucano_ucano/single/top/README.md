@@ -1,27 +1,61 @@
 # Standalone fe27t2p500m1_xp2a1_montmul
 
-Run `./do` on AArch64 Linux with Advanced SIMD, a GCC-compatible C
-compiler, GNU assembler, and `sha256sum`. The script builds and runs
-the correctness test before starting the benchmark. Pass an assembly
-path to test another artifact exporting the same symbol.
+## ABI
+
+Registers `x0` (`out`), `x1` (`a`), `x2` (`b`) carry the arguments in order under
+AAPCS64. All arguments are buffer pointers.
 
 ```c
 void fe27t2p500m1_xp2a1_montmul(
-    uint64_t out[16], const uint64_t a[16], const uint64_t b[16]);
+    uint64_t out[16],
+    const uint64_t a[16],
+    const uint64_t b[16]);
 ```
 
-The field is $\mathbb F_p[X]/(X^2+1)$ with $p=27\cdot 2^{500}-1$ and
-$R=2^{512}$. Each 128-byte buffer is aligned to eight bytes. The constant
-coefficient precedes the coefficient of $i$, with 8 little-endian
-`uint64_t` limbs each. Each input coefficient is a Montgomery residue in
-$[0,p)$. The product has Montgomery coefficients in $[0,p)$. Buffers
-may have identical starts or be disjoint.
+Work in $\mathbb F_p[i]$ with $p=27\cdot 2^{500} - 1$ and $i^2=-1$. An Fp2 element
+stores the real coefficient followed by the coefficient of $i$, with 8 little-endian
+64-bit limbs each. The Montgomery radix is $R=2^{512}$.
 
-| Actual test CPU | Runner | Selected artifact | Full SHA-256 |
+### Preconditions
+
+- Each pointer covers 128 valid bytes, readable for input and writable for output, with
+  eight-byte alignment. Buffer pairs may have identical start addresses or be disjoint.
+- Each input coefficient is an unsigned integer in $[0,p)$.
+
+### Postconditions
+
+- The output is congruent to $ABR^{-1}$ modulo $p$, with each output coefficient in
+  $[0,p)$. The result uses the input values at entry, including for exact aliases.
+- The function writes the full output buffer. Input-only buffers and AAPCS64
+  callee-saved state are preserved.
+
+## Selected assembly
+
+| Architecture | Runner | Selected assembly | Full SHA-256 |
 | --- | --- | --- | --- |
-| Pi 5 Cortex-A76 | [`cortex-a76/do`](cortex-a76/do) | [`__0.opt.1d82a2c6d542bff7.s`](cortex-a76/__0.opt.1d82a2c6d542bff7.s) | `1d82a2c6d542bff74f833a5ba33415eb02de37c5e0cac6e5c8a4fc3f403972a4` |
+| `cortex-a76` | [`cortex-a76/do`](cortex-a76/do) | [`__0.opt.1d82a2c6d542bff7.s`](cortex-a76/__0.opt.1d82a2c6d542bff7.s) | `1d82a2c6d542bff74f833a5ba33415eb02de37c5e0cac6e5c8a4fc3f403972a4` |
 
-The root [`./do`](do) selects Cortex-A76 on AArch64 Linux.
+## Run
+
+Run the commands below from the package directory. `./do` selects the Cortex-A76 runner
+on AArch64 Linux.
+The runners verify the archive before timing it. An optional path
+selects another assembly with the same ABI and arithmetic contract.
+
+### Raspberry Pi 5
+
+Use AArch64 Linux with Advanced SIMD, a GNU-compatible C11 compiler
+and assembler, a POSIX shell, and `sha256sum`. Use `CC` and `CPU_FLAGS`
+to override the compiler and target flags. The command below runs the
+standalone verification and benchmark.
+
+```sh
+CPU=1 RANDOM_CASES=2000000 REPS=51 CALLS=1000000 ./do
+```
+
+For arm64 Docker, set `CPU_FLAGS=-march=armv8-a`.
+
+## Verification and benchmarks
 
 On the Pi 5, Debian GCC 14.2.0-19 and GNU Assembler 2.44 built with
 `-mcpu=cortex-a76` on Linux `6.18.39+rpt-rpi-2712`, glibc 2.41.
@@ -31,10 +65,6 @@ The Docker build used Ubuntu GCC 13.3.0 and GNU Assembler 2.42 with
 endpoints, single-bit and random inputs, exact aliases, buffer guards,
 and AAPCS64 callee-saved register preservation.
 
-```sh
-CPU=1 REPS=51 CALLS=1000000 RANDOM_CASES=2000000 ./do
-```
-
 The isolated run on the Pi 5 pinned the benchmark to CPU 1 with the
 performance governor. It measured **839.325 median cycles/call**
 (839.014 min, 839.436 p90) and 349.886 median ns/call. It used the pinned,
@@ -43,6 +73,6 @@ There were 51 samples of one million calls over 256 deterministic operand
 pairs, after 20,000 warm-up calls. The result includes argument traversal,
 loop, call, wrapper and stores. The empty call had a median of 4.000 cycles.
 
-Override `CC` or `CPU_FLAGS` for another AArch64 Linux build. If the
+If the
 hardware cycle event cannot open, `cortex-a76/speed.c` reports elapsed time and
 an estimated cycle count calibrated by a dependent ADD chain.
