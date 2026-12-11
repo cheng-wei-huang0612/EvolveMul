@@ -1,0 +1,10221 @@
+// @id: mull_32768bits__13
+// @tags: ntt, neon, dif-dit, crt5
+// @parent: mull_32768bits__12
+// @note: Use widened input quotients and their checked transform ranges.
+// @wide-recipe: wide-ntt crt5 b4 u4 l29 columns select-outer fused-input ld2-input join-scale scale-tail shift peel-units wide-points mixed-stage vec-crt signed-crt stream-crt factor-crt shifted-carry twin-forward quartic-axis quartic-scalar-point compact-points quartic-radix8-overlap quartic-scalar-right scalar-reciprocal-table scalar-right-paired-stores widened-a-projection split-b-projection crt-pipeline inverse-prefold vec-save
+// @region-live-gprs: x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15
+// @region-live-vectors: v23, v24, v25, v26, v28, v29, v30, v31
+// @wide-ntt-gpr-pool: x19-x28
+// Digits: 512 unsigned radix-2^64; transform length: 1024.
+// @wide-ntt-neon-pool: d8-d15
+// Modulus 268369921; root 28242170; fused span-8 magnitude 1678603491; inverse residue magnitude 594888870.
+// Modulus 268361729; root 179478578; fused span-8 magnitude 1598748653; inverse residue magnitude 581528723.
+// Modulus 268271617; root 135968734; fused span-8 magnitude 1707876124; inverse residue magnitude 603560265.
+// Modulus 268238849; root 133442585; fused span-8 magnitude 1739662454; inverse residue magnitude 607210884.
+// Modulus 268189697; root 182596493; fused span-8 magnitude 1715804041; inverse residue magnitude 822007657.
+
+.text
+.p2align 6
+.global mul32768
+.type mul32768, %function
+mul32768:
+    stp d8, d9, [sp, #-64]!
+    stp d10, d11, [sp, #16]
+    stp d12, d13, [sp, #32]
+    stp d14, d15, [sp, #48]
+    stp x19, x20, [sp, #-96]!
+    stp x21, x22, [sp, #16]
+    stp x23, x24, [sp, #32]
+    stp x25, x26, [sp, #48]
+    stp x27, x28, [sp, #64]
+    str x30, [sp, #80]
+    sub sp, sp, #6, lsl #12
+    add x3, sp, #0
+    add x4, x3, #1, lsl #12
+    mov x13, #0x40000000
+    mov w15, #134217728
+    add x4, sp, #5, lsl #12
+    add x3, sp, #1, lsl #12
+    adr x7, .Lwntt_constants0
+    ldp q28, q29, [x7]
+    ldp q30, q31, [x7, #32]
+    ldr q26, [x7, #80]
+    ldp q25, q24, [x7, #96]
+    ldr q23, [x7, #128]
+    ldr w14, [x7]
+    adr x7, .Lwntt_constants0
+    ldp q25, q24, [x7, #144]
+    ldr q23, [x7, #176]
+    ldr x13, .Lwntt_partition_reciprocals + 0
+    mov x5, x1
+    mov x11, x2
+    mov x6, x3
+    mov x10, x4
+    adr x7, .Lwntt_f0_256
+    mov x9, #64
+    bl .Lwntt_quartic_partition_scalar_right
+    mov x13, #0x40000000
+    mov x5, x3
+    mov x11, x4
+    mov x6, #1024
+    adr x7, .Lwntt_f0_128
+    mov x9, #2
+    bl .Lwntt_forward_twin
+    mov x5, x3
+    mov x11, x4
+    mov x6, #512
+    adr x7, .Lwntt_f0_64
+    mov x9, #1
+    bl .Lwntt_forward_twin_reduced
+    mov x7, x12
+    mov x9, #3
+    bl .Lwntt_forward_twin
+    mov x5, x3
+    mov x11, x4
+    mov x6, #256
+    adr x7, .Lwntt_f0_32
+    mov x9, #4
+    bl .Lwntt_forward_twin
+    mov x7, x12
+    mov x9, #1
+    bl .Lwntt_forward_twin_reduced
+    mov x7, x12
+    mov x9, #3
+    bl .Lwntt_forward_twin
+    mov x5, x3
+    mov x11, x4
+    mov x6, #128
+    adr x7, .Lwntt_f0_16
+    mov x9, #4
+    bl .Lwntt_forward_twin
+    mov x7, x12
+    mov x9, #1
+    bl .Lwntt_forward_twin_reduced
+    mov x7, x12
+    mov x9, #7
+    bl .Lwntt_forward_twin
+    mov x7, x12
+    mov x9, #1
+    bl .Lwntt_forward_twin_reduced
+    mov x7, x12
+    mov x9, #3
+    bl .Lwntt_forward_twin
+    mov x5, x3
+    mov x8, x4
+    adr x7, .Lwntt_radix8_0
+    adr x12, .Lwntt_quartic_twists0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_4
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_4
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #2
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_1
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_4
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_4
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #2
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_1
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_4
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x5, x3
+    mov x6, #128
+    adr x7, .Lwntt_i0_16
+    mov x9, #16
+    bl .Lwntt_inverse_prefold
+    mov x5, x3
+    mov x6, #256
+    adr x7, .Lwntt_i0_32
+    mov x9, #8
+    bl .Lwntt_inverse
+    mov x5, x3
+    mov x6, #512
+    adr x7, .Lwntt_i0_64
+    mov x9, #4
+    bl .Lwntt_inverse
+    mov x5, x3
+    mov x6, #1024
+    adr x7, .Lwntt_i0_128
+    mov x9, #2
+    bl .Lwntt_inverse
+    mov x5, x3
+    mov x6, #2048
+    adr x7, .Lwntt_i0_256
+    mov x9, #1
+    bl .Lwntt_inverse
+    add x3, sp, #2, lsl #12
+    adr x7, .Lwntt_constants1
+    ldp q28, q29, [x7]
+    ldp q30, q31, [x7, #32]
+    ldr q26, [x7, #80]
+    ldp q25, q24, [x7, #96]
+    ldr q23, [x7, #128]
+    ldr w14, [x7]
+    adr x7, .Lwntt_constants1
+    ldp q25, q24, [x7, #144]
+    ldr q23, [x7, #176]
+    ldr x13, .Lwntt_partition_reciprocals + 8
+    mov x5, x1
+    mov x11, x2
+    mov x6, x3
+    mov x10, x4
+    adr x7, .Lwntt_f1_256
+    mov x9, #64
+    bl .Lwntt_quartic_partition_scalar_right
+    mov x13, #0x40000000
+    mov x5, x3
+    mov x11, x4
+    mov x6, #1024
+    adr x7, .Lwntt_f1_128
+    mov x9, #2
+    bl .Lwntt_forward_twin
+    mov x5, x3
+    mov x11, x4
+    mov x6, #512
+    adr x7, .Lwntt_f1_64
+    mov x9, #1
+    bl .Lwntt_forward_twin_reduced
+    mov x7, x12
+    mov x9, #3
+    bl .Lwntt_forward_twin
+    mov x5, x3
+    mov x11, x4
+    mov x6, #256
+    adr x7, .Lwntt_f1_32
+    mov x9, #4
+    bl .Lwntt_forward_twin
+    mov x7, x12
+    mov x9, #1
+    bl .Lwntt_forward_twin_reduced
+    mov x7, x12
+    mov x9, #3
+    bl .Lwntt_forward_twin
+    mov x5, x3
+    mov x11, x4
+    mov x6, #128
+    adr x7, .Lwntt_f1_16
+    mov x9, #4
+    bl .Lwntt_forward_twin
+    mov x7, x12
+    mov x9, #1
+    bl .Lwntt_forward_twin_reduced
+    mov x7, x12
+    mov x9, #7
+    bl .Lwntt_forward_twin
+    mov x7, x12
+    mov x9, #1
+    bl .Lwntt_forward_twin_reduced
+    mov x7, x12
+    mov x9, #3
+    bl .Lwntt_forward_twin
+    mov x5, x3
+    mov x8, x4
+    adr x7, .Lwntt_radix8_1
+    adr x12, .Lwntt_quartic_twists1
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_4
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_4
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #3
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_4
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_4
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #3
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_4
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x5, x3
+    mov x6, #128
+    adr x7, .Lwntt_i1_16
+    mov x9, #16
+    bl .Lwntt_inverse_prefold
+    mov x5, x3
+    mov x6, #256
+    adr x7, .Lwntt_i1_32
+    mov x9, #8
+    bl .Lwntt_inverse
+    mov x5, x3
+    mov x6, #512
+    adr x7, .Lwntt_i1_64
+    mov x9, #4
+    bl .Lwntt_inverse
+    mov x5, x3
+    mov x6, #1024
+    adr x7, .Lwntt_i1_128
+    mov x9, #2
+    bl .Lwntt_inverse
+    mov x5, x3
+    mov x6, #2048
+    adr x7, .Lwntt_i1_256
+    mov x9, #1
+    bl .Lwntt_inverse
+    add x3, sp, #3, lsl #12
+    adr x7, .Lwntt_constants2
+    ldp q28, q29, [x7]
+    ldp q30, q31, [x7, #32]
+    ldr q26, [x7, #80]
+    ldp q25, q24, [x7, #96]
+    ldr q23, [x7, #128]
+    ldr w14, [x7]
+    adr x7, .Lwntt_constants2
+    ldp q25, q24, [x7, #144]
+    ldr q23, [x7, #176]
+    ldr x13, .Lwntt_partition_reciprocals + 16
+    mov x5, x1
+    mov x11, x2
+    mov x6, x3
+    mov x10, x4
+    adr x7, .Lwntt_f2_256
+    mov x9, #64
+    bl .Lwntt_quartic_partition_scalar_right
+    mov x13, #0x40000000
+    mov x5, x3
+    mov x11, x4
+    mov x6, #1024
+    adr x7, .Lwntt_f2_128
+    mov x9, #2
+    bl .Lwntt_forward_twin
+    mov x5, x3
+    mov x11, x4
+    mov x6, #512
+    adr x7, .Lwntt_f2_64
+    mov x9, #1
+    bl .Lwntt_forward_twin_reduced
+    mov x7, x12
+    mov x9, #3
+    bl .Lwntt_forward_twin
+    mov x5, x3
+    mov x11, x4
+    mov x6, #256
+    adr x7, .Lwntt_f2_32
+    mov x9, #4
+    bl .Lwntt_forward_twin
+    mov x7, x12
+    mov x9, #1
+    bl .Lwntt_forward_twin_reduced
+    mov x7, x12
+    mov x9, #3
+    bl .Lwntt_forward_twin
+    mov x5, x3
+    mov x11, x4
+    mov x6, #128
+    adr x7, .Lwntt_f2_16
+    mov x9, #4
+    bl .Lwntt_forward_twin
+    mov x7, x12
+    mov x9, #1
+    bl .Lwntt_forward_twin_reduced
+    mov x7, x12
+    mov x9, #7
+    bl .Lwntt_forward_twin
+    mov x7, x12
+    mov x9, #1
+    bl .Lwntt_forward_twin_reduced
+    mov x7, x12
+    mov x9, #3
+    bl .Lwntt_forward_twin
+    mov x5, x3
+    mov x8, x4
+    adr x7, .Lwntt_radix8_2
+    adr x12, .Lwntt_quartic_twists2
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_6
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_1
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_6
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_1
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #2
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_3
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_6
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_1
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_6
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_1
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #2
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_3
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_6
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_1
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x5, x3
+    mov x6, #128
+    adr x7, .Lwntt_i2_16
+    mov x9, #16
+    bl .Lwntt_inverse_prefold
+    mov x5, x3
+    mov x6, #256
+    adr x7, .Lwntt_i2_32
+    mov x9, #8
+    bl .Lwntt_inverse
+    mov x5, x3
+    mov x6, #512
+    adr x7, .Lwntt_i2_64
+    mov x9, #4
+    bl .Lwntt_inverse
+    mov x5, x3
+    mov x6, #1024
+    adr x7, .Lwntt_i2_128
+    mov x9, #2
+    bl .Lwntt_inverse
+    mov x5, x3
+    mov x6, #2048
+    adr x7, .Lwntt_i2_256
+    mov x9, #1
+    bl .Lwntt_inverse
+    add x3, sp, #4, lsl #12
+    adr x7, .Lwntt_constants3
+    ldp q28, q29, [x7]
+    ldp q30, q31, [x7, #32]
+    ldr q26, [x7, #80]
+    ldp q25, q24, [x7, #96]
+    ldr q23, [x7, #128]
+    ldr w14, [x7]
+    adr x7, .Lwntt_constants3
+    ldp q25, q24, [x7, #144]
+    ldr q23, [x7, #176]
+    ldr x13, .Lwntt_partition_reciprocals + 24
+    mov x5, x1
+    mov x11, x2
+    mov x6, x3
+    mov x10, x4
+    adr x7, .Lwntt_f3_256
+    mov x9, #64
+    bl .Lwntt_quartic_partition_scalar_right
+    mov x13, #0x40000000
+    mov x5, x3
+    mov x11, x4
+    mov x6, #1024
+    adr x7, .Lwntt_f3_128
+    mov x9, #2
+    bl .Lwntt_forward_twin
+    mov x5, x3
+    mov x11, x4
+    mov x6, #512
+    adr x7, .Lwntt_f3_64
+    mov x9, #1
+    bl .Lwntt_forward_twin_reduced
+    mov x7, x12
+    mov x9, #3
+    bl .Lwntt_forward_twin
+    mov x5, x3
+    mov x11, x4
+    mov x6, #256
+    adr x7, .Lwntt_f3_32
+    mov x9, #4
+    bl .Lwntt_forward_twin
+    mov x7, x12
+    mov x9, #1
+    bl .Lwntt_forward_twin_reduced
+    mov x7, x12
+    mov x9, #3
+    bl .Lwntt_forward_twin
+    mov x5, x3
+    mov x11, x4
+    mov x6, #128
+    adr x7, .Lwntt_f3_16
+    mov x9, #4
+    bl .Lwntt_forward_twin
+    mov x7, x12
+    mov x9, #1
+    bl .Lwntt_forward_twin_reduced
+    mov x7, x12
+    mov x9, #7
+    bl .Lwntt_forward_twin
+    mov x7, x12
+    mov x9, #1
+    bl .Lwntt_forward_twin_reduced
+    mov x7, x12
+    mov x9, #3
+    bl .Lwntt_forward_twin
+    mov x5, x3
+    mov x8, x4
+    adr x7, .Lwntt_radix8_3
+    adr x12, .Lwntt_quartic_twists3
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_6
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_1
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_2
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_6
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_1
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_2
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_3
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_2
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_6
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_1
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_2
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_2
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_7
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_1
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_6
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_1
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_2
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_3
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_2
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_6
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_1
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_2
+    mov x5, x3
+    mov x6, #128
+    adr x7, .Lwntt_i3_16
+    mov x9, #16
+    bl .Lwntt_inverse_prefold
+    mov x5, x3
+    mov x6, #256
+    adr x7, .Lwntt_i3_32
+    mov x9, #8
+    bl .Lwntt_inverse
+    mov x5, x3
+    mov x6, #512
+    adr x7, .Lwntt_i3_64
+    mov x9, #4
+    bl .Lwntt_inverse
+    mov x5, x3
+    mov x6, #1024
+    adr x7, .Lwntt_i3_128
+    mov x9, #2
+    bl .Lwntt_inverse
+    mov x5, x3
+    mov x6, #2048
+    adr x7, .Lwntt_i3_256
+    mov x9, #1
+    bl .Lwntt_inverse
+    add x3, sp, #0
+    adr x7, .Lwntt_constants4
+    ldp q28, q29, [x7]
+    ldp q30, q31, [x7, #32]
+    ldr q26, [x7, #80]
+    ldp q25, q24, [x7, #96]
+    ldr q23, [x7, #128]
+    ldr w14, [x7]
+    adr x7, .Lwntt_constants4
+    ldp q25, q24, [x7, #144]
+    ldr q23, [x7, #176]
+    ldr x13, .Lwntt_partition_reciprocals + 32
+    mov x5, x1
+    mov x11, x2
+    mov x6, x3
+    mov x10, x4
+    adr x7, .Lwntt_f4_256
+    mov x9, #64
+    bl .Lwntt_quartic_partition_scalar_right
+    mov x13, #0x40000000
+    mov x5, x3
+    mov x11, x4
+    mov x6, #1024
+    adr x7, .Lwntt_f4_128
+    mov x9, #2
+    bl .Lwntt_forward_twin
+    mov x5, x3
+    mov x11, x4
+    mov x6, #512
+    adr x7, .Lwntt_f4_64
+    mov x9, #1
+    bl .Lwntt_forward_twin_reduced
+    mov x7, x12
+    mov x9, #3
+    bl .Lwntt_forward_twin
+    mov x5, x3
+    mov x11, x4
+    mov x6, #256
+    adr x7, .Lwntt_f4_32
+    mov x9, #4
+    bl .Lwntt_forward_twin
+    mov x7, x12
+    mov x9, #1
+    bl .Lwntt_forward_twin_reduced
+    mov x7, x12
+    mov x9, #3
+    bl .Lwntt_forward_twin
+    mov x5, x3
+    mov x11, x4
+    mov x6, #128
+    adr x7, .Lwntt_f4_16
+    mov x9, #4
+    bl .Lwntt_forward_twin
+    mov x7, x12
+    mov x9, #1
+    bl .Lwntt_forward_twin_reduced
+    mov x7, x12
+    mov x9, #7
+    bl .Lwntt_forward_twin
+    mov x7, x12
+    mov x9, #1
+    bl .Lwntt_forward_twin_reduced
+    mov x7, x12
+    mov x9, #3
+    bl .Lwntt_forward_twin
+    mov x5, x3
+    mov x8, x4
+    adr x7, .Lwntt_radix8_4
+    adr x12, .Lwntt_quartic_twists4
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_4
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_4
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #2
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_1
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_4
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_7
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_4
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #2
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_1
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_4
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_5
+    mov x9, #1
+    bl .Lwntt_spectral_radix8_0
+    mov x5, x3
+    mov x6, #128
+    adr x7, .Lwntt_i4_16
+    mov x9, #16
+    bl .Lwntt_inverse_prefold
+    mov x5, x3
+    mov x6, #256
+    adr x7, .Lwntt_i4_32
+    mov x9, #8
+    bl .Lwntt_inverse
+    mov x5, x3
+    mov x6, #512
+    adr x7, .Lwntt_i4_64
+    mov x9, #4
+    bl .Lwntt_inverse
+    mov x5, x3
+    mov x6, #1024
+    adr x7, .Lwntt_i4_128
+    mov x9, #2
+    bl .Lwntt_inverse
+    mov x5, x3
+    mov x6, #2048
+    adr x7, .Lwntt_i4_256
+    mov x9, #1
+    bl .Lwntt_inverse
+    mov x4, x3
+    mov x5, x4
+    adr x7, .Lwntt_crt
+    mov x11, #0
+    mov x3, #0
+    add x8, x4, #1, lsl #12
+    add x6, x4, #2, lsl #12
+    add x10, x4, #3, lsl #12
+    add x12, x4, #4, lsl #12
+    mov x9, #4096
+    bl .Lwntt_pack
+    b .Lwntt_restore_gprs
+.Lwntt_quartic_partition_scalar_right:
+    add x8, x6, #2048
+    add x12, x10, #2048
+.Lwntt_quartic_partition_scalar_right_loop:
+    add x3, x5, #32
+
+    // Project eight limbs per operand and store each residue row in pairs.
+slothy_zone0_begin:
+    ldr q<input_1>, [x7] // @slothy:reads=[ntt_x7_0]
+    ldp x<right_limb_19>, x<right_limb_20>, [x11, #0] // @slothy:reads=[partition_right_0,partition_right_8]
+    ubfx x<ubfx_21>, x<right_limb_19>, #0, #28
+    lsr x<lsr_22>, x<right_limb_19>, #28
+    ld2 {v<limbs_low_2>.4s, v<limbs_high_3>.4s}, [x5] // @slothy:reads=[ntt_x5_0,ntt_x5_16]
+    lsr x<lsr_23>, x<right_limb_19>, #32
+    umull x<umull_24>, w<lsr_23>, w13
+    add x<add_25>, x<umull_24>, x<ubfx_21>, lsl #4
+    umull v<projection_sum_4>.2d, v<limbs_low_2>.2s, v31.2s
+    add x<add_26>, x<add_25>, x13, lsr #32
+    add x<add_27>, x<lsr_22>, x<add_26>, lsr #32
+    msub w<msub_28>, w<add_27>, w14, w<right_limb_19>
+    ubfx x<ubfx_29>, x<right_limb_20>, #0, #28
+    umlal v<projection_sum_4>.2d, v<limbs_high_3>.2s, v24.2s
+    lsr x<lsr_30>, x<right_limb_20>, #28
+    lsr x<lsr_31>, x<right_limb_20>, #32
+    umull x<umull_32>, w<lsr_31>, w13
+    umull2 v<projection_sum_5>.2d, v<limbs_low_2>.4s, v31.4s
+    add x<add_33>, x<umull_32>, x<ubfx_29>, lsl #4
+    add x<add_34>, x<add_33>, x13, lsr #32
+    add x<add_35>, x<lsr_30>, x<add_34>, lsr #32
+    msub w<msub_36>, w<add_35>, w14, w<right_limb_20>
+    umlal2 v<projection_sum_5>.2d, v<limbs_high_3>.4s, v24.4s
+    orr x<orr_37>, x<msub_28>, x<msub_36>, lsl #32
+    dup v<scalar_digits_18>.2d, x<orr_37>
+    ldp x<right_limb_38>, x<right_limb_39>, [x11, #16] // @slothy:reads=[partition_right_16,partition_right_24]
+    uzp2 v<uzp2_6>.4s, v<projection_sum_4>.4s, v<projection_sum_5>.4s
+    ubfx x<ubfx_40>, x<right_limb_38>, #0, #28
+    lsr x<lsr_41>, x<right_limb_38>, #28
+    lsr x<lsr_42>, x<right_limb_38>, #32
+    mul v<mul_7>.4s, v<limbs_low_2>.4s, v30.4s
+    umull x<umull_43>, w<lsr_42>, w13
+    add x<add_44>, x<umull_43>, x<ubfx_40>, lsl #4
+    add x<add_45>, x<add_44>, x13, lsr #32
+    add x<add_46>, x<lsr_41>, x<add_45>, lsr #32
+    mla v<mul_7>.4s, v<limbs_high_3>.4s, v25.4s
+    msub w<msub_47>, w<add_46>, w14, w<right_limb_38>
+    ubfx x<ubfx_48>, x<right_limb_39>, #0, #28
+    lsr x<lsr_49>, x<right_limb_39>, #28
+    mls v<mul_7>.4s, v<uzp2_6>.4s, v28.4s
+    lsr x<lsr_50>, x<right_limb_39>, #32
+    umull x<umull_51>, w<lsr_50>, w13
+    add x<add_52>, x<umull_51>, x<ubfx_48>, lsl #4
+    add x<add_53>, x<add_52>, x13, lsr #32
+    ld2 {v<limbs_low_8>.4s, v<limbs_high_9>.4s}, [x3] // @slothy:reads=[ntt_x3_0,ntt_x3_16]
+    add x<add_54>, x<lsr_49>, x<add_53>, lsr #32
+    msub w<msub_55>, w<add_54>, w14, w<right_limb_39>
+    orr x<orr_56>, x<msub_47>, x<msub_55>, lsl #32
+    umull v<projection_sum_10>.2d, v<limbs_low_8>.2s, v31.2s
+    ins v<scalar_digits_18>.d[1], x<orr_56>
+    ldp x<right_limb_58>, x<right_limb_59>, [x11, #32] // @slothy:reads=[partition_right_32,partition_right_40]
+    ubfx x<ubfx_60>, x<right_limb_58>, #0, #28
+    umlal v<projection_sum_10>.2d, v<limbs_high_9>.2s, v24.2s
+    lsr x<lsr_61>, x<right_limb_58>, #28
+    lsr x<lsr_62>, x<right_limb_58>, #32
+    umull x<umull_63>, w<lsr_62>, w13
+    add x<add_64>, x<umull_63>, x<ubfx_60>, lsl #4
+    umull2 v<projection_sum_11>.2d, v<limbs_low_8>.4s, v31.4s
+    add x<add_65>, x<add_64>, x13, lsr #32
+    add x<add_66>, x<lsr_61>, x<add_65>, lsr #32
+    msub w<msub_67>, w<add_66>, w14, w<right_limb_58>
+    umlal2 v<projection_sum_11>.2d, v<limbs_high_9>.4s, v24.4s
+    ubfx x<ubfx_68>, x<right_limb_59>, #0, #28
+    lsr x<lsr_69>, x<right_limb_59>, #28
+    lsr x<lsr_70>, x<right_limb_59>, #32
+    umull x<umull_71>, w<lsr_70>, w13
+    uzp2 v<uzp2_12>.4s, v<projection_sum_10>.4s, v<projection_sum_11>.4s
+    add x<add_72>, x<umull_71>, x<ubfx_68>, lsl #4
+    add x<add_73>, x<add_72>, x13, lsr #32
+    add x<add_74>, x<lsr_69>, x<add_73>, lsr #32
+    mul v<mul_13>.4s, v<limbs_low_8>.4s, v30.4s
+    msub w<msub_75>, w<add_74>, w14, w<right_limb_59>
+    orr x<orr_76>, x<msub_67>, x<msub_75>, lsl #32
+    dup v<scalar_digits_57>.2d, x<orr_76>
+    ldp x<right_limb_77>, x<right_limb_78>, [x11, #48] // @slothy:reads=[partition_right_48,partition_right_56]
+    mla v<mul_13>.4s, v<limbs_high_9>.4s, v25.4s
+    ubfx x<ubfx_79>, x<right_limb_77>, #0, #28
+    lsr x<lsr_80>, x<right_limb_77>, #28
+    lsr x<lsr_81>, x<right_limb_77>, #32
+    mls v<mul_13>.4s, v<uzp2_12>.4s, v28.4s
+    umull x<umull_82>, w<lsr_81>, w13
+    add x<add_83>, x<umull_82>, x<ubfx_79>, lsl #4
+    add x<add_84>, x<add_83>, x13, lsr #32
+    mul v<column_product_14>.4s, v<mul_7>.4s, v<input_1>.s[0]
+    add x<add_85>, x<lsr_80>, x<add_84>, lsr #32
+    msub w<msub_86>, w<add_85>, w14, w<right_limb_77>
+    ubfx x<ubfx_87>, x<right_limb_78>, #0, #28
+    lsr x<lsr_88>, x<right_limb_78>, #28
+    sqrdmulh v<column_quotient_15>.4s, v<mul_7>.4s, v<input_1>.s[1]
+    lsr x<lsr_89>, x<right_limb_78>, #32
+    umull x<umull_90>, w<lsr_89>, w13
+    add x<add_91>, x<umull_90>, x<ubfx_87>, lsl #4
+    mls v<column_product_14>.4s, v<column_quotient_15>.4s, v28.4s
+    add x<add_92>, x<add_91>, x13, lsr #32
+    add x<add_93>, x<lsr_88>, x<add_92>, lsr #32
+    msub w<msub_94>, w<add_93>, w14, w<right_limb_78>
+    orr x<orr_95>, x<msub_86>, x<msub_94>, lsl #32
+    mul v<column_product_16>.4s, v<mul_13>.4s, v<input_1>.s[2]
+    ins v<scalar_digits_57>.d[1], x<orr_95>
+    mul v<column_product_96>.4s, v<scalar_digits_18>.4s, v<input_1>.s[0]
+    sqrdmulh v<column_quotient_97>.4s, v<scalar_digits_18>.4s, v<input_1>.s[1]
+    sqrdmulh v<column_quotient_17>.4s, v<mul_13>.4s, v<input_1>.s[3]
+    mls v<column_product_96>.4s, v<column_quotient_97>.4s, v28.4s
+    mul v<column_product_98>.4s, v<scalar_digits_57>.4s, v<input_1>.s[2]
+    sqrdmulh v<column_quotient_99>.4s, v<scalar_digits_57>.4s, v<input_1>.s[3]
+    mls v<column_product_16>.4s, v<column_quotient_17>.4s, v28.4s
+    mls v<column_product_98>.4s, v<column_quotient_99>.4s, v28.4s
+    stp q<mul_7>, q<mul_13>, [x6, #0] // @slothy:writes=[ntt_x6_0,ntt_x6_16]
+    stp q<column_product_14>, q<column_product_16>, [x8, #0] // @slothy:writes=[ntt_x8_0,ntt_x8_16]
+    stp q<scalar_digits_18>, q<scalar_digits_57>, [x10, #0] // @slothy:writes=[partition_right_low,partition_right_low_16]
+    stp q<column_product_96>, q<column_product_98>, [x12, #0] // @slothy:writes=[partition_right_high,partition_right_high_16]
+slothy_zone0_end:
+    add x5, x5, #64
+    add x11, x11, #64
+    add x6, x6, #32
+    add x8, x8, #32
+    add x10, x10, #32
+    add x12, x12, #32
+    add x7, x7, #16
+    subs x9, x9, #1
+    b.ne .Lwntt_quartic_partition_scalar_right_loop
+    sub x3, x6, #2048
+    ret
+.Lwntt_forward_twin:
+    mov x12, x7
+.Lwntt_forward_twin_group:
+    add x8, x5, x6
+    mov x10, x6
+    add x6, x11, x6
+    mov x7, x12
+
+    // Share the twiddles across A and B and reduce each leading unit product.
+slothy_zone2_begin:
+    ldp w<column_word_37>, w<column_word_38>, [x7, #24] // @slothy:reads=[ntt_x7_24,ntt_x7_28]
+    ldr q<input_1>, [x7] // @slothy:reads=[ntt_x7_0]
+    ldp w<column_word_39>, w<column_word_40>, [x5, #48] // @slothy:reads=[ntt_x5_48,ntt_x5_52]
+    ldr q<input_2>, [x5] // @slothy:reads=[ntt_x5_0]
+    ldp w<column_word_41>, w<column_word_42>, [x8, #48] // @slothy:reads=[ntt_x8_48,ntt_x8_52]
+    ldr q<input_3>, [x8] // @slothy:reads=[ntt_x8_0]
+    add w<add_43>, w<column_word_39>, w<column_word_41>
+    add v<add_4>.4s, v<input_2>.4s, v<input_3>.4s
+    sub w<sub_44>, w<column_word_39>, w<column_word_41>
+    smaddl x<rounded_product_45>, w<sub_44>, w<column_word_38>, x13
+    sub v<sub_5>.4s, v<input_2>.4s, v<input_3>.4s
+    mul w<mul_47>, w<sub_44>, w<column_word_37>
+    srshr v<reduce_quotient_6>.4s, v<sub_5>.4s, #28
+    asr x<quotient_46>, x<rounded_product_45>, #31
+    mls v<sub_5>.4s, v<reduce_quotient_6>.4s, v28.4s
+    msub w<msub_48>, w<quotient_46>, w14, w<mul_47>
+    str q<add_4>, [x5] // @slothy:writes=[ntt_x5_0]
+    add w<add_49>, w<column_word_40>, w<column_word_42>
+    str q<sub_5>, [x8] // @slothy:writes=[ntt_x8_0]
+    sub w<sub_50>, w<column_word_40>, w<column_word_42>
+    smaddl x<rounded_product_51>, w<sub_50>, w<column_word_38>, x13
+    ldr q<input_7>, [x11] // @slothy:reads=[ntt_x11_0]
+    mul w<mul_53>, w<sub_50>, w<column_word_37>
+    ldr q<input_8>, [x6] // @slothy:reads=[ntt_x6_0]
+    asr x<quotient_52>, x<rounded_product_51>, #31
+    add v<add_9>.4s, v<input_7>.4s, v<input_8>.4s
+    msub w<msub_54>, w<quotient_52>, w14, w<mul_53>
+    sub v<sub_10>.4s, v<input_7>.4s, v<input_8>.4s
+    stp w<add_43>, w<add_49>, [x5, #48] // @slothy:writes=[ntt_x5_48,ntt_x5_52]
+    srshr v<reduce_quotient_11>.4s, v<sub_10>.4s, #28
+    stp w<msub_48>, w<msub_54>, [x8, #48] // @slothy:writes=[ntt_x8_48,ntt_x8_52]
+    ldp w<column_word_55>, w<column_word_56>, [x5, #56] // @slothy:reads=[ntt_x5_56,ntt_x5_60]
+    mls v<sub_10>.4s, v<reduce_quotient_11>.4s, v28.4s
+    ldp w<column_word_57>, w<column_word_58>, [x8, #56] // @slothy:reads=[ntt_x8_56,ntt_x8_60]
+    str q<add_9>, [x11] // @slothy:writes=[ntt_x11_0]
+    add w<add_59>, w<column_word_55>, w<column_word_57>
+    str q<sub_10>, [x6] // @slothy:writes=[ntt_x6_0]
+    sub w<sub_60>, w<column_word_55>, w<column_word_57>
+    ldr q<input_12>, [x5, #16] // @slothy:reads=[ntt_x5_16]
+    smaddl x<rounded_product_61>, w<sub_60>, w<column_word_38>, x13
+    ldr q<input_13>, [x8, #16] // @slothy:reads=[ntt_x8_16]
+    mul w<mul_63>, w<sub_60>, w<column_word_37>
+    asr x<quotient_62>, x<rounded_product_61>, #31
+    add v<add_14>.4s, v<input_12>.4s, v<input_13>.4s
+    msub w<msub_64>, w<quotient_62>, w14, w<mul_63>
+    sub v<sub_15>.4s, v<input_12>.4s, v<input_13>.4s
+    add w<add_65>, w<column_word_56>, w<column_word_58>
+    mul v<column_product_16>.4s, v<sub_15>.4s, v<input_1>.s[2]
+    sub w<sub_66>, w<column_word_56>, w<column_word_58>
+    sqrdmulh v<column_quotient_17>.4s, v<sub_15>.4s, v<input_1>.s[3]
+    smaddl x<rounded_product_67>, w<sub_66>, w<column_word_38>, x13
+    mls v<column_product_16>.4s, v<column_quotient_17>.4s, v28.4s
+    mul w<mul_69>, w<sub_66>, w<column_word_37>
+    asr x<quotient_68>, x<rounded_product_67>, #31
+    str q<add_14>, [x5, #16] // @slothy:writes=[ntt_x5_16]
+    msub w<msub_70>, w<quotient_68>, w14, w<mul_69>
+    str q<column_product_16>, [x8, #16] // @slothy:writes=[ntt_x8_16]
+    stp w<add_59>, w<add_65>, [x5, #56] // @slothy:writes=[ntt_x5_56,ntt_x5_60]
+    ldr q<input_18>, [x11, #16] // @slothy:reads=[ntt_x11_16]
+    stp w<msub_64>, w<msub_70>, [x8, #56] // @slothy:writes=[ntt_x8_56,ntt_x8_60]
+    ldr q<input_19>, [x6, #16] // @slothy:reads=[ntt_x6_16]
+    ldp w<column_word_71>, w<column_word_72>, [x11, #48] // @slothy:reads=[ntt_x11_48,ntt_x11_52]
+    add v<add_20>.4s, v<input_18>.4s, v<input_19>.4s
+    ldp w<column_word_73>, w<column_word_74>, [x6, #48] // @slothy:reads=[ntt_x6_48,ntt_x6_52]
+    add w<add_75>, w<column_word_71>, w<column_word_73>
+    sub v<sub_21>.4s, v<input_18>.4s, v<input_19>.4s
+    sub w<sub_76>, w<column_word_71>, w<column_word_73>
+    mul v<column_product_22>.4s, v<sub_21>.4s, v<input_1>.s[2]
+    smaddl x<rounded_product_77>, w<sub_76>, w<column_word_38>, x13
+    sqrdmulh v<column_quotient_23>.4s, v<sub_21>.4s, v<input_1>.s[3]
+    mul w<mul_79>, w<sub_76>, w<column_word_37>
+    mls v<column_product_22>.4s, v<column_quotient_23>.4s, v28.4s
+    asr x<quotient_78>, x<rounded_product_77>, #31
+    str q<add_20>, [x11, #16] // @slothy:writes=[ntt_x11_16]
+    msub w<msub_80>, w<quotient_78>, w14, w<mul_79>
+    add w<add_81>, w<column_word_72>, w<column_word_74>
+    str q<column_product_22>, [x6, #16] // @slothy:writes=[ntt_x6_16]
+    sub w<sub_82>, w<column_word_72>, w<column_word_74>
+    ldr q<input_24>, [x7, #16] // @slothy:reads=[ntt_x7_16]
+    smaddl x<rounded_product_83>, w<sub_82>, w<column_word_38>, x13
+    ldr q<input_25>, [x5, #32] // @slothy:reads=[ntt_x5_32]
+    mul w<mul_85>, w<sub_82>, w<column_word_37>
+    ldr q<input_26>, [x8, #32] // @slothy:reads=[ntt_x8_32]
+    asr x<quotient_84>, x<rounded_product_83>, #31
+    add v<add_27>.4s, v<input_25>.4s, v<input_26>.4s
+    msub w<msub_86>, w<quotient_84>, w14, w<mul_85>
+    stp w<add_75>, w<add_81>, [x11, #48] // @slothy:writes=[ntt_x11_48,ntt_x11_52]
+    sub v<sub_28>.4s, v<input_25>.4s, v<input_26>.4s
+    stp w<msub_80>, w<msub_86>, [x6, #48] // @slothy:writes=[ntt_x6_48,ntt_x6_52]
+    mul v<column_product_29>.4s, v<sub_28>.4s, v<input_24>.s[0]
+    ldp w<column_word_87>, w<column_word_88>, [x11, #56] // @slothy:reads=[ntt_x11_56,ntt_x11_60]
+    sqrdmulh v<column_quotient_30>.4s, v<sub_28>.4s, v<input_24>.s[1]
+    ldp w<column_word_89>, w<column_word_90>, [x6, #56] // @slothy:reads=[ntt_x6_56,ntt_x6_60]
+    mls v<column_product_29>.4s, v<column_quotient_30>.4s, v28.4s
+    add w<add_91>, w<column_word_87>, w<column_word_89>
+    str q<add_27>, [x5, #32] // @slothy:writes=[ntt_x5_32]
+    sub w<sub_92>, w<column_word_87>, w<column_word_89>
+    smaddl x<rounded_product_93>, w<sub_92>, w<column_word_38>, x13
+    str q<column_product_29>, [x8, #32] // @slothy:writes=[ntt_x8_32]
+    mul w<mul_95>, w<sub_92>, w<column_word_37>
+    ldr q<input_31>, [x11, #32] // @slothy:reads=[ntt_x11_32]
+    asr x<quotient_94>, x<rounded_product_93>, #31
+    ldr q<input_32>, [x6, #32] // @slothy:reads=[ntt_x6_32]
+    msub w<msub_96>, w<quotient_94>, w14, w<mul_95>
+    add v<add_33>.4s, v<input_31>.4s, v<input_32>.4s
+    add w<add_97>, w<column_word_88>, w<column_word_90>
+    sub v<sub_34>.4s, v<input_31>.4s, v<input_32>.4s
+    sub w<sub_98>, w<column_word_88>, w<column_word_90>
+    smaddl x<rounded_product_99>, w<sub_98>, w<column_word_38>, x13
+    mul v<column_product_35>.4s, v<sub_34>.4s, v<input_24>.s[0]
+    mul w<mul_101>, w<sub_98>, w<column_word_37>
+    sqrdmulh v<column_quotient_36>.4s, v<sub_34>.4s, v<input_24>.s[1]
+    asr x<quotient_100>, x<rounded_product_99>, #31
+    mls v<column_product_35>.4s, v<column_quotient_36>.4s, v28.4s
+    msub w<msub_102>, w<quotient_100>, w14, w<mul_101>
+    str q<add_33>, [x11, #32] // @slothy:writes=[ntt_x11_32]
+    stp w<add_91>, w<add_97>, [x11, #56] // @slothy:writes=[ntt_x11_56,ntt_x11_60]
+    str q<column_product_35>, [x6, #32] // @slothy:writes=[ntt_x6_32]
+    stp w<msub_96>, w<msub_102>, [x6, #56] // @slothy:writes=[ntt_x6_56,ntt_x6_60]
+slothy_zone2_end:
+    add x5, x5, #64
+    add x8, x8, #64
+    add x11, x11, #64
+    add x6, x6, #64
+    add x7, x7, #32
+    subs x10, x10, #64
+    cbz x10, .Lwntt_forward_twin_next
+.Lwntt_forward_twin_loop:
+
+    // Advance the two mixed forward tiles through the same public group.
+slothy_zone3_begin:
+    ldp w<column_word_39>, w<column_word_40>, [x7, #24] // @slothy:reads=[ntt_x7_24,ntt_x7_28]
+    ldr q<input_1>, [x7] // @slothy:reads=[ntt_x7_0]
+    ldp w<column_word_41>, w<column_word_42>, [x5, #48] // @slothy:reads=[ntt_x5_48,ntt_x5_52]
+    ldr q<input_2>, [x5] // @slothy:reads=[ntt_x5_0]
+    ldp w<column_word_43>, w<column_word_44>, [x8, #48] // @slothy:reads=[ntt_x8_48,ntt_x8_52]
+    ldr q<input_3>, [x8] // @slothy:reads=[ntt_x8_0]
+    add w<add_45>, w<column_word_41>, w<column_word_43>
+    add v<add_4>.4s, v<input_2>.4s, v<input_3>.4s
+    sub w<sub_46>, w<column_word_41>, w<column_word_43>
+    sub v<sub_5>.4s, v<input_2>.4s, v<input_3>.4s
+    smaddl x<rounded_product_47>, w<sub_46>, w<column_word_40>, x13
+    mul v<column_product_6>.4s, v<sub_5>.4s, v<input_1>.s[0]
+    mul w<mul_49>, w<sub_46>, w<column_word_39>
+    asr x<quotient_48>, x<rounded_product_47>, #31
+    sqrdmulh v<column_quotient_7>.4s, v<sub_5>.4s, v<input_1>.s[1]
+    msub w<msub_50>, w<quotient_48>, w14, w<mul_49>
+    mls v<column_product_6>.4s, v<column_quotient_7>.4s, v28.4s
+    add w<add_51>, w<column_word_42>, w<column_word_44>
+    str q<add_4>, [x5] // @slothy:writes=[ntt_x5_0]
+    sub w<sub_52>, w<column_word_42>, w<column_word_44>
+    str q<column_product_6>, [x8] // @slothy:writes=[ntt_x8_0]
+    smaddl x<rounded_product_53>, w<sub_52>, w<column_word_40>, x13
+    ldr q<input_8>, [x11] // @slothy:reads=[ntt_x11_0]
+    mul w<mul_55>, w<sub_52>, w<column_word_39>
+    ldr q<input_9>, [x6] // @slothy:reads=[ntt_x6_0]
+    asr x<quotient_54>, x<rounded_product_53>, #31
+    msub w<msub_56>, w<quotient_54>, w14, w<mul_55>
+    add v<add_10>.4s, v<input_8>.4s, v<input_9>.4s
+    stp w<add_45>, w<add_51>, [x5, #48] // @slothy:writes=[ntt_x5_48,ntt_x5_52]
+    sub v<sub_11>.4s, v<input_8>.4s, v<input_9>.4s
+    stp w<msub_50>, w<msub_56>, [x8, #48] // @slothy:writes=[ntt_x8_48,ntt_x8_52]
+    mul v<column_product_12>.4s, v<sub_11>.4s, v<input_1>.s[0]
+    ldp w<column_word_57>, w<column_word_58>, [x5, #56] // @slothy:reads=[ntt_x5_56,ntt_x5_60]
+    sqrdmulh v<column_quotient_13>.4s, v<sub_11>.4s, v<input_1>.s[1]
+    ldp w<column_word_59>, w<column_word_60>, [x8, #56] // @slothy:reads=[ntt_x8_56,ntt_x8_60]
+    mls v<column_product_12>.4s, v<column_quotient_13>.4s, v28.4s
+    add w<add_61>, w<column_word_57>, w<column_word_59>
+    str q<add_10>, [x11] // @slothy:writes=[ntt_x11_0]
+    sub w<sub_62>, w<column_word_57>, w<column_word_59>
+    smaddl x<rounded_product_63>, w<sub_62>, w<column_word_40>, x13
+    str q<column_product_12>, [x6] // @slothy:writes=[ntt_x6_0]
+    mul w<mul_65>, w<sub_62>, w<column_word_39>
+    ldr q<input_14>, [x5, #16] // @slothy:reads=[ntt_x5_16]
+    asr x<quotient_64>, x<rounded_product_63>, #31
+    ldr q<input_15>, [x8, #16] // @slothy:reads=[ntt_x8_16]
+    msub w<msub_66>, w<quotient_64>, w14, w<mul_65>
+    add v<add_16>.4s, v<input_14>.4s, v<input_15>.4s
+    add w<add_67>, w<column_word_58>, w<column_word_60>
+    sub v<sub_17>.4s, v<input_14>.4s, v<input_15>.4s
+    sub w<sub_68>, w<column_word_58>, w<column_word_60>
+    mul v<column_product_18>.4s, v<sub_17>.4s, v<input_1>.s[2]
+    smaddl x<rounded_product_69>, w<sub_68>, w<column_word_40>, x13
+    mul w<mul_71>, w<sub_68>, w<column_word_39>
+    sqrdmulh v<column_quotient_19>.4s, v<sub_17>.4s, v<input_1>.s[3]
+    asr x<quotient_70>, x<rounded_product_69>, #31
+    mls v<column_product_18>.4s, v<column_quotient_19>.4s, v28.4s
+    msub w<msub_72>, w<quotient_70>, w14, w<mul_71>
+    str q<add_16>, [x5, #16] // @slothy:writes=[ntt_x5_16]
+    stp w<add_61>, w<add_67>, [x5, #56] // @slothy:writes=[ntt_x5_56,ntt_x5_60]
+    str q<column_product_18>, [x8, #16] // @slothy:writes=[ntt_x8_16]
+    stp w<msub_66>, w<msub_72>, [x8, #56] // @slothy:writes=[ntt_x8_56,ntt_x8_60]
+    ldr q<input_20>, [x11, #16] // @slothy:reads=[ntt_x11_16]
+    ldp w<column_word_73>, w<column_word_74>, [x11, #48] // @slothy:reads=[ntt_x11_48,ntt_x11_52]
+    ldr q<input_21>, [x6, #16] // @slothy:reads=[ntt_x6_16]
+    ldp w<column_word_75>, w<column_word_76>, [x6, #48] // @slothy:reads=[ntt_x6_48,ntt_x6_52]
+    add v<add_22>.4s, v<input_20>.4s, v<input_21>.4s
+    add w<add_77>, w<column_word_73>, w<column_word_75>
+    sub w<sub_78>, w<column_word_73>, w<column_word_75>
+    sub v<sub_23>.4s, v<input_20>.4s, v<input_21>.4s
+    smaddl x<rounded_product_79>, w<sub_78>, w<column_word_40>, x13
+    mul v<column_product_24>.4s, v<sub_23>.4s, v<input_1>.s[2]
+    mul w<mul_81>, w<sub_78>, w<column_word_39>
+    sqrdmulh v<column_quotient_25>.4s, v<sub_23>.4s, v<input_1>.s[3]
+    asr x<quotient_80>, x<rounded_product_79>, #31
+    mls v<column_product_24>.4s, v<column_quotient_25>.4s, v28.4s
+    msub w<msub_82>, w<quotient_80>, w14, w<mul_81>
+    str q<add_22>, [x11, #16] // @slothy:writes=[ntt_x11_16]
+    add w<add_83>, w<column_word_74>, w<column_word_76>
+    str q<column_product_24>, [x6, #16] // @slothy:writes=[ntt_x6_16]
+    sub w<sub_84>, w<column_word_74>, w<column_word_76>
+    smaddl x<rounded_product_85>, w<sub_84>, w<column_word_40>, x13
+    ldr q<input_26>, [x7, #16] // @slothy:reads=[ntt_x7_16]
+    mul w<mul_87>, w<sub_84>, w<column_word_39>
+    ldr q<input_27>, [x5, #32] // @slothy:reads=[ntt_x5_32]
+    asr x<quotient_86>, x<rounded_product_85>, #31
+    ldr q<input_28>, [x8, #32] // @slothy:reads=[ntt_x8_32]
+    msub w<msub_88>, w<quotient_86>, w14, w<mul_87>
+    add v<add_29>.4s, v<input_27>.4s, v<input_28>.4s
+    stp w<add_77>, w<add_83>, [x11, #48] // @slothy:writes=[ntt_x11_48,ntt_x11_52]
+    sub v<sub_30>.4s, v<input_27>.4s, v<input_28>.4s
+    stp w<msub_82>, w<msub_88>, [x6, #48] // @slothy:writes=[ntt_x6_48,ntt_x6_52]
+    mul v<column_product_31>.4s, v<sub_30>.4s, v<input_26>.s[0]
+    ldp w<column_word_89>, w<column_word_90>, [x11, #56] // @slothy:reads=[ntt_x11_56,ntt_x11_60]
+    ldp w<column_word_91>, w<column_word_92>, [x6, #56] // @slothy:reads=[ntt_x6_56,ntt_x6_60]
+    sqrdmulh v<column_quotient_32>.4s, v<sub_30>.4s, v<input_26>.s[1]
+    add w<add_93>, w<column_word_89>, w<column_word_91>
+    mls v<column_product_31>.4s, v<column_quotient_32>.4s, v28.4s
+    sub w<sub_94>, w<column_word_89>, w<column_word_91>
+    str q<add_29>, [x5, #32] // @slothy:writes=[ntt_x5_32]
+    smaddl x<rounded_product_95>, w<sub_94>, w<column_word_40>, x13
+    str q<column_product_31>, [x8, #32] // @slothy:writes=[ntt_x8_32]
+    mul w<mul_97>, w<sub_94>, w<column_word_39>
+    ldr q<input_33>, [x11, #32] // @slothy:reads=[ntt_x11_32]
+    asr x<quotient_96>, x<rounded_product_95>, #31
+    ldr q<input_34>, [x6, #32] // @slothy:reads=[ntt_x6_32]
+    msub w<msub_98>, w<quotient_96>, w14, w<mul_97>
+    add w<add_99>, w<column_word_90>, w<column_word_92>
+    add v<add_35>.4s, v<input_33>.4s, v<input_34>.4s
+    sub w<sub_100>, w<column_word_90>, w<column_word_92>
+    sub v<sub_36>.4s, v<input_33>.4s, v<input_34>.4s
+    smaddl x<rounded_product_101>, w<sub_100>, w<column_word_40>, x13
+    mul v<column_product_37>.4s, v<sub_36>.4s, v<input_26>.s[0]
+    mul w<mul_103>, w<sub_100>, w<column_word_39>
+    sqrdmulh v<column_quotient_38>.4s, v<sub_36>.4s, v<input_26>.s[1]
+    asr x<quotient_102>, x<rounded_product_101>, #31
+    mls v<column_product_37>.4s, v<column_quotient_38>.4s, v28.4s
+    msub w<msub_104>, w<quotient_102>, w14, w<mul_103>
+    str q<add_35>, [x11, #32] // @slothy:writes=[ntt_x11_32]
+    stp w<add_93>, w<add_99>, [x11, #56] // @slothy:writes=[ntt_x11_56,ntt_x11_60]
+    str q<column_product_37>, [x6, #32] // @slothy:writes=[ntt_x6_32]
+    stp w<msub_98>, w<msub_104>, [x6, #56] // @slothy:writes=[ntt_x6_56,ntt_x6_60]
+slothy_zone3_end:
+    add x5, x5, #64
+    add x8, x8, #64
+    add x11, x11, #64
+    add x6, x6, #64
+    add x7, x7, #32
+    subs x10, x10, #64
+    b.ne .Lwntt_forward_twin_loop
+.Lwntt_forward_twin_next:
+    mov x5, x8
+    sub x10, x6, x11
+    mov x11, x6
+    mov x6, x10
+    subs x9, x9, #1
+    b.ne .Lwntt_forward_twin_group
+    ret
+.Lwntt_forward_twin_reduced:
+    mov x12, x7
+.Lwntt_forward_twin_reduced_group:
+    add x8, x5, x6
+    mov x10, x6
+    add x6, x11, x6
+    mov x7, x12
+
+    // Share the twiddles across A and B and reduce each leading unit product.
+slothy_zone4_begin:
+    ldp w<column_word_43>, w<column_word_44>, [x7, #24] // @slothy:reads=[ntt_x7_24,ntt_x7_28]
+    ldr q<input_1>, [x7] // @slothy:reads=[ntt_x7_0]
+    ldp w<column_word_45>, w<column_word_46>, [x5, #48] // @slothy:reads=[ntt_x5_48,ntt_x5_52]
+    ldr q<input_2>, [x5] // @slothy:reads=[ntt_x5_0]
+    ldp w<column_word_47>, w<column_word_48>, [x8, #48] // @slothy:reads=[ntt_x8_48,ntt_x8_52]
+    add w<add_49>, w<column_word_45>, w<column_word_47>
+    ldr q<input_3>, [x8] // @slothy:reads=[ntt_x8_0]
+    sub w<sub_50>, w<column_word_45>, w<column_word_47>
+    add v<add_4>.4s, v<input_2>.4s, v<input_3>.4s
+    smaddl x<rounded_product_51>, w<sub_50>, w<column_word_44>, x13
+    sub v<sub_5>.4s, v<input_2>.4s, v<input_3>.4s
+    mul w<mul_53>, w<sub_50>, w<column_word_43>
+    asr x<quotient_52>, x<rounded_product_51>, #31
+    srshr v<reduce_quotient_6>.4s, v<sub_5>.4s, #28
+    msub w<msub_54>, w<quotient_52>, w14, w<mul_53>
+    mls v<sub_5>.4s, v<reduce_quotient_6>.4s, v28.4s
+    add w<add_55>, w<add_49>, w15
+    srshr v<reduce_quotient_7>.4s, v<add_4>.4s, #28
+    asr w<asr_56>, w<add_55>, #28
+    msub w<msub_57>, w<asr_56>, w14, w<add_49>
+    mls v<add_4>.4s, v<reduce_quotient_7>.4s, v28.4s
+    add w<add_58>, w<column_word_46>, w<column_word_48>
+    str q<add_4>, [x5] // @slothy:writes=[ntt_x5_0]
+    sub w<sub_59>, w<column_word_46>, w<column_word_48>
+    str q<sub_5>, [x8] // @slothy:writes=[ntt_x8_0]
+    smaddl x<rounded_product_60>, w<sub_59>, w<column_word_44>, x13
+    mul w<mul_62>, w<sub_59>, w<column_word_43>
+    ldr q<input_8>, [x11] // @slothy:reads=[ntt_x11_0]
+    asr x<quotient_61>, x<rounded_product_60>, #31
+    ldr q<input_9>, [x6] // @slothy:reads=[ntt_x6_0]
+    msub w<msub_63>, w<quotient_61>, w14, w<mul_62>
+    add v<add_10>.4s, v<input_8>.4s, v<input_9>.4s
+    add w<add_64>, w<add_58>, w15
+    asr w<asr_65>, w<add_64>, #28
+    sub v<sub_11>.4s, v<input_8>.4s, v<input_9>.4s
+    msub w<msub_66>, w<asr_65>, w14, w<add_58>
+    srshr v<reduce_quotient_12>.4s, v<sub_11>.4s, #28
+    stp w<msub_57>, w<msub_66>, [x5, #48] // @slothy:writes=[ntt_x5_48,ntt_x5_52]
+    mls v<sub_11>.4s, v<reduce_quotient_12>.4s, v28.4s
+    stp w<msub_54>, w<msub_63>, [x8, #48] // @slothy:writes=[ntt_x8_48,ntt_x8_52]
+    ldp w<column_word_67>, w<column_word_68>, [x5, #56] // @slothy:reads=[ntt_x5_56,ntt_x5_60]
+    srshr v<reduce_quotient_13>.4s, v<add_10>.4s, #28
+    ldp w<column_word_69>, w<column_word_70>, [x8, #56] // @slothy:reads=[ntt_x8_56,ntt_x8_60]
+    mls v<add_10>.4s, v<reduce_quotient_13>.4s, v28.4s
+    add w<add_71>, w<column_word_67>, w<column_word_69>
+    str q<add_10>, [x11] // @slothy:writes=[ntt_x11_0]
+    sub w<sub_72>, w<column_word_67>, w<column_word_69>
+    smaddl x<rounded_product_73>, w<sub_72>, w<column_word_44>, x13
+    str q<sub_11>, [x6] // @slothy:writes=[ntt_x6_0]
+    mul w<mul_75>, w<sub_72>, w<column_word_43>
+    ldr q<input_14>, [x5, #16] // @slothy:reads=[ntt_x5_16]
+    asr x<quotient_74>, x<rounded_product_73>, #31
+    msub w<msub_76>, w<quotient_74>, w14, w<mul_75>
+    ldr q<input_15>, [x8, #16] // @slothy:reads=[ntt_x8_16]
+    add w<add_77>, w<add_71>, w15
+    add v<add_16>.4s, v<input_14>.4s, v<input_15>.4s
+    asr w<asr_78>, w<add_77>, #28
+    sub v<sub_17>.4s, v<input_14>.4s, v<input_15>.4s
+    msub w<msub_79>, w<asr_78>, w14, w<add_71>
+    add w<add_80>, w<column_word_68>, w<column_word_70>
+    mul v<column_product_18>.4s, v<sub_17>.4s, v<input_1>.s[2]
+    sub w<sub_81>, w<column_word_68>, w<column_word_70>
+    sqrdmulh v<column_quotient_19>.4s, v<sub_17>.4s, v<input_1>.s[3]
+    smaddl x<rounded_product_82>, w<sub_81>, w<column_word_44>, x13
+    mls v<column_product_18>.4s, v<column_quotient_19>.4s, v28.4s
+    mul w<mul_84>, w<sub_81>, w<column_word_43>
+    asr x<quotient_83>, x<rounded_product_82>, #31
+    srshr v<reduce_quotient_20>.4s, v<add_16>.4s, #28
+    msub w<msub_85>, w<quotient_83>, w14, w<mul_84>
+    mls v<add_16>.4s, v<reduce_quotient_20>.4s, v28.4s
+    add w<add_86>, w<add_80>, w15
+    str q<add_16>, [x5, #16] // @slothy:writes=[ntt_x5_16]
+    asr w<asr_87>, w<add_86>, #28
+    msub w<msub_88>, w<asr_87>, w14, w<add_80>
+    str q<column_product_18>, [x8, #16] // @slothy:writes=[ntt_x8_16]
+    stp w<msub_79>, w<msub_88>, [x5, #56] // @slothy:writes=[ntt_x5_56,ntt_x5_60]
+    ldr q<input_21>, [x11, #16] // @slothy:reads=[ntt_x11_16]
+    stp w<msub_76>, w<msub_85>, [x8, #56] // @slothy:writes=[ntt_x8_56,ntt_x8_60]
+    ldr q<input_22>, [x6, #16] // @slothy:reads=[ntt_x6_16]
+    ldp w<column_word_89>, w<column_word_90>, [x11, #48] // @slothy:reads=[ntt_x11_48,ntt_x11_52]
+    ldp w<column_word_91>, w<column_word_92>, [x6, #48] // @slothy:reads=[ntt_x6_48,ntt_x6_52]
+    add v<add_23>.4s, v<input_21>.4s, v<input_22>.4s
+    add w<add_93>, w<column_word_89>, w<column_word_91>
+    sub v<sub_24>.4s, v<input_21>.4s, v<input_22>.4s
+    sub w<sub_94>, w<column_word_89>, w<column_word_91>
+    mul v<column_product_25>.4s, v<sub_24>.4s, v<input_1>.s[2]
+    smaddl x<rounded_product_95>, w<sub_94>, w<column_word_44>, x13
+    mul w<mul_97>, w<sub_94>, w<column_word_43>
+    sqrdmulh v<column_quotient_26>.4s, v<sub_24>.4s, v<input_1>.s[3]
+    asr x<quotient_96>, x<rounded_product_95>, #31
+    mls v<column_product_25>.4s, v<column_quotient_26>.4s, v28.4s
+    msub w<msub_98>, w<quotient_96>, w14, w<mul_97>
+    srshr v<reduce_quotient_27>.4s, v<add_23>.4s, #28
+    add w<add_99>, w<add_93>, w15
+    asr w<asr_100>, w<add_99>, #28
+    mls v<add_23>.4s, v<reduce_quotient_27>.4s, v28.4s
+    msub w<msub_101>, w<asr_100>, w14, w<add_93>
+    str q<add_23>, [x11, #16] // @slothy:writes=[ntt_x11_16]
+    add w<add_102>, w<column_word_90>, w<column_word_92>
+    str q<column_product_25>, [x6, #16] // @slothy:writes=[ntt_x6_16]
+    sub w<sub_103>, w<column_word_90>, w<column_word_92>
+    smaddl x<rounded_product_104>, w<sub_103>, w<column_word_44>, x13
+    ldr q<input_28>, [x7, #16] // @slothy:reads=[ntt_x7_16]
+    mul w<mul_106>, w<sub_103>, w<column_word_43>
+    ldr q<input_29>, [x5, #32] // @slothy:reads=[ntt_x5_32]
+    asr x<quotient_105>, x<rounded_product_104>, #31
+    msub w<msub_107>, w<quotient_105>, w14, w<mul_106>
+    ldr q<input_30>, [x8, #32] // @slothy:reads=[ntt_x8_32]
+    add w<add_108>, w<add_102>, w15
+    add v<add_31>.4s, v<input_29>.4s, v<input_30>.4s
+    asr w<asr_109>, w<add_108>, #28
+    sub v<sub_32>.4s, v<input_29>.4s, v<input_30>.4s
+    msub w<msub_110>, w<asr_109>, w14, w<add_102>
+    stp w<msub_101>, w<msub_110>, [x11, #48] // @slothy:writes=[ntt_x11_48,ntt_x11_52]
+    mul v<column_product_33>.4s, v<sub_32>.4s, v<input_28>.s[0]
+    stp w<msub_98>, w<msub_107>, [x6, #48] // @slothy:writes=[ntt_x6_48,ntt_x6_52]
+    sqrdmulh v<column_quotient_34>.4s, v<sub_32>.4s, v<input_28>.s[1]
+    ldp w<column_word_111>, w<column_word_112>, [x11, #56] // @slothy:reads=[ntt_x11_56,ntt_x11_60]
+    mls v<column_product_33>.4s, v<column_quotient_34>.4s, v28.4s
+    ldp w<column_word_113>, w<column_word_114>, [x6, #56] // @slothy:reads=[ntt_x6_56,ntt_x6_60]
+    add w<add_115>, w<column_word_111>, w<column_word_113>
+    srshr v<reduce_quotient_35>.4s, v<add_31>.4s, #28
+    sub w<sub_116>, w<column_word_111>, w<column_word_113>
+    mls v<add_31>.4s, v<reduce_quotient_35>.4s, v28.4s
+    smaddl x<rounded_product_117>, w<sub_116>, w<column_word_44>, x13
+    str q<add_31>, [x5, #32] // @slothy:writes=[ntt_x5_32]
+    mul w<mul_119>, w<sub_116>, w<column_word_43>
+    asr x<quotient_118>, x<rounded_product_117>, #31
+    str q<column_product_33>, [x8, #32] // @slothy:writes=[ntt_x8_32]
+    msub w<msub_120>, w<quotient_118>, w14, w<mul_119>
+    ldr q<input_36>, [x11, #32] // @slothy:reads=[ntt_x11_32]
+    add w<add_121>, w<add_115>, w15
+    ldr q<input_37>, [x6, #32] // @slothy:reads=[ntt_x6_32]
+    asr w<asr_122>, w<add_121>, #28
+    msub w<msub_123>, w<asr_122>, w14, w<add_115>
+    add v<add_38>.4s, v<input_36>.4s, v<input_37>.4s
+    add w<add_124>, w<column_word_112>, w<column_word_114>
+    sub v<sub_39>.4s, v<input_36>.4s, v<input_37>.4s
+    sub w<sub_125>, w<column_word_112>, w<column_word_114>
+    mul v<column_product_40>.4s, v<sub_39>.4s, v<input_28>.s[0]
+    smaddl x<rounded_product_126>, w<sub_125>, w<column_word_44>, x13
+    mul w<mul_128>, w<sub_125>, w<column_word_43>
+    sqrdmulh v<column_quotient_41>.4s, v<sub_39>.4s, v<input_28>.s[1]
+    asr x<quotient_127>, x<rounded_product_126>, #31
+    mls v<column_product_40>.4s, v<column_quotient_41>.4s, v28.4s
+    msub w<msub_129>, w<quotient_127>, w14, w<mul_128>
+    srshr v<reduce_quotient_42>.4s, v<add_38>.4s, #28
+    add w<add_130>, w<add_124>, w15
+    asr w<asr_131>, w<add_130>, #28
+    mls v<add_38>.4s, v<reduce_quotient_42>.4s, v28.4s
+    msub w<msub_132>, w<asr_131>, w14, w<add_124>
+    str q<add_38>, [x11, #32] // @slothy:writes=[ntt_x11_32]
+    stp w<msub_123>, w<msub_132>, [x11, #56] // @slothy:writes=[ntt_x11_56,ntt_x11_60]
+    str q<column_product_40>, [x6, #32] // @slothy:writes=[ntt_x6_32]
+    stp w<msub_120>, w<msub_129>, [x6, #56] // @slothy:writes=[ntt_x6_56,ntt_x6_60]
+slothy_zone4_end:
+    add x5, x5, #64
+    add x8, x8, #64
+    add x11, x11, #64
+    add x6, x6, #64
+    add x7, x7, #32
+    subs x10, x10, #64
+    cbz x10, .Lwntt_forward_twin_reduced_next
+.Lwntt_forward_twin_reduced_loop:
+
+    // Advance the two mixed forward tiles through the same public group.
+slothy_zone5_begin:
+    ldp w<column_word_45>, w<column_word_46>, [x7, #24] // @slothy:reads=[ntt_x7_24,ntt_x7_28]
+    ldr q<input_1>, [x7] // @slothy:reads=[ntt_x7_0]
+    ldp w<column_word_47>, w<column_word_48>, [x5, #48] // @slothy:reads=[ntt_x5_48,ntt_x5_52]
+    ldr q<input_2>, [x5] // @slothy:reads=[ntt_x5_0]
+    ldp w<column_word_49>, w<column_word_50>, [x8, #48] // @slothy:reads=[ntt_x8_48,ntt_x8_52]
+    ldr q<input_3>, [x8] // @slothy:reads=[ntt_x8_0]
+    add w<add_51>, w<column_word_47>, w<column_word_49>
+    sub w<sub_52>, w<column_word_47>, w<column_word_49>
+    add v<add_4>.4s, v<input_2>.4s, v<input_3>.4s
+    smaddl x<rounded_product_53>, w<sub_52>, w<column_word_46>, x13
+    sub v<sub_5>.4s, v<input_2>.4s, v<input_3>.4s
+    mul w<mul_55>, w<sub_52>, w<column_word_45>
+    mul v<column_product_6>.4s, v<sub_5>.4s, v<input_1>.s[0]
+    asr x<quotient_54>, x<rounded_product_53>, #31
+    msub w<msub_56>, w<quotient_54>, w14, w<mul_55>
+    sqrdmulh v<column_quotient_7>.4s, v<sub_5>.4s, v<input_1>.s[1]
+    add w<add_57>, w<add_51>, w15
+    mls v<column_product_6>.4s, v<column_quotient_7>.4s, v28.4s
+    asr w<asr_58>, w<add_57>, #28
+    srshr v<reduce_quotient_8>.4s, v<add_4>.4s, #28
+    msub w<msub_59>, w<asr_58>, w14, w<add_51>
+    add w<add_60>, w<column_word_48>, w<column_word_50>
+    mls v<add_4>.4s, v<reduce_quotient_8>.4s, v28.4s
+    sub w<sub_61>, w<column_word_48>, w<column_word_50>
+    str q<add_4>, [x5] // @slothy:writes=[ntt_x5_0]
+    smaddl x<rounded_product_62>, w<sub_61>, w<column_word_46>, x13
+    str q<column_product_6>, [x8] // @slothy:writes=[ntt_x8_0]
+    mul w<mul_64>, w<sub_61>, w<column_word_45>
+    asr x<quotient_63>, x<rounded_product_62>, #31
+    ldr q<input_9>, [x11] // @slothy:reads=[ntt_x11_0]
+    msub w<msub_65>, w<quotient_63>, w14, w<mul_64>
+    ldr q<input_10>, [x6] // @slothy:reads=[ntt_x6_0]
+    add w<add_66>, w<add_60>, w15
+    add v<add_11>.4s, v<input_9>.4s, v<input_10>.4s
+    asr w<asr_67>, w<add_66>, #28
+    sub v<sub_12>.4s, v<input_9>.4s, v<input_10>.4s
+    msub w<msub_68>, w<asr_67>, w14, w<add_60>
+    stp w<msub_59>, w<msub_68>, [x5, #48] // @slothy:writes=[ntt_x5_48,ntt_x5_52]
+    mul v<column_product_13>.4s, v<sub_12>.4s, v<input_1>.s[0]
+    stp w<msub_56>, w<msub_65>, [x8, #48] // @slothy:writes=[ntt_x8_48,ntt_x8_52]
+    sqrdmulh v<column_quotient_14>.4s, v<sub_12>.4s, v<input_1>.s[1]
+    ldp w<column_word_69>, w<column_word_70>, [x5, #56] // @slothy:reads=[ntt_x5_56,ntt_x5_60]
+    mls v<column_product_13>.4s, v<column_quotient_14>.4s, v28.4s
+    ldp w<column_word_71>, w<column_word_72>, [x8, #56] // @slothy:reads=[ntt_x8_56,ntt_x8_60]
+    add w<add_73>, w<column_word_69>, w<column_word_71>
+    srshr v<reduce_quotient_15>.4s, v<add_11>.4s, #28
+    sub w<sub_74>, w<column_word_69>, w<column_word_71>
+    mls v<add_11>.4s, v<reduce_quotient_15>.4s, v28.4s
+    smaddl x<rounded_product_75>, w<sub_74>, w<column_word_46>, x13
+    str q<add_11>, [x11] // @slothy:writes=[ntt_x11_0]
+    mul w<mul_77>, w<sub_74>, w<column_word_45>
+    asr x<quotient_76>, x<rounded_product_75>, #31
+    str q<column_product_13>, [x6] // @slothy:writes=[ntt_x6_0]
+    msub w<msub_78>, w<quotient_76>, w14, w<mul_77>
+    ldr q<input_16>, [x5, #16] // @slothy:reads=[ntt_x5_16]
+    add w<add_79>, w<add_73>, w15
+    ldr q<input_17>, [x8, #16] // @slothy:reads=[ntt_x8_16]
+    asr w<asr_80>, w<add_79>, #28
+    msub w<msub_81>, w<asr_80>, w14, w<add_73>
+    add v<add_18>.4s, v<input_16>.4s, v<input_17>.4s
+    add w<add_82>, w<column_word_70>, w<column_word_72>
+    sub v<sub_19>.4s, v<input_16>.4s, v<input_17>.4s
+    sub w<sub_83>, w<column_word_70>, w<column_word_72>
+    mul v<column_product_20>.4s, v<sub_19>.4s, v<input_1>.s[2]
+    smaddl x<rounded_product_84>, w<sub_83>, w<column_word_46>, x13
+    sqrdmulh v<column_quotient_21>.4s, v<sub_19>.4s, v<input_1>.s[3]
+    mul w<mul_86>, w<sub_83>, w<column_word_45>
+    asr x<quotient_85>, x<rounded_product_84>, #31
+    mls v<column_product_20>.4s, v<column_quotient_21>.4s, v28.4s
+    msub w<msub_87>, w<quotient_85>, w14, w<mul_86>
+    srshr v<reduce_quotient_22>.4s, v<add_18>.4s, #28
+    add w<add_88>, w<add_82>, w15
+    mls v<add_18>.4s, v<reduce_quotient_22>.4s, v28.4s
+    asr w<asr_89>, w<add_88>, #28
+    msub w<msub_90>, w<asr_89>, w14, w<add_82>
+    str q<add_18>, [x5, #16] // @slothy:writes=[ntt_x5_16]
+    stp w<msub_81>, w<msub_90>, [x5, #56] // @slothy:writes=[ntt_x5_56,ntt_x5_60]
+    str q<column_product_20>, [x8, #16] // @slothy:writes=[ntt_x8_16]
+    stp w<msub_78>, w<msub_87>, [x8, #56] // @slothy:writes=[ntt_x8_56,ntt_x8_60]
+    ldr q<input_23>, [x11, #16] // @slothy:reads=[ntt_x11_16]
+    ldp w<column_word_91>, w<column_word_92>, [x11, #48] // @slothy:reads=[ntt_x11_48,ntt_x11_52]
+    ldp w<column_word_93>, w<column_word_94>, [x6, #48] // @slothy:reads=[ntt_x6_48,ntt_x6_52]
+    ldr q<input_24>, [x6, #16] // @slothy:reads=[ntt_x6_16]
+    add w<add_95>, w<column_word_91>, w<column_word_93>
+    add v<add_25>.4s, v<input_23>.4s, v<input_24>.4s
+    sub w<sub_96>, w<column_word_91>, w<column_word_93>
+    sub v<sub_26>.4s, v<input_23>.4s, v<input_24>.4s
+    smaddl x<rounded_product_97>, w<sub_96>, w<column_word_46>, x13
+    mul w<mul_99>, w<sub_96>, w<column_word_45>
+    mul v<column_product_27>.4s, v<sub_26>.4s, v<input_1>.s[2]
+    asr x<quotient_98>, x<rounded_product_97>, #31
+    sqrdmulh v<column_quotient_28>.4s, v<sub_26>.4s, v<input_1>.s[3]
+    msub w<msub_100>, w<quotient_98>, w14, w<mul_99>
+    mls v<column_product_27>.4s, v<column_quotient_28>.4s, v28.4s
+    add w<add_101>, w<add_95>, w15
+    srshr v<reduce_quotient_29>.4s, v<add_25>.4s, #28
+    asr w<asr_102>, w<add_101>, #28
+    msub w<msub_103>, w<asr_102>, w14, w<add_95>
+    mls v<add_25>.4s, v<reduce_quotient_29>.4s, v28.4s
+    add w<add_104>, w<column_word_92>, w<column_word_94>
+    str q<add_25>, [x11, #16] // @slothy:writes=[ntt_x11_16]
+    sub w<sub_105>, w<column_word_92>, w<column_word_94>
+    str q<column_product_27>, [x6, #16] // @slothy:writes=[ntt_x6_16]
+    smaddl x<rounded_product_106>, w<sub_105>, w<column_word_46>, x13
+    mul w<mul_108>, w<sub_105>, w<column_word_45>
+    ldr q<input_30>, [x7, #16] // @slothy:reads=[ntt_x7_16]
+    asr x<quotient_107>, x<rounded_product_106>, #31
+    ldr q<input_31>, [x5, #32] // @slothy:reads=[ntt_x5_32]
+    msub w<msub_109>, w<quotient_107>, w14, w<mul_108>
+    ldr q<input_32>, [x8, #32] // @slothy:reads=[ntt_x8_32]
+    add w<add_110>, w<add_104>, w15
+    asr w<asr_111>, w<add_110>, #28
+    add v<add_33>.4s, v<input_31>.4s, v<input_32>.4s
+    msub w<msub_112>, w<asr_111>, w14, w<add_104>
+    sub v<sub_34>.4s, v<input_31>.4s, v<input_32>.4s
+    stp w<msub_103>, w<msub_112>, [x11, #48] // @slothy:writes=[ntt_x11_48,ntt_x11_52]
+    mul v<column_product_35>.4s, v<sub_34>.4s, v<input_30>.s[0]
+    stp w<msub_100>, w<msub_109>, [x6, #48] // @slothy:writes=[ntt_x6_48,ntt_x6_52]
+    ldp w<column_word_113>, w<column_word_114>, [x11, #56] // @slothy:reads=[ntt_x11_56,ntt_x11_60]
+    sqrdmulh v<column_quotient_36>.4s, v<sub_34>.4s, v<input_30>.s[1]
+    ldp w<column_word_115>, w<column_word_116>, [x6, #56] // @slothy:reads=[ntt_x6_56,ntt_x6_60]
+    mls v<column_product_35>.4s, v<column_quotient_36>.4s, v28.4s
+    add w<add_117>, w<column_word_113>, w<column_word_115>
+    srshr v<reduce_quotient_37>.4s, v<add_33>.4s, #28
+    sub w<sub_118>, w<column_word_113>, w<column_word_115>
+    mls v<add_33>.4s, v<reduce_quotient_37>.4s, v28.4s
+    smaddl x<rounded_product_119>, w<sub_118>, w<column_word_46>, x13
+    mul w<mul_121>, w<sub_118>, w<column_word_45>
+    str q<add_33>, [x5, #32] // @slothy:writes=[ntt_x5_32]
+    asr x<quotient_120>, x<rounded_product_119>, #31
+    str q<column_product_35>, [x8, #32] // @slothy:writes=[ntt_x8_32]
+    msub w<msub_122>, w<quotient_120>, w14, w<mul_121>
+    ldr q<input_38>, [x11, #32] // @slothy:reads=[ntt_x11_32]
+    add w<add_123>, w<add_117>, w15
+    asr w<asr_124>, w<add_123>, #28
+    ldr q<input_39>, [x6, #32] // @slothy:reads=[ntt_x6_32]
+    msub w<msub_125>, w<asr_124>, w14, w<add_117>
+    add v<add_40>.4s, v<input_38>.4s, v<input_39>.4s
+    add w<add_126>, w<column_word_114>, w<column_word_116>
+    sub v<sub_41>.4s, v<input_38>.4s, v<input_39>.4s
+    sub w<sub_127>, w<column_word_114>, w<column_word_116>
+    smaddl x<rounded_product_128>, w<sub_127>, w<column_word_46>, x13
+    mul v<column_product_42>.4s, v<sub_41>.4s, v<input_30>.s[0]
+    mul w<mul_130>, w<sub_127>, w<column_word_45>
+    sqrdmulh v<column_quotient_43>.4s, v<sub_41>.4s, v<input_30>.s[1]
+    asr x<quotient_129>, x<rounded_product_128>, #31
+    mls v<column_product_42>.4s, v<column_quotient_43>.4s, v28.4s
+    msub w<msub_131>, w<quotient_129>, w14, w<mul_130>
+    add w<add_132>, w<add_126>, w15
+    srshr v<reduce_quotient_44>.4s, v<add_40>.4s, #28
+    asr w<asr_133>, w<add_132>, #28
+    mls v<add_40>.4s, v<reduce_quotient_44>.4s, v28.4s
+    msub w<msub_134>, w<asr_133>, w14, w<add_126>
+    str q<add_40>, [x11, #32] // @slothy:writes=[ntt_x11_32]
+    stp w<msub_125>, w<msub_134>, [x11, #56] // @slothy:writes=[ntt_x11_56,ntt_x11_60]
+    str q<column_product_42>, [x6, #32] // @slothy:writes=[ntt_x6_32]
+    stp w<msub_122>, w<msub_131>, [x6, #56] // @slothy:writes=[ntt_x6_56,ntt_x6_60]
+slothy_zone5_end:
+    add x5, x5, #64
+    add x8, x8, #64
+    add x11, x11, #64
+    add x6, x6, #64
+    add x7, x7, #32
+    subs x10, x10, #64
+    b.ne .Lwntt_forward_twin_reduced_loop
+.Lwntt_forward_twin_reduced_next:
+    mov x5, x8
+    sub x10, x6, x11
+    mov x11, x6
+    mov x6, x10
+    subs x9, x9, #1
+    b.ne .Lwntt_forward_twin_reduced_group
+    ret
+.Lwntt_inverse:
+    mov x12, x7
+.Lwntt_inverse_group:
+    add x8, x5, x6
+    mov x10, x6
+    mov x7, x12
+
+    // Use the same rounded residue for the unit twiddle without a low multiply.
+slothy_zone6_begin:
+    ldp w<column_word_20>, w<column_word_21>, [x7, #24] // @slothy:reads=[ntt_x7_24,ntt_x7_28]
+    ldr q<input_1>, [x7] // @slothy:reads=[ntt_x7_0]
+    ldp w<column_word_22>, w<column_word_23>, [x5, #48] // @slothy:reads=[ntt_x5_48,ntt_x5_52]
+    ldr q<input_2>, [x5] // @slothy:reads=[ntt_x5_0]
+    ldp w<column_word_24>, w<column_word_25>, [x8, #48] // @slothy:reads=[ntt_x8_48,ntt_x8_52]
+    ldr q<input_3>, [x8] // @slothy:reads=[ntt_x8_0]
+    smaddl x<rounded_product_26>, w<column_word_24>, w<column_word_21>, x13
+    srshr v<reduce_quotient_4>.4s, v<input_3>.4s, #28
+    mul w<mul_28>, w<column_word_24>, w<column_word_20>
+    mls v<input_3>.4s, v<reduce_quotient_4>.4s, v28.4s
+    asr x<quotient_27>, x<rounded_product_26>, #31
+    msub w<msub_29>, w<quotient_27>, w14, w<mul_28>
+    add v<add_5>.4s, v<input_2>.4s, v<input_3>.4s
+    add w<add_30>, w<column_word_22>, w<msub_29>
+    sub v<sub_6>.4s, v<input_2>.4s, v<input_3>.4s
+    sub w<sub_31>, w<column_word_22>, w<msub_29>
+    str q<add_5>, [x5] // @slothy:writes=[ntt_x5_0]
+    smaddl x<rounded_product_32>, w<column_word_25>, w<column_word_21>, x13
+    str q<sub_6>, [x8] // @slothy:writes=[ntt_x8_0]
+    mul w<mul_34>, w<column_word_25>, w<column_word_20>
+    ldr q<input_7>, [x5, #16] // @slothy:reads=[ntt_x5_16]
+    asr x<quotient_33>, x<rounded_product_32>, #31
+    ldr q<input_8>, [x8, #16] // @slothy:reads=[ntt_x8_16]
+    msub w<msub_35>, w<quotient_33>, w14, w<mul_34>
+    add w<add_36>, w<column_word_23>, w<msub_35>
+    mul v<column_product_9>.4s, v<input_8>.4s, v<input_1>.s[2]
+    sub w<sub_37>, w<column_word_23>, w<msub_35>
+    sqrdmulh v<column_quotient_10>.4s, v<input_8>.4s, v<input_1>.s[3]
+    stp w<add_30>, w<add_36>, [x5, #48] // @slothy:writes=[ntt_x5_48,ntt_x5_52]
+    mls v<column_product_9>.4s, v<column_quotient_10>.4s, v28.4s
+    stp w<sub_31>, w<sub_37>, [x8, #48] // @slothy:writes=[ntt_x8_48,ntt_x8_52]
+    add v<add_11>.4s, v<input_7>.4s, v<column_product_9>.4s
+    ldp w<column_word_38>, w<column_word_39>, [x5, #56] // @slothy:reads=[ntt_x5_56,ntt_x5_60]
+    sub v<sub_12>.4s, v<input_7>.4s, v<column_product_9>.4s
+    ldp w<column_word_40>, w<column_word_41>, [x8, #56] // @slothy:reads=[ntt_x8_56,ntt_x8_60]
+    smaddl x<rounded_product_42>, w<column_word_40>, w<column_word_21>, x13
+    str q<add_11>, [x5, #16] // @slothy:writes=[ntt_x5_16]
+    mul w<mul_44>, w<column_word_40>, w<column_word_20>
+    str q<sub_12>, [x8, #16] // @slothy:writes=[ntt_x8_16]
+    asr x<quotient_43>, x<rounded_product_42>, #31
+    ldr q<input_13>, [x7, #16] // @slothy:reads=[ntt_x7_16]
+    msub w<msub_45>, w<quotient_43>, w14, w<mul_44>
+    ldr q<input_14>, [x5, #32] // @slothy:reads=[ntt_x5_32]
+    add w<add_46>, w<column_word_38>, w<msub_45>
+    ldr q<input_15>, [x8, #32] // @slothy:reads=[ntt_x8_32]
+    sub w<sub_47>, w<column_word_38>, w<msub_45>
+    mul v<column_product_16>.4s, v<input_15>.4s, v<input_13>.s[0]
+    smaddl x<rounded_product_48>, w<column_word_41>, w<column_word_21>, x13
+    mul w<mul_50>, w<column_word_41>, w<column_word_20>
+    sqrdmulh v<column_quotient_17>.4s, v<input_15>.4s, v<input_13>.s[1]
+    asr x<quotient_49>, x<rounded_product_48>, #31
+    mls v<column_product_16>.4s, v<column_quotient_17>.4s, v28.4s
+    msub w<msub_51>, w<quotient_49>, w14, w<mul_50>
+    add v<add_18>.4s, v<input_14>.4s, v<column_product_16>.4s
+    add w<add_52>, w<column_word_39>, w<msub_51>
+    sub v<sub_19>.4s, v<input_14>.4s, v<column_product_16>.4s
+    sub w<sub_53>, w<column_word_39>, w<msub_51>
+    str q<add_18>, [x5, #32] // @slothy:writes=[ntt_x5_32]
+    stp w<add_46>, w<add_52>, [x5, #56] // @slothy:writes=[ntt_x5_56,ntt_x5_60]
+    str q<sub_19>, [x8, #32] // @slothy:writes=[ntt_x8_32]
+    stp w<sub_47>, w<sub_53>, [x8, #56] // @slothy:writes=[ntt_x8_56,ntt_x8_60]
+slothy_zone6_end:
+    add x5, x5, #64
+    add x8, x8, #64
+    add x7, x7, #32
+    subs x10, x10, #64
+    cbz x10, .Lwntt_inverse_next
+.Lwntt_inverse_loop:
+
+    // Reuse one twiddle across the four parallel quadrants.
+slothy_zone7_begin:
+    ldp w<column_word_21>, w<column_word_22>, [x7, #24] // @slothy:reads=[ntt_x7_24,ntt_x7_28]
+    ldr q<input_1>, [x7] // @slothy:reads=[ntt_x7_0]
+    ldp w<column_word_23>, w<column_word_24>, [x5, #48] // @slothy:reads=[ntt_x5_48,ntt_x5_52]
+    ldr q<input_2>, [x5] // @slothy:reads=[ntt_x5_0]
+    ldp w<column_word_25>, w<column_word_26>, [x8, #48] // @slothy:reads=[ntt_x8_48,ntt_x8_52]
+    ldr q<input_3>, [x8] // @slothy:reads=[ntt_x8_0]
+    smaddl x<rounded_product_27>, w<column_word_25>, w<column_word_22>, x13
+    mul v<column_product_4>.4s, v<input_3>.4s, v<input_1>.s[0]
+    mul w<mul_29>, w<column_word_25>, w<column_word_21>
+    sqrdmulh v<column_quotient_5>.4s, v<input_3>.4s, v<input_1>.s[1]
+    asr x<quotient_28>, x<rounded_product_27>, #31
+    mls v<column_product_4>.4s, v<column_quotient_5>.4s, v28.4s
+    msub w<msub_30>, w<quotient_28>, w14, w<mul_29>
+    add v<add_6>.4s, v<input_2>.4s, v<column_product_4>.4s
+    add w<add_31>, w<column_word_23>, w<msub_30>
+    sub w<sub_32>, w<column_word_23>, w<msub_30>
+    sub v<sub_7>.4s, v<input_2>.4s, v<column_product_4>.4s
+    smaddl x<rounded_product_33>, w<column_word_26>, w<column_word_22>, x13
+    str q<add_6>, [x5] // @slothy:writes=[ntt_x5_0]
+    mul w<mul_35>, w<column_word_26>, w<column_word_21>
+    str q<sub_7>, [x8] // @slothy:writes=[ntt_x8_0]
+    asr x<quotient_34>, x<rounded_product_33>, #31
+    ldr q<input_8>, [x5, #16] // @slothy:reads=[ntt_x5_16]
+    msub w<msub_36>, w<quotient_34>, w14, w<mul_35>
+    ldr q<input_9>, [x8, #16] // @slothy:reads=[ntt_x8_16]
+    add w<add_37>, w<column_word_24>, w<msub_36>
+    mul v<column_product_10>.4s, v<input_9>.4s, v<input_1>.s[2]
+    sub w<sub_38>, w<column_word_24>, w<msub_36>
+    sqrdmulh v<column_quotient_11>.4s, v<input_9>.4s, v<input_1>.s[3]
+    stp w<add_31>, w<add_37>, [x5, #48] // @slothy:writes=[ntt_x5_48,ntt_x5_52]
+    stp w<sub_32>, w<sub_38>, [x8, #48] // @slothy:writes=[ntt_x8_48,ntt_x8_52]
+    mls v<column_product_10>.4s, v<column_quotient_11>.4s, v28.4s
+    ldp w<column_word_39>, w<column_word_40>, [x5, #56] // @slothy:reads=[ntt_x5_56,ntt_x5_60]
+    add v<add_12>.4s, v<input_8>.4s, v<column_product_10>.4s
+    ldp w<column_word_41>, w<column_word_42>, [x8, #56] // @slothy:reads=[ntt_x8_56,ntt_x8_60]
+    sub v<sub_13>.4s, v<input_8>.4s, v<column_product_10>.4s
+    smaddl x<rounded_product_43>, w<column_word_41>, w<column_word_22>, x13
+    str q<add_12>, [x5, #16] // @slothy:writes=[ntt_x5_16]
+    mul w<mul_45>, w<column_word_41>, w<column_word_21>
+    str q<sub_13>, [x8, #16] // @slothy:writes=[ntt_x8_16]
+    asr x<quotient_44>, x<rounded_product_43>, #31
+    ldr q<input_14>, [x7, #16] // @slothy:reads=[ntt_x7_16]
+    msub w<msub_46>, w<quotient_44>, w14, w<mul_45>
+    ldr q<input_15>, [x5, #32] // @slothy:reads=[ntt_x5_32]
+    add w<add_47>, w<column_word_39>, w<msub_46>
+    sub w<sub_48>, w<column_word_39>, w<msub_46>
+    ldr q<input_16>, [x8, #32] // @slothy:reads=[ntt_x8_32]
+    smaddl x<rounded_product_49>, w<column_word_42>, w<column_word_22>, x13
+    mul v<column_product_17>.4s, v<input_16>.4s, v<input_14>.s[0]
+    mul w<mul_51>, w<column_word_42>, w<column_word_21>
+    sqrdmulh v<column_quotient_18>.4s, v<input_16>.4s, v<input_14>.s[1]
+    asr x<quotient_50>, x<rounded_product_49>, #31
+    mls v<column_product_17>.4s, v<column_quotient_18>.4s, v28.4s
+    msub w<msub_52>, w<quotient_50>, w14, w<mul_51>
+    add v<add_19>.4s, v<input_15>.4s, v<column_product_17>.4s
+    add w<add_53>, w<column_word_40>, w<msub_52>
+    sub v<sub_20>.4s, v<input_15>.4s, v<column_product_17>.4s
+    sub w<sub_54>, w<column_word_40>, w<msub_52>
+    str q<add_19>, [x5, #32] // @slothy:writes=[ntt_x5_32]
+    stp w<add_47>, w<add_53>, [x5, #56] // @slothy:writes=[ntt_x5_56,ntt_x5_60]
+    str q<sub_20>, [x8, #32] // @slothy:writes=[ntt_x8_32]
+    stp w<sub_48>, w<sub_54>, [x8, #56] // @slothy:writes=[ntt_x8_56,ntt_x8_60]
+slothy_zone7_end:
+    add x5, x5, #64
+    add x8, x8, #64
+    add x7, x7, #32
+    subs x10, x10, #64
+    b.ne .Lwntt_inverse_loop
+.Lwntt_inverse_next:
+    mov x5, x8
+    subs x9, x9, #1
+    b.ne .Lwntt_inverse_group
+    ret
+.Lwntt_inverse_reduced:
+    mov x12, x7
+.Lwntt_inverse_reduced_group:
+    add x8, x5, x6
+    mov x10, x6
+    mov x7, x12
+
+    // Use the same rounded residue for the unit twiddle without a low multiply.
+slothy_zone8_begin:
+    ldp w<column_word_26>, w<column_word_27>, [x7, #24] // @slothy:reads=[ntt_x7_24,ntt_x7_28]
+    ldr q<input_1>, [x7] // @slothy:reads=[ntt_x7_0]
+    ldp w<column_word_28>, w<column_word_29>, [x5, #48] // @slothy:reads=[ntt_x5_48,ntt_x5_52]
+    ldr q<input_2>, [x5] // @slothy:reads=[ntt_x5_0]
+    ldp w<column_word_30>, w<column_word_31>, [x8, #48] // @slothy:reads=[ntt_x8_48,ntt_x8_52]
+    smaddl x<rounded_product_32>, w<column_word_30>, w<column_word_27>, x13
+    ldr q<input_3>, [x8] // @slothy:reads=[ntt_x8_0]
+    mul w<mul_34>, w<column_word_30>, w<column_word_26>
+    srshr v<reduce_quotient_4>.4s, v<input_3>.4s, #28
+    asr x<quotient_33>, x<rounded_product_32>, #31
+    msub w<msub_35>, w<quotient_33>, w14, w<mul_34>
+    mls v<input_3>.4s, v<reduce_quotient_4>.4s, v28.4s
+    add w<add_36>, w<column_word_28>, w<msub_35>
+    add v<add_5>.4s, v<input_2>.4s, v<input_3>.4s
+    sub w<sub_37>, w<column_word_28>, w<msub_35>
+    sub v<sub_6>.4s, v<input_2>.4s, v<input_3>.4s
+    add w<add_38>, w<add_36>, w15
+    asr w<asr_39>, w<add_38>, #28
+    srshr v<reduce_quotient_7>.4s, v<add_5>.4s, #28
+    msub w<msub_40>, w<asr_39>, w14, w<add_36>
+    mls v<add_5>.4s, v<reduce_quotient_7>.4s, v28.4s
+    add w<add_41>, w<sub_37>, w15
+    asr w<asr_42>, w<add_41>, #28
+    srshr v<reduce_quotient_8>.4s, v<sub_6>.4s, #28
+    msub w<msub_43>, w<asr_42>, w14, w<sub_37>
+    mls v<sub_6>.4s, v<reduce_quotient_8>.4s, v28.4s
+    smaddl x<rounded_product_44>, w<column_word_31>, w<column_word_27>, x13
+    mul w<mul_46>, w<column_word_31>, w<column_word_26>
+    str q<add_5>, [x5] // @slothy:writes=[ntt_x5_0]
+    asr x<quotient_45>, x<rounded_product_44>, #31
+    str q<sub_6>, [x8] // @slothy:writes=[ntt_x8_0]
+    msub w<msub_47>, w<quotient_45>, w14, w<mul_46>
+    ldr q<input_9>, [x5, #16] // @slothy:reads=[ntt_x5_16]
+    add w<add_48>, w<column_word_29>, w<msub_47>
+    sub w<sub_49>, w<column_word_29>, w<msub_47>
+    ldr q<input_10>, [x8, #16] // @slothy:reads=[ntt_x8_16]
+    add w<add_50>, w<add_48>, w15
+    mul v<column_product_11>.4s, v<input_10>.4s, v<input_1>.s[2]
+    asr w<asr_51>, w<add_50>, #28
+    msub w<msub_52>, w<asr_51>, w14, w<add_48>
+    sqrdmulh v<column_quotient_12>.4s, v<input_10>.4s, v<input_1>.s[3]
+    add w<add_53>, w<sub_49>, w15
+    mls v<column_product_11>.4s, v<column_quotient_12>.4s, v28.4s
+    asr w<asr_54>, w<add_53>, #28
+    msub w<msub_55>, w<asr_54>, w14, w<sub_49>
+    add v<add_13>.4s, v<input_9>.4s, v<column_product_11>.4s
+    stp w<msub_40>, w<msub_52>, [x5, #48] // @slothy:writes=[ntt_x5_48,ntt_x5_52]
+    sub v<sub_14>.4s, v<input_9>.4s, v<column_product_11>.4s
+    stp w<msub_43>, w<msub_55>, [x8, #48] // @slothy:writes=[ntt_x8_48,ntt_x8_52]
+    srshr v<reduce_quotient_15>.4s, v<add_13>.4s, #28
+    ldp w<column_word_56>, w<column_word_57>, [x5, #56] // @slothy:reads=[ntt_x5_56,ntt_x5_60]
+    ldp w<column_word_58>, w<column_word_59>, [x8, #56] // @slothy:reads=[ntt_x8_56,ntt_x8_60]
+    mls v<add_13>.4s, v<reduce_quotient_15>.4s, v28.4s
+    smaddl x<rounded_product_60>, w<column_word_58>, w<column_word_27>, x13
+    srshr v<reduce_quotient_16>.4s, v<sub_14>.4s, #28
+    mul w<mul_62>, w<column_word_58>, w<column_word_26>
+    asr x<quotient_61>, x<rounded_product_60>, #31
+    mls v<sub_14>.4s, v<reduce_quotient_16>.4s, v28.4s
+    msub w<msub_63>, w<quotient_61>, w14, w<mul_62>
+    str q<add_13>, [x5, #16] // @slothy:writes=[ntt_x5_16]
+    add w<add_64>, w<column_word_56>, w<msub_63>
+    sub w<sub_65>, w<column_word_56>, w<msub_63>
+    str q<sub_14>, [x8, #16] // @slothy:writes=[ntt_x8_16]
+    add w<add_66>, w<add_64>, w15
+    ldr q<input_17>, [x7, #16] // @slothy:reads=[ntt_x7_16]
+    asr w<asr_67>, w<add_66>, #28
+    ldr q<input_18>, [x5, #32] // @slothy:reads=[ntt_x5_32]
+    msub w<msub_68>, w<asr_67>, w14, w<add_64>
+    add w<add_69>, w<sub_65>, w15
+    ldr q<input_19>, [x8, #32] // @slothy:reads=[ntt_x8_32]
+    asr w<asr_70>, w<add_69>, #28
+    mul v<column_product_20>.4s, v<input_19>.4s, v<input_17>.s[0]
+    msub w<msub_71>, w<asr_70>, w14, w<sub_65>
+    smaddl x<rounded_product_72>, w<column_word_59>, w<column_word_27>, x13
+    sqrdmulh v<column_quotient_21>.4s, v<input_19>.4s, v<input_17>.s[1]
+    mul w<mul_74>, w<column_word_59>, w<column_word_26>
+    mls v<column_product_20>.4s, v<column_quotient_21>.4s, v28.4s
+    asr x<quotient_73>, x<rounded_product_72>, #31
+    msub w<msub_75>, w<quotient_73>, w14, w<mul_74>
+    add v<add_22>.4s, v<input_18>.4s, v<column_product_20>.4s
+    add w<add_76>, w<column_word_57>, w<msub_75>
+    sub v<sub_23>.4s, v<input_18>.4s, v<column_product_20>.4s
+    sub w<sub_77>, w<column_word_57>, w<msub_75>
+    srshr v<reduce_quotient_24>.4s, v<add_22>.4s, #28
+    add w<add_78>, w<add_76>, w15
+    asr w<asr_79>, w<add_78>, #28
+    mls v<add_22>.4s, v<reduce_quotient_24>.4s, v28.4s
+    msub w<msub_80>, w<asr_79>, w14, w<add_76>
+    srshr v<reduce_quotient_25>.4s, v<sub_23>.4s, #28
+    add w<add_81>, w<sub_77>, w15
+    asr w<asr_82>, w<add_81>, #28
+    mls v<sub_23>.4s, v<reduce_quotient_25>.4s, v28.4s
+    msub w<msub_83>, w<asr_82>, w14, w<sub_77>
+    str q<add_22>, [x5, #32] // @slothy:writes=[ntt_x5_32]
+    stp w<msub_68>, w<msub_80>, [x5, #56] // @slothy:writes=[ntt_x5_56,ntt_x5_60]
+    str q<sub_23>, [x8, #32] // @slothy:writes=[ntt_x8_32]
+    stp w<msub_71>, w<msub_83>, [x8, #56] // @slothy:writes=[ntt_x8_56,ntt_x8_60]
+slothy_zone8_end:
+    add x5, x5, #64
+    add x8, x8, #64
+    add x7, x7, #32
+    subs x10, x10, #64
+    cbz x10, .Lwntt_inverse_reduced_next
+.Lwntt_inverse_reduced_loop:
+
+    // Reuse one twiddle across the four parallel quadrants.
+slothy_zone9_begin:
+    ldp w<column_word_27>, w<column_word_28>, [x7, #24] // @slothy:reads=[ntt_x7_24,ntt_x7_28]
+    ldr q<input_1>, [x7] // @slothy:reads=[ntt_x7_0]
+    ldp w<column_word_29>, w<column_word_30>, [x5, #48] // @slothy:reads=[ntt_x5_48,ntt_x5_52]
+    ldr q<input_2>, [x5] // @slothy:reads=[ntt_x5_0]
+    ldp w<column_word_31>, w<column_word_32>, [x8, #48] // @slothy:reads=[ntt_x8_48,ntt_x8_52]
+    smaddl x<rounded_product_33>, w<column_word_31>, w<column_word_28>, x13
+    ldr q<input_3>, [x8] // @slothy:reads=[ntt_x8_0]
+    mul w<mul_35>, w<column_word_31>, w<column_word_27>
+    mul v<column_product_4>.4s, v<input_3>.4s, v<input_1>.s[0]
+    asr x<quotient_34>, x<rounded_product_33>, #31
+    sqrdmulh v<column_quotient_5>.4s, v<input_3>.4s, v<input_1>.s[1]
+    msub w<msub_36>, w<quotient_34>, w14, w<mul_35>
+    add w<add_37>, w<column_word_29>, w<msub_36>
+    mls v<column_product_4>.4s, v<column_quotient_5>.4s, v28.4s
+    sub w<sub_38>, w<column_word_29>, w<msub_36>
+    add v<add_6>.4s, v<input_2>.4s, v<column_product_4>.4s
+    add w<add_39>, w<add_37>, w15
+    asr w<asr_40>, w<add_39>, #28
+    sub v<sub_7>.4s, v<input_2>.4s, v<column_product_4>.4s
+    msub w<msub_41>, w<asr_40>, w14, w<add_37>
+    srshr v<reduce_quotient_8>.4s, v<add_6>.4s, #28
+    add w<add_42>, w<sub_38>, w15
+    mls v<add_6>.4s, v<reduce_quotient_8>.4s, v28.4s
+    asr w<asr_43>, w<add_42>, #28
+    msub w<msub_44>, w<asr_43>, w14, w<sub_38>
+    srshr v<reduce_quotient_9>.4s, v<sub_7>.4s, #28
+    smaddl x<rounded_product_45>, w<column_word_32>, w<column_word_28>, x13
+    mls v<sub_7>.4s, v<reduce_quotient_9>.4s, v28.4s
+    mul w<mul_47>, w<column_word_32>, w<column_word_27>
+    asr x<quotient_46>, x<rounded_product_45>, #31
+    str q<add_6>, [x5] // @slothy:writes=[ntt_x5_0]
+    msub w<msub_48>, w<quotient_46>, w14, w<mul_47>
+    str q<sub_7>, [x8] // @slothy:writes=[ntt_x8_0]
+    add w<add_49>, w<column_word_30>, w<msub_48>
+    ldr q<input_10>, [x5, #16] // @slothy:reads=[ntt_x5_16]
+    sub w<sub_50>, w<column_word_30>, w<msub_48>
+    add w<add_51>, w<add_49>, w15
+    ldr q<input_11>, [x8, #16] // @slothy:reads=[ntt_x8_16]
+    asr w<asr_52>, w<add_51>, #28
+    mul v<column_product_12>.4s, v<input_11>.4s, v<input_1>.s[2]
+    msub w<msub_53>, w<asr_52>, w14, w<add_49>
+    add w<add_54>, w<sub_50>, w15
+    sqrdmulh v<column_quotient_13>.4s, v<input_11>.4s, v<input_1>.s[3]
+    asr w<asr_55>, w<add_54>, #28
+    mls v<column_product_12>.4s, v<column_quotient_13>.4s, v28.4s
+    msub w<msub_56>, w<asr_55>, w14, w<sub_50>
+    add v<add_14>.4s, v<input_10>.4s, v<column_product_12>.4s
+    stp w<msub_41>, w<msub_53>, [x5, #48] // @slothy:writes=[ntt_x5_48,ntt_x5_52]
+    stp w<msub_44>, w<msub_56>, [x8, #48] // @slothy:writes=[ntt_x8_48,ntt_x8_52]
+    sub v<sub_15>.4s, v<input_10>.4s, v<column_product_12>.4s
+    ldp w<column_word_57>, w<column_word_58>, [x5, #56] // @slothy:reads=[ntt_x5_56,ntt_x5_60]
+    srshr v<reduce_quotient_16>.4s, v<add_14>.4s, #28
+    ldp w<column_word_59>, w<column_word_60>, [x8, #56] // @slothy:reads=[ntt_x8_56,ntt_x8_60]
+    mls v<add_14>.4s, v<reduce_quotient_16>.4s, v28.4s
+    smaddl x<rounded_product_61>, w<column_word_59>, w<column_word_28>, x13
+    mul w<mul_63>, w<column_word_59>, w<column_word_27>
+    srshr v<reduce_quotient_17>.4s, v<sub_15>.4s, #28
+    asr x<quotient_62>, x<rounded_product_61>, #31
+    mls v<sub_15>.4s, v<reduce_quotient_17>.4s, v28.4s
+    msub w<msub_64>, w<quotient_62>, w14, w<mul_63>
+    add w<add_65>, w<column_word_57>, w<msub_64>
+    str q<add_14>, [x5, #16] // @slothy:writes=[ntt_x5_16]
+    sub w<sub_66>, w<column_word_57>, w<msub_64>
+    str q<sub_15>, [x8, #16] // @slothy:writes=[ntt_x8_16]
+    add w<add_67>, w<add_65>, w15
+    ldr q<input_18>, [x7, #16] // @slothy:reads=[ntt_x7_16]
+    asr w<asr_68>, w<add_67>, #28
+    msub w<msub_69>, w<asr_68>, w14, w<add_65>
+    ldr q<input_19>, [x5, #32] // @slothy:reads=[ntt_x5_32]
+    add w<add_70>, w<sub_66>, w15
+    ldr q<input_20>, [x8, #32] // @slothy:reads=[ntt_x8_32]
+    asr w<asr_71>, w<add_70>, #28
+    msub w<msub_72>, w<asr_71>, w14, w<sub_66>
+    mul v<column_product_21>.4s, v<input_20>.4s, v<input_18>.s[0]
+    smaddl x<rounded_product_73>, w<column_word_60>, w<column_word_28>, x13
+    sqrdmulh v<column_quotient_22>.4s, v<input_20>.4s, v<input_18>.s[1]
+    mul w<mul_75>, w<column_word_60>, w<column_word_27>
+    mls v<column_product_21>.4s, v<column_quotient_22>.4s, v28.4s
+    asr x<quotient_74>, x<rounded_product_73>, #31
+    msub w<msub_76>, w<quotient_74>, w14, w<mul_75>
+    add v<add_23>.4s, v<input_19>.4s, v<column_product_21>.4s
+    add w<add_77>, w<column_word_58>, w<msub_76>
+    sub v<sub_24>.4s, v<input_19>.4s, v<column_product_21>.4s
+    sub w<sub_78>, w<column_word_58>, w<msub_76>
+    add w<add_79>, w<add_77>, w15
+    srshr v<reduce_quotient_25>.4s, v<add_23>.4s, #28
+    asr w<asr_80>, w<add_79>, #28
+    mls v<add_23>.4s, v<reduce_quotient_25>.4s, v28.4s
+    msub w<msub_81>, w<asr_80>, w14, w<add_77>
+    srshr v<reduce_quotient_26>.4s, v<sub_24>.4s, #28
+    add w<add_82>, w<sub_78>, w15
+    asr w<asr_83>, w<add_82>, #28
+    mls v<sub_24>.4s, v<reduce_quotient_26>.4s, v28.4s
+    msub w<msub_84>, w<asr_83>, w14, w<sub_78>
+    str q<add_23>, [x5, #32] // @slothy:writes=[ntt_x5_32]
+    stp w<msub_69>, w<msub_81>, [x5, #56] // @slothy:writes=[ntt_x5_56,ntt_x5_60]
+    str q<sub_24>, [x8, #32] // @slothy:writes=[ntt_x8_32]
+    stp w<msub_72>, w<msub_84>, [x8, #56] // @slothy:writes=[ntt_x8_56,ntt_x8_60]
+slothy_zone9_end:
+    add x5, x5, #64
+    add x8, x8, #64
+    add x7, x7, #32
+    subs x10, x10, #64
+    b.ne .Lwntt_inverse_reduced_loop
+.Lwntt_inverse_reduced_next:
+    mov x5, x8
+    subs x9, x9, #1
+    b.ne .Lwntt_inverse_reduced_group
+    ret
+.Lwntt_pack:
+    movi v23.2d, #0
+    movi v24.2d, #0
+    ldr q31, [x7, #48]
+
+    // Prepare the first four-limb CRT tile.
+slothy_zone23_begin:
+    ldr q25, [x8, #0] // @slothy:reads=[ntt_x8_0]
+    ldr q26, [x6, #0] // @slothy:reads=[ntt_x6_0]
+    ldr q28, [x10, #0] // @slothy:reads=[ntt_x10_0]
+    ldr q29, [x12, #0] // @slothy:reads=[ntt_x12_0]
+    ldr q<input_1>, [x5] // @slothy:reads=[ntt_x5_0]
+    ldr q<crt_bias_2>, [x7, #64] // @slothy:reads=[ntt_x7_64]
+    dup v<crt_modulus_3>.4s, v31.s[3]
+    shadd v<shadd_4>.4s, v25.4s, v26.4s
+    shadd v<shadd_5>.4s, v28.4s, v29.4s
+    sshr v<half_residue_6>.4s, v<input_1>.4s, #2
+    shadd v<shadd_7>.4s, v<shadd_4>.4s, v<shadd_5>.4s
+    add v<add_8>.4s, v<shadd_7>.4s, v<half_residue_6>.4s
+    add v<add_9>.4s, v<add_8>.4s, v<crt_bias_2>.4s
+    sshr v<crt_quotient_10>.4s, v<add_9>.4s, #26
+    add v<add_11>.4s, v25.4s, v26.4s
+    add v<add_12>.4s, v<add_11>.4s, v28.4s
+    add v<add_13>.4s, v<add_12>.4s, v29.4s
+    add v30.4s, v<add_13>.4s, v<input_1>.4s
+    mls v30.4s, v<crt_quotient_10>.4s, v<crt_modulus_3>.4s
+slothy_zone23_end:
+    sub x9, x9, #16
+    cbz x9, .Lwntt_pack_tail
+.Lwntt_pack_loop:
+
+    // Overlap the next tile's CRT quotient with the current high-half carry.
+slothy_zone14_begin:
+    ldp q<load_lo_1>, q<load_hi_2>, [x7, #0] // @slothy:reads=[ntt_x7_0,ntt_x7_16]
+    ldr q<input_3>, [x7, #32] // @slothy:reads=[ntt_x7_32]
+    sshr v<crt_sign_4>.4s, v30.4s, #31
+    zip1 v<zip1_5>.4s, v30.4s, v<crt_sign_4>.4s
+    zip2 v<zip2_6>.4s, v30.4s, v<crt_sign_4>.4s
+    shl v<crt_shifted_correction_7>.2d, v<zip1_5>.2d, #19
+    shl v<crt_top_8>.2d, v<zip1_5>.2d, #3
+    ext v<crt_high_11>.16b, v24.16b, v<crt_top_8>.16b, #8
+    smull v<crt_next_low_9>.2d, v30.2s, v<input_3>.s[0]
+    smull v<crt_low_10>.2d, v30.2s, v<load_lo_1>.s[0]
+    smlal v<crt_high_11>.2d, v30.2s, v<load_hi_2>.s[0]
+    smlal v<crt_next_low_9>.2d, v25.2s, v<input_3>.s[1]
+    smlal v<crt_low_10>.2d, v25.2s, v<load_lo_1>.s[1]
+    smlal v<crt_high_11>.2d, v25.2s, v<load_hi_2>.s[1]
+    smlal v<crt_next_low_9>.2d, v26.2s, v<input_3>.s[2]
+    smlal v<crt_low_10>.2d, v26.2s, v<load_lo_1>.s[2]
+    smlal v<crt_high_11>.2d, v26.2s, v<load_hi_2>.s[2]
+    smlal v<crt_next_low_9>.2d, v28.2s, v<input_3>.s[3]
+    smlal v<crt_low_10>.2d, v28.2s, v<load_lo_1>.s[3]
+    smlal v<crt_high_11>.2d, v28.2s, v<load_hi_2>.s[3]
+    smlal v<crt_next_low_9>.2d, v29.2s, v31.s[2]
+    smlal v<crt_low_10>.2d, v29.2s, v31.s[0]
+    smlal v<crt_high_11>.2d, v29.2s, v31.s[1]
+    ext v<crt_seed_12>.16b, v23.16b, v<crt_next_low_9>.16b, #8
+    add v<add_13>.2d, v<crt_low_10>.2d, v<crt_seed_12>.2d
+    umov x<umov_14>, v<add_13>.d[0]
+    umov x<umov_15>, v<crt_high_11>.d[0]
+    umov x<umov_16>, v<crt_shifted_correction_7>.d[0]
+    add x<add_17>, x11, x<umov_16>
+    add x<add_18>, x<umov_14>, x<add_17>, asr #32
+    add x11, x<umov_15>, x<add_18>, asr #32
+    bfi x<add_17>, x<add_18>, #32, #32
+    extr x<extr_19>, x11, x<add_17>, #19
+    umov x<umov_20>, v<add_13>.d[1]
+    umov x<umov_21>, v<crt_high_11>.d[1]
+    umov x<umov_22>, v<crt_shifted_correction_7>.d[1]
+    add x<add_23>, x11, x<umov_22>
+    add x<add_24>, x<umov_20>, x<add_23>, asr #32
+    add x11, x<umov_21>, x<add_24>, asr #32
+    bfi x<add_23>, x<add_24>, #32, #32
+    extr x<extr_25>, x11, x<add_23>, #19
+    stp x<extr_19>, x<extr_25>, [x0, #0] // @slothy:writes=[ntt_x0_0,ntt_x0_8]
+    shl v<crt_shifted_correction_26>.2d, v<zip2_6>.2d, #19
+    shl v<crt_top_27>.2d, v<zip2_6>.2d, #3
+    ext v<crt_high_30>.16b, v<crt_top_8>.16b, v<crt_top_27>.16b, #8
+    smull2 v<crt_next_low_28>.2d, v30.4s, v<input_3>.s[0]
+    smull2 v<crt_low_29>.2d, v30.4s, v<load_lo_1>.s[0]
+    smlal2 v<crt_high_30>.2d, v30.4s, v<load_hi_2>.s[0]
+    smlal2 v<crt_next_low_28>.2d, v25.4s, v<input_3>.s[1]
+    smlal2 v<crt_low_29>.2d, v25.4s, v<load_lo_1>.s[1]
+    smlal2 v<crt_high_30>.2d, v25.4s, v<load_hi_2>.s[1]
+    smlal2 v<crt_next_low_28>.2d, v26.4s, v<input_3>.s[2]
+    smlal2 v<crt_low_29>.2d, v26.4s, v<load_lo_1>.s[2]
+    smlal2 v<crt_high_30>.2d, v26.4s, v<load_hi_2>.s[2]
+    smlal2 v<crt_next_low_28>.2d, v28.4s, v<input_3>.s[3]
+    smlal2 v<crt_low_29>.2d, v28.4s, v<load_lo_1>.s[3]
+    smlal2 v<crt_high_30>.2d, v28.4s, v<load_hi_2>.s[3]
+    smlal2 v<crt_next_low_28>.2d, v29.4s, v31.s[2]
+    smlal2 v<crt_low_29>.2d, v29.4s, v31.s[0]
+    smlal2 v<crt_high_30>.2d, v29.4s, v31.s[1]
+    ext v<crt_seed_31>.16b, v<crt_next_low_9>.16b, v<crt_next_low_28>.16b, #8
+    add v<add_32>.2d, v<crt_low_29>.2d, v<crt_seed_31>.2d
+    mov v23.16b, v<crt_next_low_28>.16b
+    mov v24.16b, v<crt_top_27>.16b
+    ldr q25, [x8, #16] // @slothy:reads=[ntt_x8_16]
+    ldr q26, [x6, #16] // @slothy:reads=[ntt_x6_16]
+    ldr q28, [x10, #16] // @slothy:reads=[ntt_x10_16]
+    ldr q29, [x12, #16] // @slothy:reads=[ntt_x12_16]
+    ldr q<input_33>, [x5, #16] // @slothy:reads=[ntt_x5_16]
+    ldr q<crt_bias_34>, [x7, #64] // @slothy:reads=[ntt_x7_64]
+    dup v<crt_modulus_35>.4s, v31.s[3]
+    shadd v<shadd_36>.4s, v25.4s, v26.4s
+    shadd v<shadd_37>.4s, v28.4s, v29.4s
+    sshr v<half_residue_38>.4s, v<input_33>.4s, #2
+    shadd v<shadd_39>.4s, v<shadd_36>.4s, v<shadd_37>.4s
+    add v<add_40>.4s, v<shadd_39>.4s, v<half_residue_38>.4s
+    add v<add_41>.4s, v<add_40>.4s, v<crt_bias_34>.4s
+    sshr v<crt_quotient_42>.4s, v<add_41>.4s, #26
+    add v<add_43>.4s, v25.4s, v26.4s
+    add v<add_44>.4s, v<add_43>.4s, v28.4s
+    add v<add_45>.4s, v<add_44>.4s, v29.4s
+    add v30.4s, v<add_45>.4s, v<input_33>.4s
+    mls v30.4s, v<crt_quotient_42>.4s, v<crt_modulus_35>.4s
+    umov x<umov_46>, v<add_32>.d[0]
+    umov x<umov_47>, v<crt_high_30>.d[0]
+    umov x<umov_48>, v<crt_shifted_correction_26>.d[0]
+    add x<add_49>, x11, x<umov_48>
+    add x<add_50>, x<umov_46>, x<add_49>, asr #32
+    add x11, x<umov_47>, x<add_50>, asr #32
+    bfi x<add_49>, x<add_50>, #32, #32
+    extr x<extr_51>, x11, x<add_49>, #19
+    umov x<umov_52>, v<add_32>.d[1]
+    umov x<umov_53>, v<crt_high_30>.d[1]
+    umov x<umov_54>, v<crt_shifted_correction_26>.d[1]
+    add x<add_55>, x11, x<umov_54>
+    add x<add_56>, x<umov_52>, x<add_55>, asr #32
+    add x11, x<umov_53>, x<add_56>, asr #32
+    bfi x<add_55>, x<add_56>, #32, #32
+    extr x<extr_57>, x11, x<add_55>, #19
+    stp x<extr_51>, x<extr_57>, [x0, #16] // @slothy:writes=[ntt_x0_16,ntt_x0_24]
+slothy_zone14_end:
+    add x8, x8, #16
+    add x6, x6, #16
+    add x10, x10, #16
+    add x12, x12, #16
+    add x5, x5, #16
+    add x0, x0, #32
+    subs x9, x9, #16
+    b.ne .Lwntt_pack_loop
+.Lwntt_pack_tail:
+
+    // Finish the last CRT tile without a preload.
+slothy_zone24_begin:
+    ldp q<load_lo_1>, q<load_hi_2>, [x7, #0] // @slothy:reads=[ntt_x7_0,ntt_x7_16]
+    ldr q<input_3>, [x7, #32] // @slothy:reads=[ntt_x7_32]
+    sshr v<crt_sign_4>.4s, v30.4s, #31
+    zip1 v<zip1_5>.4s, v30.4s, v<crt_sign_4>.4s
+    zip2 v<zip2_6>.4s, v30.4s, v<crt_sign_4>.4s
+    shl v<crt_shifted_correction_7>.2d, v<zip1_5>.2d, #19
+    shl v<crt_top_8>.2d, v<zip1_5>.2d, #3
+    ext v<crt_high_11>.16b, v24.16b, v<crt_top_8>.16b, #8
+    smull v<crt_next_low_9>.2d, v30.2s, v<input_3>.s[0]
+    smull v<crt_low_10>.2d, v30.2s, v<load_lo_1>.s[0]
+    smlal v<crt_high_11>.2d, v30.2s, v<load_hi_2>.s[0]
+    smlal v<crt_next_low_9>.2d, v25.2s, v<input_3>.s[1]
+    smlal v<crt_low_10>.2d, v25.2s, v<load_lo_1>.s[1]
+    smlal v<crt_high_11>.2d, v25.2s, v<load_hi_2>.s[1]
+    smlal v<crt_next_low_9>.2d, v26.2s, v<input_3>.s[2]
+    smlal v<crt_low_10>.2d, v26.2s, v<load_lo_1>.s[2]
+    smlal v<crt_high_11>.2d, v26.2s, v<load_hi_2>.s[2]
+    smlal v<crt_next_low_9>.2d, v28.2s, v<input_3>.s[3]
+    smlal v<crt_low_10>.2d, v28.2s, v<load_lo_1>.s[3]
+    smlal v<crt_high_11>.2d, v28.2s, v<load_hi_2>.s[3]
+    smlal v<crt_next_low_9>.2d, v29.2s, v31.s[2]
+    smlal v<crt_low_10>.2d, v29.2s, v31.s[0]
+    smlal v<crt_high_11>.2d, v29.2s, v31.s[1]
+    ext v<crt_seed_12>.16b, v23.16b, v<crt_next_low_9>.16b, #8
+    add v<add_13>.2d, v<crt_low_10>.2d, v<crt_seed_12>.2d
+    umov x<umov_14>, v<add_13>.d[0]
+    umov x<umov_15>, v<crt_high_11>.d[0]
+    umov x<umov_16>, v<crt_shifted_correction_7>.d[0]
+    add x<add_17>, x11, x<umov_16>
+    add x<add_18>, x<umov_14>, x<add_17>, asr #32
+    add x11, x<umov_15>, x<add_18>, asr #32
+    bfi x<add_17>, x<add_18>, #32, #32
+    extr x<extr_19>, x11, x<add_17>, #19
+    umov x<umov_20>, v<add_13>.d[1]
+    umov x<umov_21>, v<crt_high_11>.d[1]
+    umov x<umov_22>, v<crt_shifted_correction_7>.d[1]
+    add x<add_23>, x11, x<umov_22>
+    add x<add_24>, x<umov_20>, x<add_23>, asr #32
+    add x11, x<umov_21>, x<add_24>, asr #32
+    bfi x<add_23>, x<add_24>, #32, #32
+    extr x<extr_25>, x11, x<add_23>, #19
+    stp x<extr_19>, x<extr_25>, [x0, #0] // @slothy:writes=[ntt_x0_0,ntt_x0_8]
+    shl v<crt_shifted_correction_26>.2d, v<zip2_6>.2d, #19
+    shl v<crt_top_27>.2d, v<zip2_6>.2d, #3
+    ext v<crt_high_30>.16b, v<crt_top_8>.16b, v<crt_top_27>.16b, #8
+    smull2 v<crt_next_low_28>.2d, v30.4s, v<input_3>.s[0]
+    smull2 v<crt_low_29>.2d, v30.4s, v<load_lo_1>.s[0]
+    smlal2 v<crt_high_30>.2d, v30.4s, v<load_hi_2>.s[0]
+    smlal2 v<crt_next_low_28>.2d, v25.4s, v<input_3>.s[1]
+    smlal2 v<crt_low_29>.2d, v25.4s, v<load_lo_1>.s[1]
+    smlal2 v<crt_high_30>.2d, v25.4s, v<load_hi_2>.s[1]
+    smlal2 v<crt_next_low_28>.2d, v26.4s, v<input_3>.s[2]
+    smlal2 v<crt_low_29>.2d, v26.4s, v<load_lo_1>.s[2]
+    smlal2 v<crt_high_30>.2d, v26.4s, v<load_hi_2>.s[2]
+    smlal2 v<crt_next_low_28>.2d, v28.4s, v<input_3>.s[3]
+    smlal2 v<crt_low_29>.2d, v28.4s, v<load_lo_1>.s[3]
+    smlal2 v<crt_high_30>.2d, v28.4s, v<load_hi_2>.s[3]
+    smlal2 v<crt_next_low_28>.2d, v29.4s, v31.s[2]
+    smlal2 v<crt_low_29>.2d, v29.4s, v31.s[0]
+    smlal2 v<crt_high_30>.2d, v29.4s, v31.s[1]
+    ext v<crt_seed_31>.16b, v<crt_next_low_9>.16b, v<crt_next_low_28>.16b, #8
+    add v<add_32>.2d, v<crt_low_29>.2d, v<crt_seed_31>.2d
+    mov v23.16b, v<crt_next_low_28>.16b
+    mov v24.16b, v<crt_top_27>.16b
+    umov x<umov_33>, v<add_32>.d[0]
+    umov x<umov_34>, v<crt_high_30>.d[0]
+    umov x<umov_35>, v<crt_shifted_correction_26>.d[0]
+    add x<add_36>, x11, x<umov_35>
+    add x<add_37>, x<umov_33>, x<add_36>, asr #32
+    add x11, x<umov_34>, x<add_37>, asr #32
+    bfi x<add_36>, x<add_37>, #32, #32
+    extr x<extr_38>, x11, x<add_36>, #19
+    umov x<umov_39>, v<add_32>.d[1]
+    umov x<umov_40>, v<crt_high_30>.d[1]
+    umov x<umov_41>, v<crt_shifted_correction_26>.d[1]
+    add x<add_42>, x11, x<umov_41>
+    add x<add_43>, x<umov_39>, x<add_42>, asr #32
+    add x11, x<umov_40>, x<add_43>, asr #32
+    bfi x<add_42>, x<add_43>, #32, #32
+    extr x<extr_44>, x11, x<add_42>, #19
+    stp x<extr_38>, x<extr_44>, [x0, #16] // @slothy:writes=[ntt_x0_16,ntt_x0_24]
+slothy_zone24_end:
+    ret
+.Lwntt_spectral_radix8_0:
+
+    // Overlap the even transform with three rotations for the odd frequencies.
+slothy_zone15_begin:
+    ldr q<input_1>, [x5] // @slothy:reads=[ntt_x5_0]
+    ldr q<input_2>, [x5, #64] // @slothy:reads=[ntt_x5_64]
+    add v<add_3>.4s, v<input_1>.4s, v<input_2>.4s
+    sub v<sub_4>.4s, v<input_1>.4s, v<input_2>.4s
+    ldr q<input_5>, [x8] // @slothy:reads=[ntt_x8_0]
+    ldr q<input_6>, [x8, #64] // @slothy:reads=[ntt_x8_64]
+    add v<add_7>.4s, v<input_5>.4s, v<input_6>.4s
+    sub v<sub_8>.4s, v<input_5>.4s, v<input_6>.4s
+    ldr q<input_9>, [x5, #16] // @slothy:reads=[ntt_x5_16]
+    ldr q<input_10>, [x5, #80] // @slothy:reads=[ntt_x5_80]
+    add v<add_11>.4s, v<input_9>.4s, v<input_10>.4s
+    sub v<sub_12>.4s, v<input_9>.4s, v<input_10>.4s
+    ldr q<input_13>, [x8, #16] // @slothy:reads=[ntt_x8_16]
+    ldr q<input_14>, [x8, #80] // @slothy:reads=[ntt_x8_80]
+    add v<add_15>.4s, v<input_13>.4s, v<input_14>.4s
+    sub v<sub_16>.4s, v<input_13>.4s, v<input_14>.4s
+    ldr q<input_17>, [x5, #32] // @slothy:reads=[ntt_x5_32]
+    ldr q<input_18>, [x5, #96] // @slothy:reads=[ntt_x5_96]
+    add v<add_19>.4s, v<input_17>.4s, v<input_18>.4s
+    sub v<sub_20>.4s, v<input_17>.4s, v<input_18>.4s
+    ldr q<input_21>, [x8, #32] // @slothy:reads=[ntt_x8_32]
+    ldr q<input_22>, [x8, #96] // @slothy:reads=[ntt_x8_96]
+    add v<add_23>.4s, v<input_21>.4s, v<input_22>.4s
+    sub v<sub_24>.4s, v<input_21>.4s, v<input_22>.4s
+    ldr q<input_25>, [x5, #48] // @slothy:reads=[ntt_x5_48]
+    ldr q<input_26>, [x5, #112] // @slothy:reads=[ntt_x5_112]
+    add v<add_27>.4s, v<input_25>.4s, v<input_26>.4s
+    sub v<sub_28>.4s, v<input_25>.4s, v<input_26>.4s
+    ldr q<input_29>, [x8, #48] // @slothy:reads=[ntt_x8_48]
+    ldr q<input_30>, [x8, #112] // @slothy:reads=[ntt_x8_112]
+    add v<add_31>.4s, v<input_29>.4s, v<input_30>.4s
+    sub v<sub_32>.4s, v<input_29>.4s, v<input_30>.4s
+    ldr q<input_33>, [x7, #16] // @slothy:reads=[ntt_x7_16]
+    ldr q<input_34>, [x7, #48] // @slothy:reads=[ntt_x7_48]
+    ldr q<input_55>, [x7, #64] // @slothy:reads=[ntt_x7_64]
+    add v<add_56>.4s, v<sub_12>.4s, v<sub_28>.4s
+    sub v<sub_57>.4s, v<sub_12>.4s, v<sub_28>.4s
+    add v<add_35>.4s, v<add_3>.4s, v<add_19>.4s
+    add v<add_58>.4s, v<sub_16>.4s, v<sub_32>.4s
+    sub v<sub_59>.4s, v<sub_16>.4s, v<sub_32>.4s
+    ldp w<column_word_74>, w<column_word_75>, [x7, #72] // @slothy:reads=[ntt_x7_72,ntt_x7_76]
+    umov x<quartic_pair_76>, v<sub_57>.d[0]
+    sub v<sub_36>.4s, v<add_3>.4s, v<add_19>.4s
+    srshr v<reduce_quotient_60>.4s, v<sub_4>.4s, #28
+    lsr x<quartic_pair_high_77>, x<quartic_pair_76>, #32
+    umov x<quartic_pair_78>, v<sub_57>.d[1]
+    mls v<sub_4>.4s, v<reduce_quotient_60>.4s, v28.4s
+    add v<add_37>.4s, v<add_11>.4s, v<add_27>.4s
+    lsr x<quartic_pair_high_79>, x<quartic_pair_78>, #32
+    smaddl x<rounded_product_81>, w<quartic_pair_76>, w<column_word_75>, x13
+    mul w<mul_83>, w<quartic_pair_76>, w<column_word_74>
+    mul v<column_product_61>.4s, v<sub_20>.4s, v<input_33>.s[0]
+    sub v<sub_38>.4s, v<add_11>.4s, v<add_27>.4s
+    asr x<quotient_82>, x<rounded_product_81>, #31
+    msub w<msub_84>, w<quotient_82>, w14, w<mul_83>
+    sqrdmulh v<column_quotient_62>.4s, v<sub_20>.4s, v<input_33>.s[1]
+    smaddl x<rounded_product_85>, w<quartic_pair_high_77>, w<column_word_75>, x13
+    mul v<column_product_39>.4s, v<sub_38>.4s, v<input_33>.s[0]
+    mul w<mul_87>, w<quartic_pair_high_77>, w<column_word_74>
+    asr x<quotient_86>, x<rounded_product_85>, #31
+    mls v<column_product_61>.4s, v<column_quotient_62>.4s, v28.4s
+    msub w<msub_88>, w<quotient_86>, w14, w<mul_87>
+    sqrdmulh v<column_quotient_40>.4s, v<sub_38>.4s, v<input_33>.s[1]
+    orr x<orr_89>, x<msub_84>, x<msub_88>, lsl #32
+    add v<add_63>.4s, v<sub_4>.4s, v<column_product_61>.4s
+    dup v<odd8_scalar_root_80>.2d, x<orr_89>
+    smaddl x<rounded_product_90>, w<quartic_pair_78>, w<column_word_75>, x13
+    mls v<column_product_39>.4s, v<column_quotient_40>.4s, v28.4s
+    mul w<mul_92>, w<quartic_pair_78>, w<column_word_74>
+    sub v<sub_64>.4s, v<sub_4>.4s, v<column_product_61>.4s
+    asr x<quotient_91>, x<rounded_product_90>, #31
+    msub w<msub_93>, w<quotient_91>, w14, w<mul_92>
+    add v<add_41>.4s, v<add_35>.4s, v<add_37>.4s
+    mul v<column_product_65>.4s, v<add_56>.4s, v<input_55>.s[0]
+    smaddl x<rounded_product_94>, w<quartic_pair_high_79>, w<column_word_75>, x13
+    mul w<mul_96>, w<quartic_pair_high_79>, w<column_word_74>
+    asr x<quotient_95>, x<rounded_product_94>, #31
+    sub v<sub_42>.4s, v<add_35>.4s, v<add_37>.4s
+    sqrdmulh v<column_quotient_66>.4s, v<add_56>.4s, v<input_55>.s[1]
+    msub w<msub_97>, w<quotient_95>, w14, w<mul_96>
+    orr x<orr_98>, x<msub_93>, x<msub_97>, lsl #32
+    mls v<column_product_65>.4s, v<column_quotient_66>.4s, v28.4s
+    add v<add_43>.4s, v<sub_36>.4s, v<column_product_39>.4s
+    ins v<odd8_scalar_root_80>.d[1], x<orr_98>
+    umov x<quartic_pair_99>, v<sub_59>.d[0]
+    srshr v<reduce_quotient_67>.4s, v<sub_8>.4s, #28
+    sub v<sub_44>.4s, v<sub_36>.4s, v<column_product_39>.4s
+    lsr x<quartic_pair_high_100>, x<quartic_pair_99>, #32
+    umov x<quartic_pair_101>, v<sub_59>.d[1]
+    lsr x<quartic_pair_high_102>, x<quartic_pair_101>, #32
+    mls v<sub_8>.4s, v<reduce_quotient_67>.4s, v28.4s
+    add v<add_45>.4s, v<add_7>.4s, v<add_23>.4s
+    smaddl x<rounded_product_104>, w<quartic_pair_99>, w<column_word_75>, x13
+    mul w<mul_106>, w<quartic_pair_99>, w<column_word_74>
+    mul v<column_product_68>.4s, v<sub_24>.4s, v<input_33>.s[0]
+    asr x<quotient_105>, x<rounded_product_104>, #31
+    sub v<sub_46>.4s, v<add_7>.4s, v<add_23>.4s
+    msub w<msub_107>, w<quotient_105>, w14, w<mul_106>
+    smaddl x<rounded_product_108>, w<quartic_pair_high_100>, w<column_word_75>, x13
+    sqrdmulh v<column_quotient_69>.4s, v<sub_24>.4s, v<input_33>.s[1]
+    mul w<mul_110>, w<quartic_pair_high_100>, w<column_word_74>
+    add v<add_47>.4s, v<add_15>.4s, v<add_31>.4s
+    asr x<quotient_109>, x<rounded_product_108>, #31
+    mls v<column_product_68>.4s, v<column_quotient_69>.4s, v28.4s
+    msub w<msub_111>, w<quotient_109>, w14, w<mul_110>
+    orr x<orr_112>, x<msub_107>, x<msub_111>, lsl #32
+    sub v<sub_48>.4s, v<add_15>.4s, v<add_31>.4s
+    dup v<odd8_scalar_root_103>.2d, x<orr_112>
+    add v<add_70>.4s, v<sub_8>.4s, v<column_product_68>.4s
+    smaddl x<rounded_product_113>, w<quartic_pair_101>, w<column_word_75>, x13
+    mul w<mul_115>, w<quartic_pair_101>, w<column_word_74>
+    mul v<column_product_49>.4s, v<sub_48>.4s, v<input_33>.s[0]
+    sub v<sub_71>.4s, v<sub_8>.4s, v<column_product_68>.4s
+    asr x<quotient_114>, x<rounded_product_113>, #31
+    msub w<msub_116>, w<quotient_114>, w14, w<mul_115>
+    smaddl x<rounded_product_117>, w<quartic_pair_high_102>, w<column_word_75>, x13
+    sqrdmulh v<column_quotient_50>.4s, v<sub_48>.4s, v<input_33>.s[1]
+    mul v<column_product_72>.4s, v<add_58>.4s, v<input_55>.s[0]
+    mul w<mul_119>, w<quartic_pair_high_102>, w<column_word_74>
+    asr x<quotient_118>, x<rounded_product_117>, #31
+    sqrdmulh v<column_quotient_73>.4s, v<add_58>.4s, v<input_55>.s[1]
+    mls v<column_product_49>.4s, v<column_quotient_50>.4s, v28.4s
+    msub w<msub_120>, w<quotient_118>, w14, w<mul_119>
+    orr x<orr_121>, x<msub_116>, x<msub_120>, lsl #32
+    mls v<column_product_72>.4s, v<column_quotient_73>.4s, v28.4s
+    ins v<odd8_scalar_root_103>.d[1], x<orr_121>
+    add v<add_51>.4s, v<add_45>.4s, v<add_47>.4s
+    add v<add_122>.4s, v<column_product_65>.4s, v<odd8_scalar_root_80>.4s
+    sub v<sub_123>.4s, v<column_product_65>.4s, v<odd8_scalar_root_80>.4s
+    add v<add_124>.4s, v<add_63>.4s, v<add_122>.4s
+    sub v<sub_125>.4s, v<add_63>.4s, v<add_122>.4s
+    sub v<sub_52>.4s, v<add_45>.4s, v<add_47>.4s
+    add v<add_126>.4s, v<sub_64>.4s, v<sub_123>.4s
+    sub v<sub_127>.4s, v<sub_64>.4s, v<sub_123>.4s
+    add v<add_128>.4s, v<column_product_72>.4s, v<odd8_scalar_root_103>.4s
+    sub v<sub_129>.4s, v<column_product_72>.4s, v<odd8_scalar_root_103>.4s
+    add v<add_53>.4s, v<sub_46>.4s, v<column_product_49>.4s
+    add v<add_130>.4s, v<add_70>.4s, v<add_128>.4s
+    sub v<sub_131>.4s, v<add_70>.4s, v<add_128>.4s
+    add v<add_132>.4s, v<sub_71>.4s, v<sub_129>.4s
+    sub v<sub_54>.4s, v<sub_46>.4s, v<column_product_49>.4s
+    sub v<sub_133>.4s, v<sub_71>.4s, v<sub_129>.4s
+    ldr q<input_134>, [x12] // @slothy:reads=[ntt_x12_0]
+    ldr q<input_135>, [x12, #16] // @slothy:reads=[ntt_x12_16]
+    neg v<negative_slot_136>.4s, v<sub_52>.4s
+    umov x<quartic_pair_174>, v<sub_44>.d[0]
+    trn2 v<trn2_137>.2s, v<add_51>.2s, v<negative_slot_136>.2s
+    lsr x<quartic_pair_high_175>, x<quartic_pair_174>, #32
+    zip2 v<zip2_138>.2d, v<add_51>.2d, v<negative_slot_136>.2d
+    umov x<quartic_pair_176>, v<sub_44>.d[1]
+    mul v<twist_low_two_139>.2s, v<trn2_137>.2s, v<input_134>.s[0]
+    sqrdmulh v<twist_q_two_140>.2s, v<trn2_137>.2s, v<input_134>.s[1]
+    lsr x<quartic_pair_high_177>, x<quartic_pair_176>, #32
+    mls v<twist_low_two_139>.2s, v<twist_q_two_140>.2s, v28.2s
+    umov x<quartic_pair_178>, v<sub_54>.d[0]
+    mul v<column_product_141>.4s, v<zip2_138>.4s, v<input_134>.s[0]
+    lsr x<quartic_pair_high_179>, x<quartic_pair_178>, #32
+    sqrdmulh v<column_quotient_142>.4s, v<zip2_138>.4s, v<input_134>.s[1]
+    mls v<column_product_141>.4s, v<column_quotient_142>.4s, v28.4s
+    umov x<quartic_pair_180>, v<sub_54>.d[1]
+    zip1 v<zip1_143>.4s, v<twist_low_two_139>.4s, v<twist_low_two_139>.4s
+    lsr x<quartic_pair_high_181>, x<quartic_pair_180>, #32
+    zip1 v<zip1_144>.2d, v<zip1_143>.2d, v<column_product_141>.2d
+    umov w<quartic_lane_182>, v29.s[0]
+    zip2 v<zip2_145>.2d, v<zip1_143>.2d, v<column_product_141>.2d
+    smull x<quartic_dot_184>, w<quartic_pair_174>, w<quartic_pair_high_181>
+    ext v<quartic_wrapped_146>.16b, v<zip1_144>.16b, v<add_51>.16b, #12
+    ext v<quartic_wrapped_147>.16b, v<zip1_144>.16b, v<add_51>.16b, #8
+    smaddl x<quartic_dot_acc_185>, w<quartic_pair_high_175>, w<quartic_pair_180>, x<quartic_dot_184>
+    ext v<quartic_wrapped_148>.16b, v<zip1_144>.16b, v<add_51>.16b, #4
+    smaddl x<quartic_dot_acc_186>, w<quartic_pair_176>, w<quartic_pair_high_179>, x<quartic_dot_acc_185>
+    smull v<quartic_partial_149>.2d, v<add_51>.2s, v<add_41>.s[0]
+    smaddl x<quartic_dot_acc_187>, w<quartic_pair_high_177>, w<quartic_pair_178>, x<quartic_dot_acc_186>
+    smull2 v<quartic_partial_150>.2d, v<add_51>.4s, v<add_41>.s[0]
+    smlal v<quartic_partial_149>.2d, v<quartic_wrapped_146>.2s, v<add_41>.s[1]
+    mul w<mul_188>, w<quartic_dot_acc_187>, w<quartic_lane_182>
+    smlal2 v<quartic_partial_150>.2d, v<quartic_wrapped_146>.4s, v<add_41>.s[1]
+    smsubl x<quartic_corrected_189>, w<mul_188>, w14, x<quartic_dot_acc_187>
+    smlal v<quartic_partial_149>.2d, v<quartic_wrapped_147>.2s, v<add_41>.s[2]
+    ldp w<column_word_190>, w<column_word_191>, [x12, #24] // @slothy:reads=[ntt_x12_24,ntt_x12_28]
+    smlal2 v<quartic_partial_150>.2d, v<quartic_wrapped_147>.4s, v<add_41>.s[2]
+    smaddl x<twist_rounded_192>, w<quartic_pair_high_181>, w<column_word_191>, x13
+    smlal v<quartic_partial_149>.2d, v<quartic_wrapped_148>.2s, v<add_41>.s[3]
+    smlal2 v<quartic_partial_150>.2d, v<quartic_wrapped_148>.4s, v<add_41>.s[3]
+    asr x<twist_quotient_193>, x<twist_rounded_192>, #31
+    uzp1 v<uzp1_151>.4s, v<quartic_partial_149>.4s, v<quartic_partial_150>.4s
+    mul w<mul_194>, w<quartic_pair_high_181>, w<column_word_190>
+    mul v<mul_152>.4s, v<uzp1_151>.4s, v29.4s
+    msub w<msub_195>, w<twist_quotient_193>, w14, w<mul_194>
+    smlsl v<quartic_partial_149>.2d, v<mul_152>.2s, v28.2s
+    smlsl2 v<quartic_partial_150>.2d, v<mul_152>.4s, v28.4s
+    smull x<quartic_dot_196>, w<quartic_pair_174>, w<quartic_pair_180>
+    uzp2 v<uzp2_153>.4s, v<quartic_partial_149>.4s, v<quartic_partial_150>.4s
+    smaddl x<quartic_dot_acc_197>, w<quartic_pair_high_175>, w<quartic_pair_high_179>, x<quartic_dot_196>
+    srshr v<reduce_quotient_154>.4s, v<uzp2_153>.4s, #28
+    smaddl x<quartic_dot_acc_198>, w<quartic_pair_176>, w<quartic_pair_178>, x<quartic_dot_acc_197>
+    mls v<uzp2_153>.4s, v<reduce_quotient_154>.4s, v28.4s
+    smaddl x<quartic_dot_acc_199>, w<quartic_pair_high_177>, w<msub_195>, x<quartic_dot_acc_198>
+    ext v<quartic_wrapped_155>.16b, v<zip2_145>.16b, v<sub_52>.16b, #12
+    ext v<quartic_wrapped_156>.16b, v<zip2_145>.16b, v<sub_52>.16b, #8
+    mul w<mul_200>, w<quartic_dot_acc_199>, w<quartic_lane_182>
+    ext v<quartic_wrapped_157>.16b, v<zip2_145>.16b, v<sub_52>.16b, #4
+    smsubl x<quartic_corrected_201>, w<mul_200>, w14, x<quartic_dot_acc_199>
+    smull v<quartic_partial_158>.2d, v<sub_52>.2s, v<sub_42>.s[0]
+    bfxil x<quartic_corrected_189>, x<quartic_corrected_201>, #32, #32
+    smull2 v<quartic_partial_159>.2d, v<sub_52>.4s, v<sub_42>.s[0]
+    smlal v<quartic_partial_158>.2d, v<quartic_wrapped_155>.2s, v<sub_42>.s[1]
+    dup v<scalar_quartic_183>.2d, x<quartic_corrected_189>
+    smlal2 v<quartic_partial_159>.2d, v<quartic_wrapped_155>.4s, v<sub_42>.s[1]
+    ldp w<column_word_202>, w<column_word_203>, [x12, #24] // @slothy:reads=[ntt_x12_24,ntt_x12_28]
+    smlal v<quartic_partial_158>.2d, v<quartic_wrapped_156>.2s, v<sub_42>.s[2]
+    smaddl x<twist_rounded_204>, w<quartic_pair_180>, w<column_word_203>, x13
+    smlal2 v<quartic_partial_159>.2d, v<quartic_wrapped_156>.4s, v<sub_42>.s[2]
+    asr x<twist_quotient_205>, x<twist_rounded_204>, #31
+    smlal v<quartic_partial_158>.2d, v<quartic_wrapped_157>.2s, v<sub_42>.s[3]
+    smlal2 v<quartic_partial_159>.2d, v<quartic_wrapped_157>.4s, v<sub_42>.s[3]
+    mul w<mul_206>, w<quartic_pair_180>, w<column_word_202>
+    uzp1 v<uzp1_160>.4s, v<quartic_partial_158>.4s, v<quartic_partial_159>.4s
+    msub w<msub_207>, w<twist_quotient_205>, w14, w<mul_206>
+    mul v<mul_161>.4s, v<uzp1_160>.4s, v29.4s
+    smull x<quartic_dot_208>, w<quartic_pair_174>, w<quartic_pair_high_179>
+    smlsl v<quartic_partial_158>.2d, v<mul_161>.2s, v28.2s
+    smlsl2 v<quartic_partial_159>.2d, v<mul_161>.4s, v28.4s
+    smaddl x<quartic_dot_acc_209>, w<quartic_pair_high_175>, w<quartic_pair_178>, x<quartic_dot_208>
+    uzp2 v<uzp2_162>.4s, v<quartic_partial_158>.4s, v<quartic_partial_159>.4s
+    smaddl x<quartic_dot_acc_210>, w<quartic_pair_176>, w<msub_195>, x<quartic_dot_acc_209>
+    srshr v<reduce_quotient_163>.4s, v<uzp2_162>.4s, #28
+    smaddl x<quartic_dot_acc_211>, w<quartic_pair_high_177>, w<msub_207>, x<quartic_dot_acc_210>
+    mls v<uzp2_162>.4s, v<reduce_quotient_163>.4s, v28.4s
+    mul w<mul_212>, w<quartic_dot_acc_211>, w<quartic_lane_182>
+    mul v<column_product_164>.4s, v<add_53>.4s, v<input_135>.s[0]
+    sqrdmulh v<column_quotient_165>.4s, v<add_53>.4s, v<input_135>.s[1]
+    smsubl x<quartic_corrected_213>, w<mul_212>, w14, x<quartic_dot_acc_211>
+    mls v<column_product_164>.4s, v<column_quotient_165>.4s, v28.4s
+    ldp w<column_word_214>, w<column_word_215>, [x12, #24] // @slothy:reads=[ntt_x12_24,ntt_x12_28]
+    smull v<quartic_accumulator_166>.2d, v<add_53>.2s, v<add_43>.s[0]
+    smaddl x<twist_rounded_216>, w<quartic_pair_high_179>, w<column_word_215>, x13
+    smull2 v<quartic_accumulator_167>.2d, v<add_53>.4s, v<add_43>.s[0]
+    ext v<quartic_wrapped_168>.16b, v<column_product_164>.16b, v<add_53>.16b, #12
+    asr x<twist_quotient_217>, x<twist_rounded_216>, #31
+    smlal v<quartic_accumulator_166>.2d, v<quartic_wrapped_168>.2s, v<add_43>.s[1]
+    mul w<mul_218>, w<quartic_pair_high_179>, w<column_word_214>
+    smlal2 v<quartic_accumulator_167>.2d, v<quartic_wrapped_168>.4s, v<add_43>.s[1]
+    msub w<msub_219>, w<twist_quotient_217>, w14, w<mul_218>
+    ext v<quartic_wrapped_169>.16b, v<column_product_164>.16b, v<add_53>.16b, #8
+    smull x<quartic_dot_220>, w<quartic_pair_174>, w<quartic_pair_178>
+    smlal v<quartic_accumulator_166>.2d, v<quartic_wrapped_169>.2s, v<add_43>.s[2]
+    smlal2 v<quartic_accumulator_167>.2d, v<quartic_wrapped_169>.4s, v<add_43>.s[2]
+    smaddl x<quartic_dot_acc_221>, w<quartic_pair_high_175>, w<msub_195>, x<quartic_dot_220>
+    ext v<quartic_wrapped_170>.16b, v<column_product_164>.16b, v<add_53>.16b, #4
+    smaddl x<quartic_dot_acc_222>, w<quartic_pair_176>, w<msub_207>, x<quartic_dot_acc_221>
+    smlal v<quartic_accumulator_166>.2d, v<quartic_wrapped_170>.2s, v<add_43>.s[3]
+    smaddl x<quartic_dot_acc_223>, w<quartic_pair_high_177>, w<msub_219>, x<quartic_dot_acc_222>
+    smlal2 v<quartic_accumulator_167>.2d, v<quartic_wrapped_170>.4s, v<add_43>.s[3]
+    uzp1 v<uzp1_171>.4s, v<quartic_accumulator_166>.4s, v<quartic_accumulator_167>.4s
+    mul w<mul_224>, w<quartic_dot_acc_223>, w<quartic_lane_182>
+    mul v<mul_172>.4s, v<uzp1_171>.4s, v29.4s
+    smsubl x<quartic_corrected_225>, w<mul_224>, w14, x<quartic_dot_acc_223>
+    smlsl v<quartic_accumulator_166>.2d, v<mul_172>.2s, v28.2s
+    bfxil x<quartic_corrected_213>, x<quartic_corrected_225>, #32, #32
+    smlsl2 v<quartic_accumulator_167>.2d, v<mul_172>.4s, v28.4s
+    uzp2 v<uzp2_173>.4s, v<quartic_accumulator_166>.4s, v<quartic_accumulator_167>.4s
+    ins v<scalar_quartic_183>.d[0], x<quartic_corrected_213>
+    add v<add_226>.4s, v<uzp2_153>.4s, v<uzp2_162>.4s
+    sub v<sub_227>.4s, v<uzp2_153>.4s, v<uzp2_162>.4s
+    add v<add_228>.4s, v<uzp2_173>.4s, v<scalar_quartic_183>.4s
+    sub v<sub_229>.4s, v<uzp2_173>.4s, v<scalar_quartic_183>.4s
+    add v<add_230>.4s, v<add_226>.4s, v<add_228>.4s
+    sub v<sub_231>.4s, v<add_226>.4s, v<add_228>.4s
+    mul v<column_product_232>.4s, v<sub_229>.4s, v<input_34>.s[0]
+    sqrdmulh v<column_quotient_233>.4s, v<sub_229>.4s, v<input_34>.s[1]
+    mls v<column_product_232>.4s, v<column_quotient_233>.4s, v28.4s
+    add v<add_234>.4s, v<sub_227>.4s, v<column_product_232>.4s
+    sub v<sub_235>.4s, v<sub_227>.4s, v<column_product_232>.4s
+    ldr q<input_236>, [x12, #32] // @slothy:reads=[ntt_x12_32]
+    ldr q<input_237>, [x12, #48] // @slothy:reads=[ntt_x12_48]
+    mul v<column_product_238>.4s, v<add_130>.4s, v<input_236>.s[0]
+    umov x<quartic_pair_268>, v<sub_127>.d[0]
+    sqrdmulh v<column_quotient_239>.4s, v<add_130>.4s, v<input_236>.s[1]
+    lsr x<quartic_pair_high_269>, x<quartic_pair_268>, #32
+    mls v<column_product_238>.4s, v<column_quotient_239>.4s, v28.4s
+    umov x<quartic_pair_270>, v<sub_127>.d[1]
+    smull v<quartic_accumulator_240>.2d, v<add_130>.2s, v<add_124>.s[0]
+    lsr x<quartic_pair_high_271>, x<quartic_pair_270>, #32
+    smull2 v<quartic_accumulator_241>.2d, v<add_130>.4s, v<add_124>.s[0]
+    umov x<quartic_pair_272>, v<sub_133>.d[0]
+    ext v<quartic_wrapped_242>.16b, v<column_product_238>.16b, v<add_130>.16b, #12
+    lsr x<quartic_pair_high_273>, x<quartic_pair_272>, #32
+    smlal v<quartic_accumulator_240>.2d, v<quartic_wrapped_242>.2s, v<add_124>.s[1]
+    umov x<quartic_pair_274>, v<sub_133>.d[1]
+    smlal2 v<quartic_accumulator_241>.2d, v<quartic_wrapped_242>.4s, v<add_124>.s[1]
+    lsr x<quartic_pair_high_275>, x<quartic_pair_274>, #32
+    ext v<quartic_wrapped_243>.16b, v<column_product_238>.16b, v<add_130>.16b, #8
+    umov w<quartic_lane_276>, v29.s[0]
+    smlal v<quartic_accumulator_240>.2d, v<quartic_wrapped_243>.2s, v<add_124>.s[2]
+    smull x<quartic_dot_278>, w<quartic_pair_268>, w<quartic_pair_high_275>
+    smlal2 v<quartic_accumulator_241>.2d, v<quartic_wrapped_243>.4s, v<add_124>.s[2]
+    ext v<quartic_wrapped_244>.16b, v<column_product_238>.16b, v<add_130>.16b, #4
+    smaddl x<quartic_dot_acc_279>, w<quartic_pair_high_269>, w<quartic_pair_274>, x<quartic_dot_278>
+    smlal v<quartic_accumulator_240>.2d, v<quartic_wrapped_244>.2s, v<add_124>.s[3]
+    smaddl x<quartic_dot_acc_280>, w<quartic_pair_270>, w<quartic_pair_high_273>, x<quartic_dot_acc_279>
+    smlal2 v<quartic_accumulator_241>.2d, v<quartic_wrapped_244>.4s, v<add_124>.s[3]
+    smaddl x<quartic_dot_acc_281>, w<quartic_pair_high_271>, w<quartic_pair_272>, x<quartic_dot_acc_280>
+    uzp1 v<uzp1_245>.4s, v<quartic_accumulator_240>.4s, v<quartic_accumulator_241>.4s
+    mul w<mul_282>, w<quartic_dot_acc_281>, w<quartic_lane_276>
+    mul v<mul_246>.4s, v<uzp1_245>.4s, v29.4s
+    smsubl x<quartic_corrected_283>, w<mul_282>, w14, x<quartic_dot_acc_281>
+    smlsl v<quartic_accumulator_240>.2d, v<mul_246>.2s, v28.2s
+    ldp w<column_word_284>, w<column_word_285>, [x12, #56] // @slothy:reads=[ntt_x12_56,ntt_x12_60]
+    smlsl2 v<quartic_accumulator_241>.2d, v<mul_246>.4s, v28.4s
+    smaddl x<twist_rounded_286>, w<quartic_pair_high_275>, w<column_word_285>, x13
+    uzp2 v<uzp2_247>.4s, v<quartic_accumulator_240>.4s, v<quartic_accumulator_241>.4s
+    asr x<twist_quotient_287>, x<twist_rounded_286>, #31
+    mul v<column_product_248>.4s, v<sub_131>.4s, v<input_236>.s[2]
+    mul w<mul_288>, w<quartic_pair_high_275>, w<column_word_284>
+    sqrdmulh v<column_quotient_249>.4s, v<sub_131>.4s, v<input_236>.s[3]
+    msub w<msub_289>, w<twist_quotient_287>, w14, w<mul_288>
+    mls v<column_product_248>.4s, v<column_quotient_249>.4s, v28.4s
+    smull v<quartic_accumulator_250>.2d, v<sub_131>.2s, v<sub_125>.s[0]
+    smull x<quartic_dot_290>, w<quartic_pair_268>, w<quartic_pair_274>
+    smull2 v<quartic_accumulator_251>.2d, v<sub_131>.4s, v<sub_125>.s[0]
+    smaddl x<quartic_dot_acc_291>, w<quartic_pair_high_269>, w<quartic_pair_high_273>, x<quartic_dot_290>
+    ext v<quartic_wrapped_252>.16b, v<column_product_248>.16b, v<sub_131>.16b, #12
+    smaddl x<quartic_dot_acc_292>, w<quartic_pair_270>, w<quartic_pair_272>, x<quartic_dot_acc_291>
+    smlal v<quartic_accumulator_250>.2d, v<quartic_wrapped_252>.2s, v<sub_125>.s[1]
+    smaddl x<quartic_dot_acc_293>, w<quartic_pair_high_271>, w<msub_289>, x<quartic_dot_acc_292>
+    smlal2 v<quartic_accumulator_251>.2d, v<quartic_wrapped_252>.4s, v<sub_125>.s[1]
+    mul w<mul_294>, w<quartic_dot_acc_293>, w<quartic_lane_276>
+    ext v<quartic_wrapped_253>.16b, v<column_product_248>.16b, v<sub_131>.16b, #8
+    smsubl x<quartic_corrected_295>, w<mul_294>, w14, x<quartic_dot_acc_293>
+    smlal v<quartic_accumulator_250>.2d, v<quartic_wrapped_253>.2s, v<sub_125>.s[2]
+    bfxil x<quartic_corrected_283>, x<quartic_corrected_295>, #32, #32
+    smlal2 v<quartic_accumulator_251>.2d, v<quartic_wrapped_253>.4s, v<sub_125>.s[2]
+    dup v<scalar_quartic_277>.2d, x<quartic_corrected_283>
+    ext v<quartic_wrapped_254>.16b, v<column_product_248>.16b, v<sub_131>.16b, #4
+    ldp w<column_word_296>, w<column_word_297>, [x12, #56] // @slothy:reads=[ntt_x12_56,ntt_x12_60]
+    smlal v<quartic_accumulator_250>.2d, v<quartic_wrapped_254>.2s, v<sub_125>.s[3]
+    smaddl x<twist_rounded_298>, w<quartic_pair_274>, w<column_word_297>, x13
+    smlal2 v<quartic_accumulator_251>.2d, v<quartic_wrapped_254>.4s, v<sub_125>.s[3]
+    asr x<twist_quotient_299>, x<twist_rounded_298>, #31
+    uzp1 v<uzp1_255>.4s, v<quartic_accumulator_250>.4s, v<quartic_accumulator_251>.4s
+    mul v<mul_256>.4s, v<uzp1_255>.4s, v29.4s
+    mul w<mul_300>, w<quartic_pair_274>, w<column_word_296>
+    smlsl v<quartic_accumulator_250>.2d, v<mul_256>.2s, v28.2s
+    msub w<msub_301>, w<twist_quotient_299>, w14, w<mul_300>
+    smlsl2 v<quartic_accumulator_251>.2d, v<mul_256>.4s, v28.4s
+    smull x<quartic_dot_302>, w<quartic_pair_268>, w<quartic_pair_high_273>
+    uzp2 v<uzp2_257>.4s, v<quartic_accumulator_250>.4s, v<quartic_accumulator_251>.4s
+    smaddl x<quartic_dot_acc_303>, w<quartic_pair_high_269>, w<quartic_pair_272>, x<quartic_dot_302>
+    mul v<column_product_258>.4s, v<add_132>.4s, v<input_237>.s[0]
+    smaddl x<quartic_dot_acc_304>, w<quartic_pair_270>, w<msub_289>, x<quartic_dot_acc_303>
+    sqrdmulh v<column_quotient_259>.4s, v<add_132>.4s, v<input_237>.s[1]
+    smaddl x<quartic_dot_acc_305>, w<quartic_pair_high_271>, w<msub_301>, x<quartic_dot_acc_304>
+    mls v<column_product_258>.4s, v<column_quotient_259>.4s, v28.4s
+    mul w<mul_306>, w<quartic_dot_acc_305>, w<quartic_lane_276>
+    smull v<quartic_accumulator_260>.2d, v<add_132>.2s, v<add_126>.s[0]
+    smsubl x<quartic_corrected_307>, w<mul_306>, w14, x<quartic_dot_acc_305>
+    smull2 v<quartic_accumulator_261>.2d, v<add_132>.4s, v<add_126>.s[0]
+    ldp w<column_word_308>, w<column_word_309>, [x12, #56] // @slothy:reads=[ntt_x12_56,ntt_x12_60]
+    ext v<quartic_wrapped_262>.16b, v<column_product_258>.16b, v<add_132>.16b, #12
+    smaddl x<twist_rounded_310>, w<quartic_pair_high_273>, w<column_word_309>, x13
+    smlal v<quartic_accumulator_260>.2d, v<quartic_wrapped_262>.2s, v<add_126>.s[1]
+    smlal2 v<quartic_accumulator_261>.2d, v<quartic_wrapped_262>.4s, v<add_126>.s[1]
+    asr x<twist_quotient_311>, x<twist_rounded_310>, #31
+    ext v<quartic_wrapped_263>.16b, v<column_product_258>.16b, v<add_132>.16b, #8
+    mul w<mul_312>, w<quartic_pair_high_273>, w<column_word_308>
+    smlal v<quartic_accumulator_260>.2d, v<quartic_wrapped_263>.2s, v<add_126>.s[2]
+    msub w<msub_313>, w<twist_quotient_311>, w14, w<mul_312>
+    smlal2 v<quartic_accumulator_261>.2d, v<quartic_wrapped_263>.4s, v<add_126>.s[2]
+    smull x<quartic_dot_314>, w<quartic_pair_268>, w<quartic_pair_272>
+    ext v<quartic_wrapped_264>.16b, v<column_product_258>.16b, v<add_132>.16b, #4
+    smaddl x<quartic_dot_acc_315>, w<quartic_pair_high_269>, w<msub_289>, x<quartic_dot_314>
+    smlal v<quartic_accumulator_260>.2d, v<quartic_wrapped_264>.2s, v<add_126>.s[3]
+    smaddl x<quartic_dot_acc_316>, w<quartic_pair_270>, w<msub_301>, x<quartic_dot_acc_315>
+    smlal2 v<quartic_accumulator_261>.2d, v<quartic_wrapped_264>.4s, v<add_126>.s[3]
+    smaddl x<quartic_dot_acc_317>, w<quartic_pair_high_271>, w<msub_313>, x<quartic_dot_acc_316>
+    uzp1 v<uzp1_265>.4s, v<quartic_accumulator_260>.4s, v<quartic_accumulator_261>.4s
+    mul w<mul_318>, w<quartic_dot_acc_317>, w<quartic_lane_276>
+    mul v<mul_266>.4s, v<uzp1_265>.4s, v29.4s
+    smsubl x<quartic_corrected_319>, w<mul_318>, w14, x<quartic_dot_acc_317>
+    smlsl v<quartic_accumulator_260>.2d, v<mul_266>.2s, v28.2s
+    bfxil x<quartic_corrected_307>, x<quartic_corrected_319>, #32, #32
+    smlsl2 v<quartic_accumulator_261>.2d, v<mul_266>.4s, v28.4s
+    uzp2 v<uzp2_267>.4s, v<quartic_accumulator_260>.4s, v<quartic_accumulator_261>.4s
+    ins v<scalar_quartic_277>.d[0], x<quartic_corrected_307>
+    add v<add_320>.4s, v<uzp2_247>.4s, v<uzp2_257>.4s
+    sub v<sub_321>.4s, v<uzp2_247>.4s, v<uzp2_257>.4s
+    add v<add_322>.4s, v<uzp2_267>.4s, v<scalar_quartic_277>.4s
+    sub v<sub_323>.4s, v<uzp2_267>.4s, v<scalar_quartic_277>.4s
+    add v<add_324>.4s, v<add_320>.4s, v<add_322>.4s
+    sub v<sub_325>.4s, v<add_320>.4s, v<add_322>.4s
+    mul v<column_product_326>.4s, v<sub_323>.4s, v<input_34>.s[0]
+    sqrdmulh v<column_quotient_327>.4s, v<sub_323>.4s, v<input_34>.s[1]
+    mls v<column_product_326>.4s, v<column_quotient_327>.4s, v28.4s
+    add v<add_328>.4s, v<sub_321>.4s, v<column_product_326>.4s
+    sub v<sub_329>.4s, v<sub_321>.4s, v<column_product_326>.4s
+    ldp w<column_word_342>, w<column_word_343>, [x7, #56] // @slothy:reads=[ntt_x7_56,ntt_x7_60]
+    ldr q<input_330>, [x7, #32] // @slothy:reads=[ntt_x7_32]
+    umov x<quartic_pair_344>, v<sub_235>.d[0]
+    lsr x<quartic_pair_high_345>, x<quartic_pair_344>, #32
+    srshr v<reduce_quotient_331>.4s, v<add_324>.4s, #28
+    umov x<quartic_pair_346>, v<sub_235>.d[1]
+    lsr x<quartic_pair_high_347>, x<quartic_pair_346>, #32
+    mls v<add_324>.4s, v<reduce_quotient_331>.4s, v28.4s
+    umov x<quartic_pair_348>, v<sub_329>.d[0]
+    lsr x<quartic_pair_high_349>, x<quartic_pair_348>, #32
+    add v<add_332>.4s, v<add_230>.4s, v<add_324>.4s
+    umov x<quartic_pair_350>, v<sub_329>.d[1]
+    sub v<sub_333>.4s, v<add_230>.4s, v<add_324>.4s
+    lsr x<quartic_pair_high_351>, x<quartic_pair_350>, #32
+    smaddl x<rounded_product_352>, w<quartic_pair_348>, w<column_word_343>, x13
+    str q<add_332>, [x5] // @slothy:writes=[ntt_x5_0]
+    mul w<mul_354>, w<quartic_pair_348>, w<column_word_342>
+    asr x<quotient_353>, x<rounded_product_352>, #31
+    str q<sub_333>, [x5, #64] // @slothy:writes=[ntt_x5_64]
+    msub w<msub_355>, w<quotient_353>, w14, w<mul_354>
+    add w<add_356>, w<quartic_pair_344>, w<msub_355>
+    mul v<column_product_334>.4s, v<add_328>.4s, v<input_330>.s[2]
+    sub w<sub_357>, w<quartic_pair_344>, w<msub_355>
+    sqrdmulh v<column_quotient_335>.4s, v<add_328>.4s, v<input_330>.s[3]
+    smaddl x<rounded_product_358>, w<quartic_pair_high_349>, w<column_word_343>, x13
+    mul w<mul_360>, w<quartic_pair_high_349>, w<column_word_342>
+    mls v<column_product_334>.4s, v<column_quotient_335>.4s, v28.4s
+    asr x<quotient_359>, x<rounded_product_358>, #31
+    msub w<msub_361>, w<quotient_359>, w14, w<mul_360>
+    add v<add_336>.4s, v<add_234>.4s, v<column_product_334>.4s
+    add w<add_362>, w<quartic_pair_high_345>, w<msub_361>
+    sub w<sub_363>, w<quartic_pair_high_345>, w<msub_361>
+    sub v<sub_337>.4s, v<add_234>.4s, v<column_product_334>.4s
+    stp w<add_356>, w<add_362>, [x5, #48] // @slothy:writes=[ntt_x5_48,ntt_x5_52]
+    str q<add_336>, [x5, #16] // @slothy:writes=[ntt_x5_16]
+    stp w<sub_357>, w<sub_363>, [x5, #112] // @slothy:writes=[ntt_x5_112,ntt_x5_116]
+    smaddl x<rounded_product_364>, w<quartic_pair_350>, w<column_word_343>, x13
+    str q<sub_337>, [x5, #80] // @slothy:writes=[ntt_x5_80]
+    mul w<mul_366>, w<quartic_pair_350>, w<column_word_342>
+    asr x<quotient_365>, x<rounded_product_364>, #31
+    mul v<column_product_338>.4s, v<sub_325>.4s, v<input_34>.s[0]
+    msub w<msub_367>, w<quotient_365>, w14, w<mul_366>
+    add w<add_368>, w<quartic_pair_346>, w<msub_367>
+    sqrdmulh v<column_quotient_339>.4s, v<sub_325>.4s, v<input_34>.s[1]
+    sub w<sub_369>, w<quartic_pair_346>, w<msub_367>
+    mls v<column_product_338>.4s, v<column_quotient_339>.4s, v28.4s
+    smaddl x<rounded_product_370>, w<quartic_pair_high_351>, w<column_word_343>, x13
+    mul w<mul_372>, w<quartic_pair_high_351>, w<column_word_342>
+    add v<add_340>.4s, v<sub_231>.4s, v<column_product_338>.4s
+    asr x<quotient_371>, x<rounded_product_370>, #31
+    msub w<msub_373>, w<quotient_371>, w14, w<mul_372>
+    sub v<sub_341>.4s, v<sub_231>.4s, v<column_product_338>.4s
+    add w<add_374>, w<quartic_pair_high_347>, w<msub_373>
+    sub w<sub_375>, w<quartic_pair_high_347>, w<msub_373>
+    str q<add_340>, [x5, #32] // @slothy:writes=[ntt_x5_32]
+    stp w<add_368>, w<add_374>, [x5, #56] // @slothy:writes=[ntt_x5_56,ntt_x5_60]
+    str q<sub_341>, [x5, #96] // @slothy:writes=[ntt_x5_96]
+    stp w<sub_369>, w<sub_375>, [x5, #120] // @slothy:writes=[ntt_x5_120,ntt_x5_124]
+slothy_zone15_end:
+    add x5, x5, #128
+    add x8, x8, #128
+    add x12, x12, #64
+    subs x9, x9, #1
+    b.ne .Lwntt_spectral_radix8_0
+    ret
+.Lwntt_spectral_radix8_1:
+
+    // Overlap the even transform with three rotations for the odd frequencies.
+slothy_zone16_begin:
+    ldr q<input_1>, [x5] // @slothy:reads=[ntt_x5_0]
+    ldr q<input_2>, [x5, #64] // @slothy:reads=[ntt_x5_64]
+    add v<add_3>.4s, v<input_1>.4s, v<input_2>.4s
+    sub v<sub_4>.4s, v<input_1>.4s, v<input_2>.4s
+    ldr q<input_5>, [x8] // @slothy:reads=[ntt_x8_0]
+    ldr q<input_6>, [x8, #64] // @slothy:reads=[ntt_x8_64]
+    add v<add_7>.4s, v<input_5>.4s, v<input_6>.4s
+    sub v<sub_8>.4s, v<input_5>.4s, v<input_6>.4s
+    ldr q<input_9>, [x5, #16] // @slothy:reads=[ntt_x5_16]
+    ldr q<input_10>, [x5, #80] // @slothy:reads=[ntt_x5_80]
+    add v<add_11>.4s, v<input_9>.4s, v<input_10>.4s
+    sub v<sub_12>.4s, v<input_9>.4s, v<input_10>.4s
+    ldr q<input_13>, [x8, #16] // @slothy:reads=[ntt_x8_16]
+    ldr q<input_14>, [x8, #80] // @slothy:reads=[ntt_x8_80]
+    add v<add_15>.4s, v<input_13>.4s, v<input_14>.4s
+    sub v<sub_16>.4s, v<input_13>.4s, v<input_14>.4s
+    ldr q<input_17>, [x5, #32] // @slothy:reads=[ntt_x5_32]
+    ldr q<input_18>, [x5, #96] // @slothy:reads=[ntt_x5_96]
+    add v<add_19>.4s, v<input_17>.4s, v<input_18>.4s
+    sub v<sub_20>.4s, v<input_17>.4s, v<input_18>.4s
+    ldr q<input_21>, [x8, #32] // @slothy:reads=[ntt_x8_32]
+    ldr q<input_22>, [x8, #96] // @slothy:reads=[ntt_x8_96]
+    add v<add_23>.4s, v<input_21>.4s, v<input_22>.4s
+    sub v<sub_24>.4s, v<input_21>.4s, v<input_22>.4s
+    ldr q<input_25>, [x5, #48] // @slothy:reads=[ntt_x5_48]
+    ldr q<input_26>, [x5, #112] // @slothy:reads=[ntt_x5_112]
+    add v<add_27>.4s, v<input_25>.4s, v<input_26>.4s
+    sub v<sub_28>.4s, v<input_25>.4s, v<input_26>.4s
+    ldr q<input_29>, [x8, #48] // @slothy:reads=[ntt_x8_48]
+    ldr q<input_30>, [x8, #112] // @slothy:reads=[ntt_x8_112]
+    add v<add_31>.4s, v<input_29>.4s, v<input_30>.4s
+    sub v<sub_32>.4s, v<input_29>.4s, v<input_30>.4s
+    ldr q<input_33>, [x7, #16] // @slothy:reads=[ntt_x7_16]
+    ldr q<input_34>, [x7, #48] // @slothy:reads=[ntt_x7_48]
+    ldr q<input_55>, [x7, #64] // @slothy:reads=[ntt_x7_64]
+    add v<add_56>.4s, v<sub_12>.4s, v<sub_28>.4s
+    sub v<sub_57>.4s, v<sub_12>.4s, v<sub_28>.4s
+    add v<add_35>.4s, v<add_3>.4s, v<add_19>.4s
+    add v<add_58>.4s, v<sub_16>.4s, v<sub_32>.4s
+    sub v<sub_59>.4s, v<sub_16>.4s, v<sub_32>.4s
+    ldp w<column_word_74>, w<column_word_75>, [x7, #72] // @slothy:reads=[ntt_x7_72,ntt_x7_76]
+    umov x<quartic_pair_76>, v<sub_57>.d[0]
+    sub v<sub_36>.4s, v<add_3>.4s, v<add_19>.4s
+    srshr v<reduce_quotient_60>.4s, v<sub_4>.4s, #28
+    lsr x<quartic_pair_high_77>, x<quartic_pair_76>, #32
+    umov x<quartic_pair_78>, v<sub_57>.d[1]
+    mls v<sub_4>.4s, v<reduce_quotient_60>.4s, v28.4s
+    add v<add_37>.4s, v<add_11>.4s, v<add_27>.4s
+    lsr x<quartic_pair_high_79>, x<quartic_pair_78>, #32
+    smaddl x<rounded_product_81>, w<quartic_pair_76>, w<column_word_75>, x13
+    mul w<mul_83>, w<quartic_pair_76>, w<column_word_74>
+    mul v<column_product_61>.4s, v<sub_20>.4s, v<input_33>.s[0]
+    sub v<sub_38>.4s, v<add_11>.4s, v<add_27>.4s
+    asr x<quotient_82>, x<rounded_product_81>, #31
+    msub w<msub_84>, w<quotient_82>, w14, w<mul_83>
+    sqrdmulh v<column_quotient_62>.4s, v<sub_20>.4s, v<input_33>.s[1]
+    smaddl x<rounded_product_85>, w<quartic_pair_high_77>, w<column_word_75>, x13
+    mul v<column_product_39>.4s, v<sub_38>.4s, v<input_33>.s[0]
+    mul w<mul_87>, w<quartic_pair_high_77>, w<column_word_74>
+    asr x<quotient_86>, x<rounded_product_85>, #31
+    mls v<column_product_61>.4s, v<column_quotient_62>.4s, v28.4s
+    msub w<msub_88>, w<quotient_86>, w14, w<mul_87>
+    sqrdmulh v<column_quotient_40>.4s, v<sub_38>.4s, v<input_33>.s[1]
+    orr x<orr_89>, x<msub_84>, x<msub_88>, lsl #32
+    add v<add_63>.4s, v<sub_4>.4s, v<column_product_61>.4s
+    dup v<odd8_scalar_root_80>.2d, x<orr_89>
+    smaddl x<rounded_product_90>, w<quartic_pair_78>, w<column_word_75>, x13
+    mls v<column_product_39>.4s, v<column_quotient_40>.4s, v28.4s
+    mul w<mul_92>, w<quartic_pair_78>, w<column_word_74>
+    sub v<sub_64>.4s, v<sub_4>.4s, v<column_product_61>.4s
+    asr x<quotient_91>, x<rounded_product_90>, #31
+    msub w<msub_93>, w<quotient_91>, w14, w<mul_92>
+    add v<add_41>.4s, v<add_35>.4s, v<add_37>.4s
+    mul v<column_product_65>.4s, v<add_56>.4s, v<input_55>.s[0]
+    smaddl x<rounded_product_94>, w<quartic_pair_high_79>, w<column_word_75>, x13
+    mul w<mul_96>, w<quartic_pair_high_79>, w<column_word_74>
+    asr x<quotient_95>, x<rounded_product_94>, #31
+    sub v<sub_42>.4s, v<add_35>.4s, v<add_37>.4s
+    sqrdmulh v<column_quotient_66>.4s, v<add_56>.4s, v<input_55>.s[1]
+    msub w<msub_97>, w<quotient_95>, w14, w<mul_96>
+    orr x<orr_98>, x<msub_93>, x<msub_97>, lsl #32
+    mls v<column_product_65>.4s, v<column_quotient_66>.4s, v28.4s
+    add v<add_43>.4s, v<sub_36>.4s, v<column_product_39>.4s
+    ins v<odd8_scalar_root_80>.d[1], x<orr_98>
+    umov x<quartic_pair_99>, v<sub_59>.d[0]
+    srshr v<reduce_quotient_67>.4s, v<sub_8>.4s, #28
+    sub v<sub_44>.4s, v<sub_36>.4s, v<column_product_39>.4s
+    lsr x<quartic_pair_high_100>, x<quartic_pair_99>, #32
+    umov x<quartic_pair_101>, v<sub_59>.d[1]
+    lsr x<quartic_pair_high_102>, x<quartic_pair_101>, #32
+    mls v<sub_8>.4s, v<reduce_quotient_67>.4s, v28.4s
+    add v<add_45>.4s, v<add_7>.4s, v<add_23>.4s
+    smaddl x<rounded_product_104>, w<quartic_pair_99>, w<column_word_75>, x13
+    mul w<mul_106>, w<quartic_pair_99>, w<column_word_74>
+    mul v<column_product_68>.4s, v<sub_24>.4s, v<input_33>.s[0]
+    asr x<quotient_105>, x<rounded_product_104>, #31
+    sub v<sub_46>.4s, v<add_7>.4s, v<add_23>.4s
+    msub w<msub_107>, w<quotient_105>, w14, w<mul_106>
+    smaddl x<rounded_product_108>, w<quartic_pair_high_100>, w<column_word_75>, x13
+    sqrdmulh v<column_quotient_69>.4s, v<sub_24>.4s, v<input_33>.s[1]
+    mul w<mul_110>, w<quartic_pair_high_100>, w<column_word_74>
+    add v<add_47>.4s, v<add_15>.4s, v<add_31>.4s
+    asr x<quotient_109>, x<rounded_product_108>, #31
+    mls v<column_product_68>.4s, v<column_quotient_69>.4s, v28.4s
+    msub w<msub_111>, w<quotient_109>, w14, w<mul_110>
+    orr x<orr_112>, x<msub_107>, x<msub_111>, lsl #32
+    sub v<sub_48>.4s, v<add_15>.4s, v<add_31>.4s
+    dup v<odd8_scalar_root_103>.2d, x<orr_112>
+    add v<add_70>.4s, v<sub_8>.4s, v<column_product_68>.4s
+    smaddl x<rounded_product_113>, w<quartic_pair_101>, w<column_word_75>, x13
+    mul w<mul_115>, w<quartic_pair_101>, w<column_word_74>
+    mul v<column_product_49>.4s, v<sub_48>.4s, v<input_33>.s[0]
+    sub v<sub_71>.4s, v<sub_8>.4s, v<column_product_68>.4s
+    asr x<quotient_114>, x<rounded_product_113>, #31
+    msub w<msub_116>, w<quotient_114>, w14, w<mul_115>
+    smaddl x<rounded_product_117>, w<quartic_pair_high_102>, w<column_word_75>, x13
+    sqrdmulh v<column_quotient_50>.4s, v<sub_48>.4s, v<input_33>.s[1]
+    mul v<column_product_72>.4s, v<add_58>.4s, v<input_55>.s[0]
+    mul w<mul_119>, w<quartic_pair_high_102>, w<column_word_74>
+    asr x<quotient_118>, x<rounded_product_117>, #31
+    sqrdmulh v<column_quotient_73>.4s, v<add_58>.4s, v<input_55>.s[1]
+    mls v<column_product_49>.4s, v<column_quotient_50>.4s, v28.4s
+    msub w<msub_120>, w<quotient_118>, w14, w<mul_119>
+    orr x<orr_121>, x<msub_116>, x<msub_120>, lsl #32
+    mls v<column_product_72>.4s, v<column_quotient_73>.4s, v28.4s
+    ins v<odd8_scalar_root_103>.d[1], x<orr_121>
+    add v<add_51>.4s, v<add_45>.4s, v<add_47>.4s
+    add v<add_122>.4s, v<column_product_65>.4s, v<odd8_scalar_root_80>.4s
+    sub v<sub_123>.4s, v<column_product_65>.4s, v<odd8_scalar_root_80>.4s
+    add v<add_124>.4s, v<add_63>.4s, v<add_122>.4s
+    sub v<sub_125>.4s, v<add_63>.4s, v<add_122>.4s
+    sub v<sub_52>.4s, v<add_45>.4s, v<add_47>.4s
+    add v<add_126>.4s, v<sub_64>.4s, v<sub_123>.4s
+    sub v<sub_127>.4s, v<sub_64>.4s, v<sub_123>.4s
+    add v<add_128>.4s, v<column_product_72>.4s, v<odd8_scalar_root_103>.4s
+    sub v<sub_129>.4s, v<column_product_72>.4s, v<odd8_scalar_root_103>.4s
+    add v<add_53>.4s, v<sub_46>.4s, v<column_product_49>.4s
+    add v<add_130>.4s, v<add_70>.4s, v<add_128>.4s
+    sub v<sub_131>.4s, v<add_70>.4s, v<add_128>.4s
+    add v<add_132>.4s, v<sub_71>.4s, v<sub_129>.4s
+    sub v<sub_54>.4s, v<sub_46>.4s, v<column_product_49>.4s
+    sub v<sub_133>.4s, v<sub_71>.4s, v<sub_129>.4s
+    ldr q<input_134>, [x12] // @slothy:reads=[ntt_x12_0]
+    ldr q<input_135>, [x12, #16] // @slothy:reads=[ntt_x12_16]
+    neg v<negative_slot_136>.4s, v<sub_52>.4s
+    umov x<quartic_pair_174>, v<sub_44>.d[0]
+    trn2 v<trn2_137>.2s, v<add_51>.2s, v<negative_slot_136>.2s
+    lsr x<quartic_pair_high_175>, x<quartic_pair_174>, #32
+    zip2 v<zip2_138>.2d, v<add_51>.2d, v<negative_slot_136>.2d
+    umov x<quartic_pair_176>, v<sub_44>.d[1]
+    mul v<twist_low_two_139>.2s, v<trn2_137>.2s, v<input_134>.s[0]
+    sqrdmulh v<twist_q_two_140>.2s, v<trn2_137>.2s, v<input_134>.s[1]
+    lsr x<quartic_pair_high_177>, x<quartic_pair_176>, #32
+    mls v<twist_low_two_139>.2s, v<twist_q_two_140>.2s, v28.2s
+    umov x<quartic_pair_178>, v<sub_54>.d[0]
+    mul v<column_product_141>.4s, v<zip2_138>.4s, v<input_134>.s[0]
+    lsr x<quartic_pair_high_179>, x<quartic_pair_178>, #32
+    sqrdmulh v<column_quotient_142>.4s, v<zip2_138>.4s, v<input_134>.s[1]
+    mls v<column_product_141>.4s, v<column_quotient_142>.4s, v28.4s
+    umov x<quartic_pair_180>, v<sub_54>.d[1]
+    zip1 v<zip1_143>.4s, v<twist_low_two_139>.4s, v<twist_low_two_139>.4s
+    lsr x<quartic_pair_high_181>, x<quartic_pair_180>, #32
+    zip1 v<zip1_144>.2d, v<zip1_143>.2d, v<column_product_141>.2d
+    umov w<quartic_lane_182>, v29.s[0]
+    zip2 v<zip2_145>.2d, v<zip1_143>.2d, v<column_product_141>.2d
+    smull x<quartic_dot_184>, w<quartic_pair_174>, w<quartic_pair_high_181>
+    ext v<quartic_wrapped_146>.16b, v<zip1_144>.16b, v<add_51>.16b, #12
+    ext v<quartic_wrapped_147>.16b, v<zip1_144>.16b, v<add_51>.16b, #8
+    smaddl x<quartic_dot_acc_185>, w<quartic_pair_high_175>, w<quartic_pair_180>, x<quartic_dot_184>
+    ext v<quartic_wrapped_148>.16b, v<zip1_144>.16b, v<add_51>.16b, #4
+    smaddl x<quartic_dot_acc_186>, w<quartic_pair_176>, w<quartic_pair_high_179>, x<quartic_dot_acc_185>
+    smull v<quartic_partial_149>.2d, v<add_51>.2s, v<add_41>.s[0]
+    smaddl x<quartic_dot_acc_187>, w<quartic_pair_high_177>, w<quartic_pair_178>, x<quartic_dot_acc_186>
+    smull2 v<quartic_partial_150>.2d, v<add_51>.4s, v<add_41>.s[0]
+    smlal v<quartic_partial_149>.2d, v<quartic_wrapped_146>.2s, v<add_41>.s[1]
+    mul w<mul_188>, w<quartic_dot_acc_187>, w<quartic_lane_182>
+    smlal2 v<quartic_partial_150>.2d, v<quartic_wrapped_146>.4s, v<add_41>.s[1]
+    smsubl x<quartic_corrected_189>, w<mul_188>, w14, x<quartic_dot_acc_187>
+    smlal v<quartic_partial_149>.2d, v<quartic_wrapped_147>.2s, v<add_41>.s[2]
+    ldp w<column_word_190>, w<column_word_191>, [x12, #24] // @slothy:reads=[ntt_x12_24,ntt_x12_28]
+    smlal2 v<quartic_partial_150>.2d, v<quartic_wrapped_147>.4s, v<add_41>.s[2]
+    smaddl x<twist_rounded_192>, w<quartic_pair_high_181>, w<column_word_191>, x13
+    smlal v<quartic_partial_149>.2d, v<quartic_wrapped_148>.2s, v<add_41>.s[3]
+    smlal2 v<quartic_partial_150>.2d, v<quartic_wrapped_148>.4s, v<add_41>.s[3]
+    asr x<twist_quotient_193>, x<twist_rounded_192>, #31
+    uzp1 v<uzp1_151>.4s, v<quartic_partial_149>.4s, v<quartic_partial_150>.4s
+    mul w<mul_194>, w<quartic_pair_high_181>, w<column_word_190>
+    mul v<mul_152>.4s, v<uzp1_151>.4s, v29.4s
+    msub w<msub_195>, w<twist_quotient_193>, w14, w<mul_194>
+    smlsl v<quartic_partial_149>.2d, v<mul_152>.2s, v28.2s
+    smlsl2 v<quartic_partial_150>.2d, v<mul_152>.4s, v28.4s
+    smull x<quartic_dot_196>, w<quartic_pair_174>, w<quartic_pair_180>
+    uzp2 v<uzp2_153>.4s, v<quartic_partial_149>.4s, v<quartic_partial_150>.4s
+    smaddl x<quartic_dot_acc_197>, w<quartic_pair_high_175>, w<quartic_pair_high_179>, x<quartic_dot_196>
+    srshr v<reduce_quotient_154>.4s, v<uzp2_153>.4s, #28
+    smaddl x<quartic_dot_acc_198>, w<quartic_pair_176>, w<quartic_pair_178>, x<quartic_dot_acc_197>
+    mls v<uzp2_153>.4s, v<reduce_quotient_154>.4s, v28.4s
+    smaddl x<quartic_dot_acc_199>, w<quartic_pair_high_177>, w<msub_195>, x<quartic_dot_acc_198>
+    ext v<quartic_wrapped_155>.16b, v<zip2_145>.16b, v<sub_52>.16b, #12
+    ext v<quartic_wrapped_156>.16b, v<zip2_145>.16b, v<sub_52>.16b, #8
+    mul w<mul_200>, w<quartic_dot_acc_199>, w<quartic_lane_182>
+    ext v<quartic_wrapped_157>.16b, v<zip2_145>.16b, v<sub_52>.16b, #4
+    smsubl x<quartic_corrected_201>, w<mul_200>, w14, x<quartic_dot_acc_199>
+    smull v<quartic_partial_158>.2d, v<sub_52>.2s, v<sub_42>.s[0]
+    bfxil x<quartic_corrected_189>, x<quartic_corrected_201>, #32, #32
+    smull2 v<quartic_partial_159>.2d, v<sub_52>.4s, v<sub_42>.s[0]
+    smlal v<quartic_partial_158>.2d, v<quartic_wrapped_155>.2s, v<sub_42>.s[1]
+    dup v<scalar_quartic_183>.2d, x<quartic_corrected_189>
+    smlal2 v<quartic_partial_159>.2d, v<quartic_wrapped_155>.4s, v<sub_42>.s[1]
+    ldp w<column_word_202>, w<column_word_203>, [x12, #24] // @slothy:reads=[ntt_x12_24,ntt_x12_28]
+    smlal v<quartic_partial_158>.2d, v<quartic_wrapped_156>.2s, v<sub_42>.s[2]
+    smaddl x<twist_rounded_204>, w<quartic_pair_180>, w<column_word_203>, x13
+    smlal2 v<quartic_partial_159>.2d, v<quartic_wrapped_156>.4s, v<sub_42>.s[2]
+    asr x<twist_quotient_205>, x<twist_rounded_204>, #31
+    smlal v<quartic_partial_158>.2d, v<quartic_wrapped_157>.2s, v<sub_42>.s[3]
+    smlal2 v<quartic_partial_159>.2d, v<quartic_wrapped_157>.4s, v<sub_42>.s[3]
+    mul w<mul_206>, w<quartic_pair_180>, w<column_word_202>
+    uzp1 v<uzp1_160>.4s, v<quartic_partial_158>.4s, v<quartic_partial_159>.4s
+    msub w<msub_207>, w<twist_quotient_205>, w14, w<mul_206>
+    mul v<mul_161>.4s, v<uzp1_160>.4s, v29.4s
+    smull x<quartic_dot_208>, w<quartic_pair_174>, w<quartic_pair_high_179>
+    smlsl v<quartic_partial_158>.2d, v<mul_161>.2s, v28.2s
+    smlsl2 v<quartic_partial_159>.2d, v<mul_161>.4s, v28.4s
+    smaddl x<quartic_dot_acc_209>, w<quartic_pair_high_175>, w<quartic_pair_178>, x<quartic_dot_208>
+    uzp2 v<uzp2_162>.4s, v<quartic_partial_158>.4s, v<quartic_partial_159>.4s
+    smaddl x<quartic_dot_acc_210>, w<quartic_pair_176>, w<msub_195>, x<quartic_dot_acc_209>
+    srshr v<reduce_quotient_163>.4s, v<uzp2_162>.4s, #28
+    smaddl x<quartic_dot_acc_211>, w<quartic_pair_high_177>, w<msub_207>, x<quartic_dot_acc_210>
+    mls v<uzp2_162>.4s, v<reduce_quotient_163>.4s, v28.4s
+    mul w<mul_212>, w<quartic_dot_acc_211>, w<quartic_lane_182>
+    mul v<column_product_164>.4s, v<add_53>.4s, v<input_135>.s[0]
+    sqrdmulh v<column_quotient_165>.4s, v<add_53>.4s, v<input_135>.s[1]
+    smsubl x<quartic_corrected_213>, w<mul_212>, w14, x<quartic_dot_acc_211>
+    mls v<column_product_164>.4s, v<column_quotient_165>.4s, v28.4s
+    ldp w<column_word_214>, w<column_word_215>, [x12, #24] // @slothy:reads=[ntt_x12_24,ntt_x12_28]
+    smull v<quartic_accumulator_166>.2d, v<add_53>.2s, v<add_43>.s[0]
+    smaddl x<twist_rounded_216>, w<quartic_pair_high_179>, w<column_word_215>, x13
+    smull2 v<quartic_accumulator_167>.2d, v<add_53>.4s, v<add_43>.s[0]
+    ext v<quartic_wrapped_168>.16b, v<column_product_164>.16b, v<add_53>.16b, #12
+    asr x<twist_quotient_217>, x<twist_rounded_216>, #31
+    smlal v<quartic_accumulator_166>.2d, v<quartic_wrapped_168>.2s, v<add_43>.s[1]
+    mul w<mul_218>, w<quartic_pair_high_179>, w<column_word_214>
+    smlal2 v<quartic_accumulator_167>.2d, v<quartic_wrapped_168>.4s, v<add_43>.s[1]
+    msub w<msub_219>, w<twist_quotient_217>, w14, w<mul_218>
+    ext v<quartic_wrapped_169>.16b, v<column_product_164>.16b, v<add_53>.16b, #8
+    smull x<quartic_dot_220>, w<quartic_pair_174>, w<quartic_pair_178>
+    smlal v<quartic_accumulator_166>.2d, v<quartic_wrapped_169>.2s, v<add_43>.s[2]
+    smlal2 v<quartic_accumulator_167>.2d, v<quartic_wrapped_169>.4s, v<add_43>.s[2]
+    smaddl x<quartic_dot_acc_221>, w<quartic_pair_high_175>, w<msub_195>, x<quartic_dot_220>
+    ext v<quartic_wrapped_170>.16b, v<column_product_164>.16b, v<add_53>.16b, #4
+    smaddl x<quartic_dot_acc_222>, w<quartic_pair_176>, w<msub_207>, x<quartic_dot_acc_221>
+    smlal v<quartic_accumulator_166>.2d, v<quartic_wrapped_170>.2s, v<add_43>.s[3]
+    smaddl x<quartic_dot_acc_223>, w<quartic_pair_high_177>, w<msub_219>, x<quartic_dot_acc_222>
+    smlal2 v<quartic_accumulator_167>.2d, v<quartic_wrapped_170>.4s, v<add_43>.s[3]
+    uzp1 v<uzp1_171>.4s, v<quartic_accumulator_166>.4s, v<quartic_accumulator_167>.4s
+    mul w<mul_224>, w<quartic_dot_acc_223>, w<quartic_lane_182>
+    mul v<mul_172>.4s, v<uzp1_171>.4s, v29.4s
+    smsubl x<quartic_corrected_225>, w<mul_224>, w14, x<quartic_dot_acc_223>
+    smlsl v<quartic_accumulator_166>.2d, v<mul_172>.2s, v28.2s
+    bfxil x<quartic_corrected_213>, x<quartic_corrected_225>, #32, #32
+    smlsl2 v<quartic_accumulator_167>.2d, v<mul_172>.4s, v28.4s
+    uzp2 v<uzp2_173>.4s, v<quartic_accumulator_166>.4s, v<quartic_accumulator_167>.4s
+    ins v<scalar_quartic_183>.d[0], x<quartic_corrected_213>
+    add v<add_226>.4s, v<uzp2_153>.4s, v<uzp2_162>.4s
+    sub v<sub_227>.4s, v<uzp2_153>.4s, v<uzp2_162>.4s
+    add v<add_228>.4s, v<uzp2_173>.4s, v<scalar_quartic_183>.4s
+    sub v<sub_229>.4s, v<uzp2_173>.4s, v<scalar_quartic_183>.4s
+    add v<add_230>.4s, v<add_226>.4s, v<add_228>.4s
+    sub v<sub_231>.4s, v<add_226>.4s, v<add_228>.4s
+    mul v<column_product_232>.4s, v<sub_229>.4s, v<input_34>.s[0]
+    sqrdmulh v<column_quotient_233>.4s, v<sub_229>.4s, v<input_34>.s[1]
+    mls v<column_product_232>.4s, v<column_quotient_233>.4s, v28.4s
+    add v<add_234>.4s, v<sub_227>.4s, v<column_product_232>.4s
+    sub v<sub_235>.4s, v<sub_227>.4s, v<column_product_232>.4s
+    ldr q<input_236>, [x12, #32] // @slothy:reads=[ntt_x12_32]
+    ldr q<input_237>, [x12, #48] // @slothy:reads=[ntt_x12_48]
+    mul v<column_product_238>.4s, v<add_130>.4s, v<input_236>.s[0]
+    umov x<quartic_pair_268>, v<sub_127>.d[0]
+    sqrdmulh v<column_quotient_239>.4s, v<add_130>.4s, v<input_236>.s[1]
+    lsr x<quartic_pair_high_269>, x<quartic_pair_268>, #32
+    mls v<column_product_238>.4s, v<column_quotient_239>.4s, v28.4s
+    umov x<quartic_pair_270>, v<sub_127>.d[1]
+    smull v<quartic_accumulator_240>.2d, v<add_130>.2s, v<add_124>.s[0]
+    lsr x<quartic_pair_high_271>, x<quartic_pair_270>, #32
+    smull2 v<quartic_accumulator_241>.2d, v<add_130>.4s, v<add_124>.s[0]
+    umov x<quartic_pair_272>, v<sub_133>.d[0]
+    ext v<quartic_wrapped_242>.16b, v<column_product_238>.16b, v<add_130>.16b, #12
+    lsr x<quartic_pair_high_273>, x<quartic_pair_272>, #32
+    smlal v<quartic_accumulator_240>.2d, v<quartic_wrapped_242>.2s, v<add_124>.s[1]
+    umov x<quartic_pair_274>, v<sub_133>.d[1]
+    smlal2 v<quartic_accumulator_241>.2d, v<quartic_wrapped_242>.4s, v<add_124>.s[1]
+    lsr x<quartic_pair_high_275>, x<quartic_pair_274>, #32
+    ext v<quartic_wrapped_243>.16b, v<column_product_238>.16b, v<add_130>.16b, #8
+    umov w<quartic_lane_276>, v29.s[0]
+    smlal v<quartic_accumulator_240>.2d, v<quartic_wrapped_243>.2s, v<add_124>.s[2]
+    smull x<quartic_dot_278>, w<quartic_pair_268>, w<quartic_pair_high_275>
+    smlal2 v<quartic_accumulator_241>.2d, v<quartic_wrapped_243>.4s, v<add_124>.s[2]
+    ext v<quartic_wrapped_244>.16b, v<column_product_238>.16b, v<add_130>.16b, #4
+    smaddl x<quartic_dot_acc_279>, w<quartic_pair_high_269>, w<quartic_pair_274>, x<quartic_dot_278>
+    smlal v<quartic_accumulator_240>.2d, v<quartic_wrapped_244>.2s, v<add_124>.s[3]
+    smaddl x<quartic_dot_acc_280>, w<quartic_pair_270>, w<quartic_pair_high_273>, x<quartic_dot_acc_279>
+    smlal2 v<quartic_accumulator_241>.2d, v<quartic_wrapped_244>.4s, v<add_124>.s[3]
+    smaddl x<quartic_dot_acc_281>, w<quartic_pair_high_271>, w<quartic_pair_272>, x<quartic_dot_acc_280>
+    uzp1 v<uzp1_245>.4s, v<quartic_accumulator_240>.4s, v<quartic_accumulator_241>.4s
+    mul w<mul_282>, w<quartic_dot_acc_281>, w<quartic_lane_276>
+    mul v<mul_246>.4s, v<uzp1_245>.4s, v29.4s
+    smsubl x<quartic_corrected_283>, w<mul_282>, w14, x<quartic_dot_acc_281>
+    smlsl v<quartic_accumulator_240>.2d, v<mul_246>.2s, v28.2s
+    ldp w<column_word_284>, w<column_word_285>, [x12, #56] // @slothy:reads=[ntt_x12_56,ntt_x12_60]
+    smlsl2 v<quartic_accumulator_241>.2d, v<mul_246>.4s, v28.4s
+    smaddl x<twist_rounded_286>, w<quartic_pair_high_275>, w<column_word_285>, x13
+    uzp2 v<uzp2_247>.4s, v<quartic_accumulator_240>.4s, v<quartic_accumulator_241>.4s
+    asr x<twist_quotient_287>, x<twist_rounded_286>, #31
+    mul v<column_product_248>.4s, v<sub_131>.4s, v<input_236>.s[2]
+    mul w<mul_288>, w<quartic_pair_high_275>, w<column_word_284>
+    sqrdmulh v<column_quotient_249>.4s, v<sub_131>.4s, v<input_236>.s[3]
+    msub w<msub_289>, w<twist_quotient_287>, w14, w<mul_288>
+    mls v<column_product_248>.4s, v<column_quotient_249>.4s, v28.4s
+    smull v<quartic_accumulator_250>.2d, v<sub_131>.2s, v<sub_125>.s[0]
+    smull x<quartic_dot_290>, w<quartic_pair_268>, w<quartic_pair_274>
+    smull2 v<quartic_accumulator_251>.2d, v<sub_131>.4s, v<sub_125>.s[0]
+    smaddl x<quartic_dot_acc_291>, w<quartic_pair_high_269>, w<quartic_pair_high_273>, x<quartic_dot_290>
+    ext v<quartic_wrapped_252>.16b, v<column_product_248>.16b, v<sub_131>.16b, #12
+    smaddl x<quartic_dot_acc_292>, w<quartic_pair_270>, w<quartic_pair_272>, x<quartic_dot_acc_291>
+    smlal v<quartic_accumulator_250>.2d, v<quartic_wrapped_252>.2s, v<sub_125>.s[1]
+    smaddl x<quartic_dot_acc_293>, w<quartic_pair_high_271>, w<msub_289>, x<quartic_dot_acc_292>
+    smlal2 v<quartic_accumulator_251>.2d, v<quartic_wrapped_252>.4s, v<sub_125>.s[1]
+    mul w<mul_294>, w<quartic_dot_acc_293>, w<quartic_lane_276>
+    ext v<quartic_wrapped_253>.16b, v<column_product_248>.16b, v<sub_131>.16b, #8
+    smsubl x<quartic_corrected_295>, w<mul_294>, w14, x<quartic_dot_acc_293>
+    smlal v<quartic_accumulator_250>.2d, v<quartic_wrapped_253>.2s, v<sub_125>.s[2]
+    bfxil x<quartic_corrected_283>, x<quartic_corrected_295>, #32, #32
+    smlal2 v<quartic_accumulator_251>.2d, v<quartic_wrapped_253>.4s, v<sub_125>.s[2]
+    dup v<scalar_quartic_277>.2d, x<quartic_corrected_283>
+    ext v<quartic_wrapped_254>.16b, v<column_product_248>.16b, v<sub_131>.16b, #4
+    ldp w<column_word_296>, w<column_word_297>, [x12, #56] // @slothy:reads=[ntt_x12_56,ntt_x12_60]
+    smlal v<quartic_accumulator_250>.2d, v<quartic_wrapped_254>.2s, v<sub_125>.s[3]
+    smaddl x<twist_rounded_298>, w<quartic_pair_274>, w<column_word_297>, x13
+    smlal2 v<quartic_accumulator_251>.2d, v<quartic_wrapped_254>.4s, v<sub_125>.s[3]
+    asr x<twist_quotient_299>, x<twist_rounded_298>, #31
+    uzp1 v<uzp1_255>.4s, v<quartic_accumulator_250>.4s, v<quartic_accumulator_251>.4s
+    mul v<mul_256>.4s, v<uzp1_255>.4s, v29.4s
+    mul w<mul_300>, w<quartic_pair_274>, w<column_word_296>
+    smlsl v<quartic_accumulator_250>.2d, v<mul_256>.2s, v28.2s
+    msub w<msub_301>, w<twist_quotient_299>, w14, w<mul_300>
+    smlsl2 v<quartic_accumulator_251>.2d, v<mul_256>.4s, v28.4s
+    smull x<quartic_dot_302>, w<quartic_pair_268>, w<quartic_pair_high_273>
+    uzp2 v<uzp2_257>.4s, v<quartic_accumulator_250>.4s, v<quartic_accumulator_251>.4s
+    smaddl x<quartic_dot_acc_303>, w<quartic_pair_high_269>, w<quartic_pair_272>, x<quartic_dot_302>
+    mul v<column_product_258>.4s, v<add_132>.4s, v<input_237>.s[0]
+    smaddl x<quartic_dot_acc_304>, w<quartic_pair_270>, w<msub_289>, x<quartic_dot_acc_303>
+    sqrdmulh v<column_quotient_259>.4s, v<add_132>.4s, v<input_237>.s[1]
+    smaddl x<quartic_dot_acc_305>, w<quartic_pair_high_271>, w<msub_301>, x<quartic_dot_acc_304>
+    mls v<column_product_258>.4s, v<column_quotient_259>.4s, v28.4s
+    mul w<mul_306>, w<quartic_dot_acc_305>, w<quartic_lane_276>
+    smull v<quartic_accumulator_260>.2d, v<add_132>.2s, v<add_126>.s[0]
+    smsubl x<quartic_corrected_307>, w<mul_306>, w14, x<quartic_dot_acc_305>
+    smull2 v<quartic_accumulator_261>.2d, v<add_132>.4s, v<add_126>.s[0]
+    ldp w<column_word_308>, w<column_word_309>, [x12, #56] // @slothy:reads=[ntt_x12_56,ntt_x12_60]
+    ext v<quartic_wrapped_262>.16b, v<column_product_258>.16b, v<add_132>.16b, #12
+    smaddl x<twist_rounded_310>, w<quartic_pair_high_273>, w<column_word_309>, x13
+    smlal v<quartic_accumulator_260>.2d, v<quartic_wrapped_262>.2s, v<add_126>.s[1]
+    smlal2 v<quartic_accumulator_261>.2d, v<quartic_wrapped_262>.4s, v<add_126>.s[1]
+    asr x<twist_quotient_311>, x<twist_rounded_310>, #31
+    ext v<quartic_wrapped_263>.16b, v<column_product_258>.16b, v<add_132>.16b, #8
+    mul w<mul_312>, w<quartic_pair_high_273>, w<column_word_308>
+    smlal v<quartic_accumulator_260>.2d, v<quartic_wrapped_263>.2s, v<add_126>.s[2]
+    msub w<msub_313>, w<twist_quotient_311>, w14, w<mul_312>
+    smlal2 v<quartic_accumulator_261>.2d, v<quartic_wrapped_263>.4s, v<add_126>.s[2]
+    smull x<quartic_dot_314>, w<quartic_pair_268>, w<quartic_pair_272>
+    ext v<quartic_wrapped_264>.16b, v<column_product_258>.16b, v<add_132>.16b, #4
+    smaddl x<quartic_dot_acc_315>, w<quartic_pair_high_269>, w<msub_289>, x<quartic_dot_314>
+    smlal v<quartic_accumulator_260>.2d, v<quartic_wrapped_264>.2s, v<add_126>.s[3]
+    smaddl x<quartic_dot_acc_316>, w<quartic_pair_270>, w<msub_301>, x<quartic_dot_acc_315>
+    smlal2 v<quartic_accumulator_261>.2d, v<quartic_wrapped_264>.4s, v<add_126>.s[3]
+    smaddl x<quartic_dot_acc_317>, w<quartic_pair_high_271>, w<msub_313>, x<quartic_dot_acc_316>
+    uzp1 v<uzp1_265>.4s, v<quartic_accumulator_260>.4s, v<quartic_accumulator_261>.4s
+    mul w<mul_318>, w<quartic_dot_acc_317>, w<quartic_lane_276>
+    mul v<mul_266>.4s, v<uzp1_265>.4s, v29.4s
+    smsubl x<quartic_corrected_319>, w<mul_318>, w14, x<quartic_dot_acc_317>
+    smlsl v<quartic_accumulator_260>.2d, v<mul_266>.2s, v28.2s
+    bfxil x<quartic_corrected_307>, x<quartic_corrected_319>, #32, #32
+    smlsl2 v<quartic_accumulator_261>.2d, v<mul_266>.4s, v28.4s
+    uzp2 v<uzp2_267>.4s, v<quartic_accumulator_260>.4s, v<quartic_accumulator_261>.4s
+    ins v<scalar_quartic_277>.d[0], x<quartic_corrected_307>
+    add v<add_320>.4s, v<uzp2_247>.4s, v<uzp2_257>.4s
+    sub v<sub_321>.4s, v<uzp2_247>.4s, v<uzp2_257>.4s
+    add v<add_322>.4s, v<uzp2_267>.4s, v<scalar_quartic_277>.4s
+    sub v<sub_323>.4s, v<uzp2_267>.4s, v<scalar_quartic_277>.4s
+    add v<add_324>.4s, v<add_320>.4s, v<add_322>.4s
+    sub v<sub_325>.4s, v<add_320>.4s, v<add_322>.4s
+    mul v<column_product_326>.4s, v<sub_323>.4s, v<input_34>.s[0]
+    sqrdmulh v<column_quotient_327>.4s, v<sub_323>.4s, v<input_34>.s[1]
+    mls v<column_product_326>.4s, v<column_quotient_327>.4s, v28.4s
+    add v<add_328>.4s, v<sub_321>.4s, v<column_product_326>.4s
+    sub v<sub_329>.4s, v<sub_321>.4s, v<column_product_326>.4s
+    ldp w<column_word_348>, w<column_word_349>, [x7, #56] // @slothy:reads=[ntt_x7_56,ntt_x7_60]
+    ldr q<input_330>, [x7, #32] // @slothy:reads=[ntt_x7_32]
+    umov x<quartic_pair_350>, v<sub_235>.d[0]
+    lsr x<quartic_pair_high_351>, x<quartic_pair_350>, #32
+    srshr v<reduce_quotient_331>.4s, v<add_324>.4s, #28
+    umov x<quartic_pair_352>, v<sub_235>.d[1]
+    lsr x<quartic_pair_high_353>, x<quartic_pair_352>, #32
+    mls v<add_324>.4s, v<reduce_quotient_331>.4s, v28.4s
+    umov x<quartic_pair_354>, v<sub_329>.d[0]
+    lsr x<quartic_pair_high_355>, x<quartic_pair_354>, #32
+    add v<add_332>.4s, v<add_230>.4s, v<add_324>.4s
+    umov x<quartic_pair_356>, v<sub_329>.d[1]
+    lsr x<quartic_pair_high_357>, x<quartic_pair_356>, #32
+    sub v<sub_333>.4s, v<add_230>.4s, v<add_324>.4s
+    smaddl x<rounded_product_358>, w<quartic_pair_354>, w<column_word_349>, x13
+    mul w<mul_360>, w<quartic_pair_354>, w<column_word_348>
+    srshr v<reduce_quotient_334>.4s, v<add_332>.4s, #28
+    asr x<quotient_359>, x<rounded_product_358>, #31
+    mls v<add_332>.4s, v<reduce_quotient_334>.4s, v28.4s
+    msub w<msub_361>, w<quotient_359>, w14, w<mul_360>
+    add w<add_362>, w<quartic_pair_350>, w<msub_361>
+    str q<add_332>, [x5] // @slothy:writes=[ntt_x5_0]
+    sub w<sub_363>, w<quartic_pair_350>, w<msub_361>
+    add w<add_364>, w<add_362>, w15
+    srshr v<reduce_quotient_335>.4s, v<sub_333>.4s, #28
+    asr w<asr_365>, w<add_364>, #28
+    msub w<msub_366>, w<asr_365>, w14, w<add_362>
+    mls v<sub_333>.4s, v<reduce_quotient_335>.4s, v28.4s
+    add w<add_367>, w<sub_363>, w15
+    asr w<asr_368>, w<add_367>, #28
+    str q<sub_333>, [x5, #64] // @slothy:writes=[ntt_x5_64]
+    msub w<msub_369>, w<asr_368>, w14, w<sub_363>
+    smaddl x<rounded_product_370>, w<quartic_pair_high_355>, w<column_word_349>, x13
+    mul v<column_product_336>.4s, v<add_328>.4s, v<input_330>.s[2]
+    mul w<mul_372>, w<quartic_pair_high_355>, w<column_word_348>
+    asr x<quotient_371>, x<rounded_product_370>, #31
+    sqrdmulh v<column_quotient_337>.4s, v<add_328>.4s, v<input_330>.s[3]
+    msub w<msub_373>, w<quotient_371>, w14, w<mul_372>
+    mls v<column_product_336>.4s, v<column_quotient_337>.4s, v28.4s
+    add w<add_374>, w<quartic_pair_high_351>, w<msub_373>
+    sub w<sub_375>, w<quartic_pair_high_351>, w<msub_373>
+    add v<add_338>.4s, v<add_234>.4s, v<column_product_336>.4s
+    add w<add_376>, w<add_374>, w15
+    asr w<asr_377>, w<add_376>, #28
+    sub v<sub_339>.4s, v<add_234>.4s, v<column_product_336>.4s
+    msub w<msub_378>, w<asr_377>, w14, w<add_374>
+    add w<add_379>, w<sub_375>, w15
+    srshr v<reduce_quotient_340>.4s, v<add_338>.4s, #28
+    asr w<asr_380>, w<add_379>, #28
+    msub w<msub_381>, w<asr_380>, w14, w<sub_375>
+    mls v<add_338>.4s, v<reduce_quotient_340>.4s, v28.4s
+    stp w<msub_366>, w<msub_378>, [x5, #48] // @slothy:writes=[ntt_x5_48,ntt_x5_52]
+    stp w<msub_369>, w<msub_381>, [x5, #112] // @slothy:writes=[ntt_x5_112,ntt_x5_116]
+    str q<add_338>, [x5, #16] // @slothy:writes=[ntt_x5_16]
+    smaddl x<rounded_product_382>, w<quartic_pair_356>, w<column_word_349>, x13
+    srshr v<reduce_quotient_341>.4s, v<sub_339>.4s, #28
+    mul w<mul_384>, w<quartic_pair_356>, w<column_word_348>
+    asr x<quotient_383>, x<rounded_product_382>, #31
+    mls v<sub_339>.4s, v<reduce_quotient_341>.4s, v28.4s
+    msub w<msub_385>, w<quotient_383>, w14, w<mul_384>
+    add w<add_386>, w<quartic_pair_352>, w<msub_385>
+    str q<sub_339>, [x5, #80] // @slothy:writes=[ntt_x5_80]
+    sub w<sub_387>, w<quartic_pair_352>, w<msub_385>
+    add w<add_388>, w<add_386>, w15
+    mul v<column_product_342>.4s, v<sub_325>.4s, v<input_34>.s[0]
+    asr w<asr_389>, w<add_388>, #28
+    msub w<msub_390>, w<asr_389>, w14, w<add_386>
+    sqrdmulh v<column_quotient_343>.4s, v<sub_325>.4s, v<input_34>.s[1]
+    add w<add_391>, w<sub_387>, w15
+    asr w<asr_392>, w<add_391>, #28
+    mls v<column_product_342>.4s, v<column_quotient_343>.4s, v28.4s
+    msub w<msub_393>, w<asr_392>, w14, w<sub_387>
+    smaddl x<rounded_product_394>, w<quartic_pair_high_357>, w<column_word_349>, x13
+    add v<add_344>.4s, v<sub_231>.4s, v<column_product_342>.4s
+    mul w<mul_396>, w<quartic_pair_high_357>, w<column_word_348>
+    sub v<sub_345>.4s, v<sub_231>.4s, v<column_product_342>.4s
+    asr x<quotient_395>, x<rounded_product_394>, #31
+    msub w<msub_397>, w<quotient_395>, w14, w<mul_396>
+    srshr v<reduce_quotient_346>.4s, v<add_344>.4s, #28
+    add w<add_398>, w<quartic_pair_high_353>, w<msub_397>
+    sub w<sub_399>, w<quartic_pair_high_353>, w<msub_397>
+    mls v<add_344>.4s, v<reduce_quotient_346>.4s, v28.4s
+    add w<add_400>, w<add_398>, w15
+    asr w<asr_401>, w<add_400>, #28
+    str q<add_344>, [x5, #32] // @slothy:writes=[ntt_x5_32]
+    msub w<msub_402>, w<asr_401>, w14, w<add_398>
+    add w<add_403>, w<sub_399>, w15
+    srshr v<reduce_quotient_347>.4s, v<sub_345>.4s, #28
+    asr w<asr_404>, w<add_403>, #28
+    msub w<msub_405>, w<asr_404>, w14, w<sub_399>
+    mls v<sub_345>.4s, v<reduce_quotient_347>.4s, v28.4s
+    stp w<msub_390>, w<msub_402>, [x5, #56] // @slothy:writes=[ntt_x5_56,ntt_x5_60]
+    str q<sub_345>, [x5, #96] // @slothy:writes=[ntt_x5_96]
+    stp w<msub_393>, w<msub_405>, [x5, #120] // @slothy:writes=[ntt_x5_120,ntt_x5_124]
+slothy_zone16_end:
+    add x5, x5, #128
+    add x8, x8, #128
+    add x12, x12, #64
+    subs x9, x9, #1
+    b.ne .Lwntt_spectral_radix8_1
+    ret
+.Lwntt_spectral_radix8_2:
+
+    // Overlap the even transform with three rotations for the odd frequencies.
+slothy_zone17_begin:
+    ldr q<input_1>, [x5] // @slothy:reads=[ntt_x5_0]
+    ldr q<input_2>, [x5, #64] // @slothy:reads=[ntt_x5_64]
+    add v<add_3>.4s, v<input_1>.4s, v<input_2>.4s
+    sub v<sub_4>.4s, v<input_1>.4s, v<input_2>.4s
+    ldr q<input_5>, [x8] // @slothy:reads=[ntt_x8_0]
+    ldr q<input_6>, [x8, #64] // @slothy:reads=[ntt_x8_64]
+    add v<add_7>.4s, v<input_5>.4s, v<input_6>.4s
+    sub v<sub_8>.4s, v<input_5>.4s, v<input_6>.4s
+    ldr q<input_9>, [x5, #16] // @slothy:reads=[ntt_x5_16]
+    ldr q<input_10>, [x5, #80] // @slothy:reads=[ntt_x5_80]
+    add v<add_11>.4s, v<input_9>.4s, v<input_10>.4s
+    sub v<sub_12>.4s, v<input_9>.4s, v<input_10>.4s
+    ldr q<input_13>, [x8, #16] // @slothy:reads=[ntt_x8_16]
+    ldr q<input_14>, [x8, #80] // @slothy:reads=[ntt_x8_80]
+    add v<add_15>.4s, v<input_13>.4s, v<input_14>.4s
+    sub v<sub_16>.4s, v<input_13>.4s, v<input_14>.4s
+    ldr q<input_17>, [x5, #32] // @slothy:reads=[ntt_x5_32]
+    ldr q<input_18>, [x5, #96] // @slothy:reads=[ntt_x5_96]
+    add v<add_19>.4s, v<input_17>.4s, v<input_18>.4s
+    sub v<sub_20>.4s, v<input_17>.4s, v<input_18>.4s
+    ldr q<input_21>, [x8, #32] // @slothy:reads=[ntt_x8_32]
+    ldr q<input_22>, [x8, #96] // @slothy:reads=[ntt_x8_96]
+    add v<add_23>.4s, v<input_21>.4s, v<input_22>.4s
+    sub v<sub_24>.4s, v<input_21>.4s, v<input_22>.4s
+    ldr q<input_25>, [x5, #48] // @slothy:reads=[ntt_x5_48]
+    ldr q<input_26>, [x5, #112] // @slothy:reads=[ntt_x5_112]
+    add v<add_27>.4s, v<input_25>.4s, v<input_26>.4s
+    sub v<sub_28>.4s, v<input_25>.4s, v<input_26>.4s
+    ldr q<input_29>, [x8, #48] // @slothy:reads=[ntt_x8_48]
+    ldr q<input_30>, [x8, #112] // @slothy:reads=[ntt_x8_112]
+    add v<add_31>.4s, v<input_29>.4s, v<input_30>.4s
+    sub v<sub_32>.4s, v<input_29>.4s, v<input_30>.4s
+    ldr q<input_33>, [x7, #16] // @slothy:reads=[ntt_x7_16]
+    ldr q<input_34>, [x7, #48] // @slothy:reads=[ntt_x7_48]
+    ldr q<input_55>, [x7, #64] // @slothy:reads=[ntt_x7_64]
+    add v<add_56>.4s, v<sub_12>.4s, v<sub_28>.4s
+    sub v<sub_57>.4s, v<sub_12>.4s, v<sub_28>.4s
+    add v<add_35>.4s, v<add_3>.4s, v<add_19>.4s
+    add v<add_58>.4s, v<sub_16>.4s, v<sub_32>.4s
+    sub v<sub_59>.4s, v<sub_16>.4s, v<sub_32>.4s
+    ldp w<column_word_74>, w<column_word_75>, [x7, #72] // @slothy:reads=[ntt_x7_72,ntt_x7_76]
+    umov x<quartic_pair_76>, v<sub_57>.d[0]
+    sub v<sub_36>.4s, v<add_3>.4s, v<add_19>.4s
+    srshr v<reduce_quotient_60>.4s, v<sub_4>.4s, #28
+    lsr x<quartic_pair_high_77>, x<quartic_pair_76>, #32
+    umov x<quartic_pair_78>, v<sub_57>.d[1]
+    mls v<sub_4>.4s, v<reduce_quotient_60>.4s, v28.4s
+    add v<add_37>.4s, v<add_11>.4s, v<add_27>.4s
+    lsr x<quartic_pair_high_79>, x<quartic_pair_78>, #32
+    smaddl x<rounded_product_81>, w<quartic_pair_76>, w<column_word_75>, x13
+    mul w<mul_83>, w<quartic_pair_76>, w<column_word_74>
+    mul v<column_product_61>.4s, v<sub_20>.4s, v<input_33>.s[0]
+    sub v<sub_38>.4s, v<add_11>.4s, v<add_27>.4s
+    asr x<quotient_82>, x<rounded_product_81>, #31
+    msub w<msub_84>, w<quotient_82>, w14, w<mul_83>
+    sqrdmulh v<column_quotient_62>.4s, v<sub_20>.4s, v<input_33>.s[1]
+    smaddl x<rounded_product_85>, w<quartic_pair_high_77>, w<column_word_75>, x13
+    mul v<column_product_39>.4s, v<sub_38>.4s, v<input_33>.s[0]
+    mul w<mul_87>, w<quartic_pair_high_77>, w<column_word_74>
+    asr x<quotient_86>, x<rounded_product_85>, #31
+    mls v<column_product_61>.4s, v<column_quotient_62>.4s, v28.4s
+    msub w<msub_88>, w<quotient_86>, w14, w<mul_87>
+    sqrdmulh v<column_quotient_40>.4s, v<sub_38>.4s, v<input_33>.s[1]
+    orr x<orr_89>, x<msub_84>, x<msub_88>, lsl #32
+    add v<add_63>.4s, v<sub_4>.4s, v<column_product_61>.4s
+    dup v<odd8_scalar_root_80>.2d, x<orr_89>
+    smaddl x<rounded_product_90>, w<quartic_pair_78>, w<column_word_75>, x13
+    mls v<column_product_39>.4s, v<column_quotient_40>.4s, v28.4s
+    mul w<mul_92>, w<quartic_pair_78>, w<column_word_74>
+    sub v<sub_64>.4s, v<sub_4>.4s, v<column_product_61>.4s
+    asr x<quotient_91>, x<rounded_product_90>, #31
+    msub w<msub_93>, w<quotient_91>, w14, w<mul_92>
+    add v<add_41>.4s, v<add_35>.4s, v<add_37>.4s
+    mul v<column_product_65>.4s, v<add_56>.4s, v<input_55>.s[0]
+    smaddl x<rounded_product_94>, w<quartic_pair_high_79>, w<column_word_75>, x13
+    mul w<mul_96>, w<quartic_pair_high_79>, w<column_word_74>
+    asr x<quotient_95>, x<rounded_product_94>, #31
+    sub v<sub_42>.4s, v<add_35>.4s, v<add_37>.4s
+    sqrdmulh v<column_quotient_66>.4s, v<add_56>.4s, v<input_55>.s[1]
+    msub w<msub_97>, w<quotient_95>, w14, w<mul_96>
+    orr x<orr_98>, x<msub_93>, x<msub_97>, lsl #32
+    mls v<column_product_65>.4s, v<column_quotient_66>.4s, v28.4s
+    add v<add_43>.4s, v<sub_36>.4s, v<column_product_39>.4s
+    ins v<odd8_scalar_root_80>.d[1], x<orr_98>
+    umov x<quartic_pair_99>, v<sub_59>.d[0]
+    srshr v<reduce_quotient_67>.4s, v<sub_8>.4s, #28
+    sub v<sub_44>.4s, v<sub_36>.4s, v<column_product_39>.4s
+    lsr x<quartic_pair_high_100>, x<quartic_pair_99>, #32
+    umov x<quartic_pair_101>, v<sub_59>.d[1]
+    lsr x<quartic_pair_high_102>, x<quartic_pair_101>, #32
+    mls v<sub_8>.4s, v<reduce_quotient_67>.4s, v28.4s
+    add v<add_45>.4s, v<add_7>.4s, v<add_23>.4s
+    smaddl x<rounded_product_104>, w<quartic_pair_99>, w<column_word_75>, x13
+    mul w<mul_106>, w<quartic_pair_99>, w<column_word_74>
+    mul v<column_product_68>.4s, v<sub_24>.4s, v<input_33>.s[0]
+    asr x<quotient_105>, x<rounded_product_104>, #31
+    sub v<sub_46>.4s, v<add_7>.4s, v<add_23>.4s
+    msub w<msub_107>, w<quotient_105>, w14, w<mul_106>
+    smaddl x<rounded_product_108>, w<quartic_pair_high_100>, w<column_word_75>, x13
+    sqrdmulh v<column_quotient_69>.4s, v<sub_24>.4s, v<input_33>.s[1]
+    mul w<mul_110>, w<quartic_pair_high_100>, w<column_word_74>
+    add v<add_47>.4s, v<add_15>.4s, v<add_31>.4s
+    asr x<quotient_109>, x<rounded_product_108>, #31
+    mls v<column_product_68>.4s, v<column_quotient_69>.4s, v28.4s
+    msub w<msub_111>, w<quotient_109>, w14, w<mul_110>
+    orr x<orr_112>, x<msub_107>, x<msub_111>, lsl #32
+    sub v<sub_48>.4s, v<add_15>.4s, v<add_31>.4s
+    dup v<odd8_scalar_root_103>.2d, x<orr_112>
+    add v<add_70>.4s, v<sub_8>.4s, v<column_product_68>.4s
+    smaddl x<rounded_product_113>, w<quartic_pair_101>, w<column_word_75>, x13
+    mul w<mul_115>, w<quartic_pair_101>, w<column_word_74>
+    mul v<column_product_49>.4s, v<sub_48>.4s, v<input_33>.s[0]
+    sub v<sub_71>.4s, v<sub_8>.4s, v<column_product_68>.4s
+    asr x<quotient_114>, x<rounded_product_113>, #31
+    msub w<msub_116>, w<quotient_114>, w14, w<mul_115>
+    smaddl x<rounded_product_117>, w<quartic_pair_high_102>, w<column_word_75>, x13
+    sqrdmulh v<column_quotient_50>.4s, v<sub_48>.4s, v<input_33>.s[1]
+    mul v<column_product_72>.4s, v<add_58>.4s, v<input_55>.s[0]
+    mul w<mul_119>, w<quartic_pair_high_102>, w<column_word_74>
+    asr x<quotient_118>, x<rounded_product_117>, #31
+    sqrdmulh v<column_quotient_73>.4s, v<add_58>.4s, v<input_55>.s[1]
+    mls v<column_product_49>.4s, v<column_quotient_50>.4s, v28.4s
+    msub w<msub_120>, w<quotient_118>, w14, w<mul_119>
+    orr x<orr_121>, x<msub_116>, x<msub_120>, lsl #32
+    mls v<column_product_72>.4s, v<column_quotient_73>.4s, v28.4s
+    ins v<odd8_scalar_root_103>.d[1], x<orr_121>
+    add v<add_51>.4s, v<add_45>.4s, v<add_47>.4s
+    add v<add_122>.4s, v<column_product_65>.4s, v<odd8_scalar_root_80>.4s
+    sub v<sub_123>.4s, v<column_product_65>.4s, v<odd8_scalar_root_80>.4s
+    add v<add_124>.4s, v<add_63>.4s, v<add_122>.4s
+    sub v<sub_125>.4s, v<add_63>.4s, v<add_122>.4s
+    sub v<sub_52>.4s, v<add_45>.4s, v<add_47>.4s
+    add v<add_126>.4s, v<sub_64>.4s, v<sub_123>.4s
+    sub v<sub_127>.4s, v<sub_64>.4s, v<sub_123>.4s
+    add v<add_128>.4s, v<column_product_72>.4s, v<odd8_scalar_root_103>.4s
+    sub v<sub_129>.4s, v<column_product_72>.4s, v<odd8_scalar_root_103>.4s
+    add v<add_53>.4s, v<sub_46>.4s, v<column_product_49>.4s
+    add v<add_130>.4s, v<add_70>.4s, v<add_128>.4s
+    sub v<sub_131>.4s, v<add_70>.4s, v<add_128>.4s
+    add v<add_132>.4s, v<sub_71>.4s, v<sub_129>.4s
+    sub v<sub_54>.4s, v<sub_46>.4s, v<column_product_49>.4s
+    sub v<sub_133>.4s, v<sub_71>.4s, v<sub_129>.4s
+    ldr q<input_134>, [x12] // @slothy:reads=[ntt_x12_0]
+    ldr q<input_135>, [x12, #16] // @slothy:reads=[ntt_x12_16]
+    neg v<negative_slot_136>.4s, v<sub_52>.4s
+    umov x<quartic_pair_174>, v<sub_44>.d[0]
+    trn2 v<trn2_137>.2s, v<add_51>.2s, v<negative_slot_136>.2s
+    lsr x<quartic_pair_high_175>, x<quartic_pair_174>, #32
+    zip2 v<zip2_138>.2d, v<add_51>.2d, v<negative_slot_136>.2d
+    umov x<quartic_pair_176>, v<sub_44>.d[1]
+    mul v<twist_low_two_139>.2s, v<trn2_137>.2s, v<input_134>.s[0]
+    sqrdmulh v<twist_q_two_140>.2s, v<trn2_137>.2s, v<input_134>.s[1]
+    lsr x<quartic_pair_high_177>, x<quartic_pair_176>, #32
+    mls v<twist_low_two_139>.2s, v<twist_q_two_140>.2s, v28.2s
+    umov x<quartic_pair_178>, v<sub_54>.d[0]
+    mul v<column_product_141>.4s, v<zip2_138>.4s, v<input_134>.s[0]
+    lsr x<quartic_pair_high_179>, x<quartic_pair_178>, #32
+    sqrdmulh v<column_quotient_142>.4s, v<zip2_138>.4s, v<input_134>.s[1]
+    mls v<column_product_141>.4s, v<column_quotient_142>.4s, v28.4s
+    umov x<quartic_pair_180>, v<sub_54>.d[1]
+    zip1 v<zip1_143>.4s, v<twist_low_two_139>.4s, v<twist_low_two_139>.4s
+    lsr x<quartic_pair_high_181>, x<quartic_pair_180>, #32
+    zip1 v<zip1_144>.2d, v<zip1_143>.2d, v<column_product_141>.2d
+    umov w<quartic_lane_182>, v29.s[0]
+    zip2 v<zip2_145>.2d, v<zip1_143>.2d, v<column_product_141>.2d
+    smull x<quartic_dot_184>, w<quartic_pair_174>, w<quartic_pair_high_181>
+    ext v<quartic_wrapped_146>.16b, v<zip1_144>.16b, v<add_51>.16b, #12
+    ext v<quartic_wrapped_147>.16b, v<zip1_144>.16b, v<add_51>.16b, #8
+    smaddl x<quartic_dot_acc_185>, w<quartic_pair_high_175>, w<quartic_pair_180>, x<quartic_dot_184>
+    ext v<quartic_wrapped_148>.16b, v<zip1_144>.16b, v<add_51>.16b, #4
+    smaddl x<quartic_dot_acc_186>, w<quartic_pair_176>, w<quartic_pair_high_179>, x<quartic_dot_acc_185>
+    smull v<quartic_partial_149>.2d, v<add_51>.2s, v<add_41>.s[0]
+    smaddl x<quartic_dot_acc_187>, w<quartic_pair_high_177>, w<quartic_pair_178>, x<quartic_dot_acc_186>
+    smull2 v<quartic_partial_150>.2d, v<add_51>.4s, v<add_41>.s[0]
+    smlal v<quartic_partial_149>.2d, v<quartic_wrapped_146>.2s, v<add_41>.s[1]
+    mul w<mul_188>, w<quartic_dot_acc_187>, w<quartic_lane_182>
+    smlal2 v<quartic_partial_150>.2d, v<quartic_wrapped_146>.4s, v<add_41>.s[1]
+    smsubl x<quartic_corrected_189>, w<mul_188>, w14, x<quartic_dot_acc_187>
+    smlal v<quartic_partial_149>.2d, v<quartic_wrapped_147>.2s, v<add_41>.s[2]
+    ldp w<column_word_190>, w<column_word_191>, [x12, #24] // @slothy:reads=[ntt_x12_24,ntt_x12_28]
+    smlal2 v<quartic_partial_150>.2d, v<quartic_wrapped_147>.4s, v<add_41>.s[2]
+    smaddl x<twist_rounded_192>, w<quartic_pair_high_181>, w<column_word_191>, x13
+    smlal v<quartic_partial_149>.2d, v<quartic_wrapped_148>.2s, v<add_41>.s[3]
+    smlal2 v<quartic_partial_150>.2d, v<quartic_wrapped_148>.4s, v<add_41>.s[3]
+    asr x<twist_quotient_193>, x<twist_rounded_192>, #31
+    uzp1 v<uzp1_151>.4s, v<quartic_partial_149>.4s, v<quartic_partial_150>.4s
+    mul w<mul_194>, w<quartic_pair_high_181>, w<column_word_190>
+    mul v<mul_152>.4s, v<uzp1_151>.4s, v29.4s
+    msub w<msub_195>, w<twist_quotient_193>, w14, w<mul_194>
+    smlsl v<quartic_partial_149>.2d, v<mul_152>.2s, v28.2s
+    smlsl2 v<quartic_partial_150>.2d, v<mul_152>.4s, v28.4s
+    smull x<quartic_dot_196>, w<quartic_pair_174>, w<quartic_pair_180>
+    uzp2 v<uzp2_153>.4s, v<quartic_partial_149>.4s, v<quartic_partial_150>.4s
+    smaddl x<quartic_dot_acc_197>, w<quartic_pair_high_175>, w<quartic_pair_high_179>, x<quartic_dot_196>
+    srshr v<reduce_quotient_154>.4s, v<uzp2_153>.4s, #28
+    smaddl x<quartic_dot_acc_198>, w<quartic_pair_176>, w<quartic_pair_178>, x<quartic_dot_acc_197>
+    mls v<uzp2_153>.4s, v<reduce_quotient_154>.4s, v28.4s
+    smaddl x<quartic_dot_acc_199>, w<quartic_pair_high_177>, w<msub_195>, x<quartic_dot_acc_198>
+    ext v<quartic_wrapped_155>.16b, v<zip2_145>.16b, v<sub_52>.16b, #12
+    ext v<quartic_wrapped_156>.16b, v<zip2_145>.16b, v<sub_52>.16b, #8
+    mul w<mul_200>, w<quartic_dot_acc_199>, w<quartic_lane_182>
+    ext v<quartic_wrapped_157>.16b, v<zip2_145>.16b, v<sub_52>.16b, #4
+    smsubl x<quartic_corrected_201>, w<mul_200>, w14, x<quartic_dot_acc_199>
+    smull v<quartic_partial_158>.2d, v<sub_52>.2s, v<sub_42>.s[0]
+    bfxil x<quartic_corrected_189>, x<quartic_corrected_201>, #32, #32
+    smull2 v<quartic_partial_159>.2d, v<sub_52>.4s, v<sub_42>.s[0]
+    smlal v<quartic_partial_158>.2d, v<quartic_wrapped_155>.2s, v<sub_42>.s[1]
+    dup v<scalar_quartic_183>.2d, x<quartic_corrected_189>
+    smlal2 v<quartic_partial_159>.2d, v<quartic_wrapped_155>.4s, v<sub_42>.s[1]
+    ldp w<column_word_202>, w<column_word_203>, [x12, #24] // @slothy:reads=[ntt_x12_24,ntt_x12_28]
+    smlal v<quartic_partial_158>.2d, v<quartic_wrapped_156>.2s, v<sub_42>.s[2]
+    smaddl x<twist_rounded_204>, w<quartic_pair_180>, w<column_word_203>, x13
+    smlal2 v<quartic_partial_159>.2d, v<quartic_wrapped_156>.4s, v<sub_42>.s[2]
+    asr x<twist_quotient_205>, x<twist_rounded_204>, #31
+    smlal v<quartic_partial_158>.2d, v<quartic_wrapped_157>.2s, v<sub_42>.s[3]
+    smlal2 v<quartic_partial_159>.2d, v<quartic_wrapped_157>.4s, v<sub_42>.s[3]
+    mul w<mul_206>, w<quartic_pair_180>, w<column_word_202>
+    uzp1 v<uzp1_160>.4s, v<quartic_partial_158>.4s, v<quartic_partial_159>.4s
+    msub w<msub_207>, w<twist_quotient_205>, w14, w<mul_206>
+    mul v<mul_161>.4s, v<uzp1_160>.4s, v29.4s
+    smull x<quartic_dot_208>, w<quartic_pair_174>, w<quartic_pair_high_179>
+    smlsl v<quartic_partial_158>.2d, v<mul_161>.2s, v28.2s
+    smlsl2 v<quartic_partial_159>.2d, v<mul_161>.4s, v28.4s
+    smaddl x<quartic_dot_acc_209>, w<quartic_pair_high_175>, w<quartic_pair_178>, x<quartic_dot_208>
+    uzp2 v<uzp2_162>.4s, v<quartic_partial_158>.4s, v<quartic_partial_159>.4s
+    smaddl x<quartic_dot_acc_210>, w<quartic_pair_176>, w<msub_195>, x<quartic_dot_acc_209>
+    srshr v<reduce_quotient_163>.4s, v<uzp2_162>.4s, #28
+    smaddl x<quartic_dot_acc_211>, w<quartic_pair_high_177>, w<msub_207>, x<quartic_dot_acc_210>
+    mls v<uzp2_162>.4s, v<reduce_quotient_163>.4s, v28.4s
+    mul w<mul_212>, w<quartic_dot_acc_211>, w<quartic_lane_182>
+    mul v<column_product_164>.4s, v<add_53>.4s, v<input_135>.s[0]
+    sqrdmulh v<column_quotient_165>.4s, v<add_53>.4s, v<input_135>.s[1]
+    smsubl x<quartic_corrected_213>, w<mul_212>, w14, x<quartic_dot_acc_211>
+    mls v<column_product_164>.4s, v<column_quotient_165>.4s, v28.4s
+    ldp w<column_word_214>, w<column_word_215>, [x12, #24] // @slothy:reads=[ntt_x12_24,ntt_x12_28]
+    smull v<quartic_accumulator_166>.2d, v<add_53>.2s, v<add_43>.s[0]
+    smaddl x<twist_rounded_216>, w<quartic_pair_high_179>, w<column_word_215>, x13
+    smull2 v<quartic_accumulator_167>.2d, v<add_53>.4s, v<add_43>.s[0]
+    ext v<quartic_wrapped_168>.16b, v<column_product_164>.16b, v<add_53>.16b, #12
+    asr x<twist_quotient_217>, x<twist_rounded_216>, #31
+    smlal v<quartic_accumulator_166>.2d, v<quartic_wrapped_168>.2s, v<add_43>.s[1]
+    mul w<mul_218>, w<quartic_pair_high_179>, w<column_word_214>
+    smlal2 v<quartic_accumulator_167>.2d, v<quartic_wrapped_168>.4s, v<add_43>.s[1]
+    msub w<msub_219>, w<twist_quotient_217>, w14, w<mul_218>
+    ext v<quartic_wrapped_169>.16b, v<column_product_164>.16b, v<add_53>.16b, #8
+    smull x<quartic_dot_220>, w<quartic_pair_174>, w<quartic_pair_178>
+    smlal v<quartic_accumulator_166>.2d, v<quartic_wrapped_169>.2s, v<add_43>.s[2]
+    smlal2 v<quartic_accumulator_167>.2d, v<quartic_wrapped_169>.4s, v<add_43>.s[2]
+    smaddl x<quartic_dot_acc_221>, w<quartic_pair_high_175>, w<msub_195>, x<quartic_dot_220>
+    ext v<quartic_wrapped_170>.16b, v<column_product_164>.16b, v<add_53>.16b, #4
+    smaddl x<quartic_dot_acc_222>, w<quartic_pair_176>, w<msub_207>, x<quartic_dot_acc_221>
+    smlal v<quartic_accumulator_166>.2d, v<quartic_wrapped_170>.2s, v<add_43>.s[3]
+    smaddl x<quartic_dot_acc_223>, w<quartic_pair_high_177>, w<msub_219>, x<quartic_dot_acc_222>
+    smlal2 v<quartic_accumulator_167>.2d, v<quartic_wrapped_170>.4s, v<add_43>.s[3]
+    uzp1 v<uzp1_171>.4s, v<quartic_accumulator_166>.4s, v<quartic_accumulator_167>.4s
+    mul w<mul_224>, w<quartic_dot_acc_223>, w<quartic_lane_182>
+    mul v<mul_172>.4s, v<uzp1_171>.4s, v29.4s
+    smsubl x<quartic_corrected_225>, w<mul_224>, w14, x<quartic_dot_acc_223>
+    smlsl v<quartic_accumulator_166>.2d, v<mul_172>.2s, v28.2s
+    bfxil x<quartic_corrected_213>, x<quartic_corrected_225>, #32, #32
+    smlsl2 v<quartic_accumulator_167>.2d, v<mul_172>.4s, v28.4s
+    uzp2 v<uzp2_173>.4s, v<quartic_accumulator_166>.4s, v<quartic_accumulator_167>.4s
+    ins v<scalar_quartic_183>.d[0], x<quartic_corrected_213>
+    add v<add_226>.4s, v<uzp2_153>.4s, v<uzp2_162>.4s
+    sub v<sub_227>.4s, v<uzp2_153>.4s, v<uzp2_162>.4s
+    add v<add_228>.4s, v<uzp2_173>.4s, v<scalar_quartic_183>.4s
+    sub v<sub_229>.4s, v<uzp2_173>.4s, v<scalar_quartic_183>.4s
+    add v<add_230>.4s, v<add_226>.4s, v<add_228>.4s
+    sub v<sub_231>.4s, v<add_226>.4s, v<add_228>.4s
+    mul v<column_product_232>.4s, v<sub_229>.4s, v<input_34>.s[0]
+    sqrdmulh v<column_quotient_233>.4s, v<sub_229>.4s, v<input_34>.s[1]
+    mls v<column_product_232>.4s, v<column_quotient_233>.4s, v28.4s
+    add v<add_234>.4s, v<sub_227>.4s, v<column_product_232>.4s
+    sub v<sub_235>.4s, v<sub_227>.4s, v<column_product_232>.4s
+    ldr q<input_236>, [x12, #32] // @slothy:reads=[ntt_x12_32]
+    ldr q<input_237>, [x12, #48] // @slothy:reads=[ntt_x12_48]
+    neg v<negative_slot_238>.4s, v<sub_131>.4s
+    umov x<quartic_pair_275>, v<sub_127>.d[0]
+    trn2 v<trn2_239>.2s, v<add_130>.2s, v<negative_slot_238>.2s
+    lsr x<quartic_pair_high_276>, x<quartic_pair_275>, #32
+    zip2 v<zip2_240>.2d, v<add_130>.2d, v<negative_slot_238>.2d
+    umov x<quartic_pair_277>, v<sub_127>.d[1]
+    mul v<twist_low_two_241>.2s, v<trn2_239>.2s, v<input_236>.s[0]
+    lsr x<quartic_pair_high_278>, x<quartic_pair_277>, #32
+    sqrdmulh v<twist_q_two_242>.2s, v<trn2_239>.2s, v<input_236>.s[1]
+    umov x<quartic_pair_279>, v<sub_133>.d[0]
+    mls v<twist_low_two_241>.2s, v<twist_q_two_242>.2s, v28.2s
+    lsr x<quartic_pair_high_280>, x<quartic_pair_279>, #32
+    mul v<column_product_243>.4s, v<zip2_240>.4s, v<input_236>.s[0]
+    umov x<quartic_pair_281>, v<sub_133>.d[1]
+    sqrdmulh v<column_quotient_244>.4s, v<zip2_240>.4s, v<input_236>.s[1]
+    mls v<column_product_243>.4s, v<column_quotient_244>.4s, v28.4s
+    lsr x<quartic_pair_high_282>, x<quartic_pair_281>, #32
+    zip1 v<zip1_245>.4s, v<twist_low_two_241>.4s, v<twist_low_two_241>.4s
+    umov w<quartic_lane_283>, v29.s[0]
+    zip1 v<zip1_246>.2d, v<zip1_245>.2d, v<column_product_243>.2d
+    neg x<negative_modulus_284>, x14
+    zip2 v<zip2_247>.2d, v<zip1_245>.2d, v<column_product_243>.2d
+    smull x<quartic_dot_286>, w<quartic_pair_275>, w<quartic_pair_high_282>
+    ext v<quartic_wrapped_248>.16b, v<zip1_246>.16b, v<add_130>.16b, #12
+    smaddl x<quartic_dot_acc_287>, w<quartic_pair_high_276>, w<quartic_pair_281>, x<quartic_dot_286>
+    ext v<quartic_wrapped_249>.16b, v<zip1_246>.16b, v<add_130>.16b, #8
+    smaddl x<quartic_dot_acc_288>, w<quartic_pair_277>, w<quartic_pair_high_280>, x<quartic_dot_acc_287>
+    ext v<quartic_wrapped_250>.16b, v<zip1_246>.16b, v<add_130>.16b, #4
+    smaddl x<quartic_dot_acc_289>, w<quartic_pair_high_278>, w<quartic_pair_279>, x<quartic_dot_acc_288>
+    smull v<quartic_partial_251>.2d, v<add_130>.2s, v<add_124>.s[0]
+    smull2 v<quartic_partial_252>.2d, v<add_130>.4s, v<add_124>.s[0]
+    mul w<mul_290>, w<quartic_dot_acc_289>, w<quartic_lane_283>
+    smlal v<quartic_partial_251>.2d, v<quartic_wrapped_248>.2s, v<add_124>.s[1]
+    smaddl x<quartic_corrected_291>, w<mul_290>, w<negative_modulus_284>, x<quartic_dot_acc_289>
+    smlal2 v<quartic_partial_252>.2d, v<quartic_wrapped_248>.4s, v<add_124>.s[1]
+    asr x<quartic_high_292>, x<quartic_corrected_291>, #32
+    smlal v<quartic_partial_251>.2d, v<quartic_wrapped_249>.2s, v<add_124>.s[2]
+    dup v<scalar_quartic_285>.4s, w<quartic_high_292>
+    smlal2 v<quartic_partial_252>.2d, v<quartic_wrapped_249>.4s, v<add_124>.s[2]
+    ldp w<column_word_293>, w<column_word_294>, [x12, #56] // @slothy:reads=[ntt_x12_56,ntt_x12_60]
+    smlal v<quartic_partial_251>.2d, v<quartic_wrapped_250>.2s, v<add_124>.s[3]
+    smaddl x<twist_rounded_295>, w<quartic_pair_high_282>, w<column_word_294>, x13
+    smlal2 v<quartic_partial_252>.2d, v<quartic_wrapped_250>.4s, v<add_124>.s[3]
+    asr x<twist_quotient_296>, x<twist_rounded_295>, #31
+    uzp1 v<uzp1_253>.4s, v<quartic_partial_251>.4s, v<quartic_partial_252>.4s
+    mul v<mul_254>.4s, v<uzp1_253>.4s, v29.4s
+    mul w<mul_297>, w<quartic_pair_high_282>, w<column_word_293>
+    smlsl v<quartic_partial_251>.2d, v<mul_254>.2s, v28.2s
+    msub w<msub_298>, w<twist_quotient_296>, w14, w<mul_297>
+    smlsl2 v<quartic_partial_252>.2d, v<mul_254>.4s, v28.4s
+    smull x<quartic_dot_299>, w<quartic_pair_275>, w<quartic_pair_281>
+    uzp2 v<uzp2_255>.4s, v<quartic_partial_251>.4s, v<quartic_partial_252>.4s
+    smaddl x<quartic_dot_acc_300>, w<quartic_pair_high_276>, w<quartic_pair_high_280>, x<quartic_dot_299>
+    srshr v<reduce_quotient_256>.4s, v<uzp2_255>.4s, #28
+    smaddl x<quartic_dot_acc_301>, w<quartic_pair_277>, w<quartic_pair_279>, x<quartic_dot_acc_300>
+    mls v<uzp2_255>.4s, v<reduce_quotient_256>.4s, v28.4s
+    smaddl x<quartic_dot_acc_302>, w<quartic_pair_high_278>, w<msub_298>, x<quartic_dot_acc_301>
+    ext v<quartic_wrapped_257>.16b, v<zip2_247>.16b, v<sub_131>.16b, #12
+    mul w<mul_303>, w<quartic_dot_acc_302>, w<quartic_lane_283>
+    ext v<quartic_wrapped_258>.16b, v<zip2_247>.16b, v<sub_131>.16b, #8
+    ext v<quartic_wrapped_259>.16b, v<zip2_247>.16b, v<sub_131>.16b, #4
+    smaddl x<quartic_corrected_304>, w<mul_303>, w<negative_modulus_284>, x<quartic_dot_acc_302>
+    smull v<quartic_partial_260>.2d, v<sub_131>.2s, v<sub_125>.s[0]
+    asr x<quartic_high_305>, x<quartic_corrected_304>, #32
+    smull2 v<quartic_partial_261>.2d, v<sub_131>.4s, v<sub_125>.s[0]
+    ins v<scalar_quartic_285>.s[2], w<quartic_high_305>
+    smlal v<quartic_partial_260>.2d, v<quartic_wrapped_257>.2s, v<sub_125>.s[1]
+    ldp w<column_word_306>, w<column_word_307>, [x12, #56] // @slothy:reads=[ntt_x12_56,ntt_x12_60]
+    smlal2 v<quartic_partial_261>.2d, v<quartic_wrapped_257>.4s, v<sub_125>.s[1]
+    smaddl x<twist_rounded_308>, w<quartic_pair_281>, w<column_word_307>, x13
+    smlal v<quartic_partial_260>.2d, v<quartic_wrapped_258>.2s, v<sub_125>.s[2]
+    asr x<twist_quotient_309>, x<twist_rounded_308>, #31
+    smlal2 v<quartic_partial_261>.2d, v<quartic_wrapped_258>.4s, v<sub_125>.s[2]
+    mul w<mul_310>, w<quartic_pair_281>, w<column_word_306>
+    smlal v<quartic_partial_260>.2d, v<quartic_wrapped_259>.2s, v<sub_125>.s[3]
+    smlal2 v<quartic_partial_261>.2d, v<quartic_wrapped_259>.4s, v<sub_125>.s[3]
+    msub w<msub_311>, w<twist_quotient_309>, w14, w<mul_310>
+    uzp1 v<uzp1_262>.4s, v<quartic_partial_260>.4s, v<quartic_partial_261>.4s
+    smull x<quartic_dot_312>, w<quartic_pair_275>, w<quartic_pair_high_280>
+    mul v<mul_263>.4s, v<uzp1_262>.4s, v29.4s
+    smaddl x<quartic_dot_acc_313>, w<quartic_pair_high_276>, w<quartic_pair_279>, x<quartic_dot_312>
+    smlsl v<quartic_partial_260>.2d, v<mul_263>.2s, v28.2s
+    smaddl x<quartic_dot_acc_314>, w<quartic_pair_277>, w<msub_298>, x<quartic_dot_acc_313>
+    smlsl2 v<quartic_partial_261>.2d, v<mul_263>.4s, v28.4s
+    smaddl x<quartic_dot_acc_315>, w<quartic_pair_high_278>, w<msub_311>, x<quartic_dot_acc_314>
+    uzp2 v<uzp2_264>.4s, v<quartic_partial_260>.4s, v<quartic_partial_261>.4s
+    mul w<mul_316>, w<quartic_dot_acc_315>, w<quartic_lane_283>
+    mul v<column_product_265>.4s, v<add_132>.4s, v<input_237>.s[0]
+    smaddl x<quartic_corrected_317>, w<mul_316>, w<negative_modulus_284>, x<quartic_dot_acc_315>
+    sqrdmulh v<column_quotient_266>.4s, v<add_132>.4s, v<input_237>.s[1]
+    mls v<column_product_265>.4s, v<column_quotient_266>.4s, v28.4s
+    asr x<quartic_high_318>, x<quartic_corrected_317>, #32
+    smull v<quartic_accumulator_267>.2d, v<add_132>.2s, v<add_126>.s[0]
+    ins v<scalar_quartic_285>.s[1], w<quartic_high_318>
+    smull2 v<quartic_accumulator_268>.2d, v<add_132>.4s, v<add_126>.s[0]
+    ldp w<column_word_319>, w<column_word_320>, [x12, #56] // @slothy:reads=[ntt_x12_56,ntt_x12_60]
+    ext v<quartic_wrapped_269>.16b, v<column_product_265>.16b, v<add_132>.16b, #12
+    smaddl x<twist_rounded_321>, w<quartic_pair_high_280>, w<column_word_320>, x13
+    smlal v<quartic_accumulator_267>.2d, v<quartic_wrapped_269>.2s, v<add_126>.s[1]
+    asr x<twist_quotient_322>, x<twist_rounded_321>, #31
+    smlal2 v<quartic_accumulator_268>.2d, v<quartic_wrapped_269>.4s, v<add_126>.s[1]
+    mul w<mul_323>, w<quartic_pair_high_280>, w<column_word_319>
+    ext v<quartic_wrapped_270>.16b, v<column_product_265>.16b, v<add_132>.16b, #8
+    msub w<msub_324>, w<twist_quotient_322>, w14, w<mul_323>
+    smlal v<quartic_accumulator_267>.2d, v<quartic_wrapped_270>.2s, v<add_126>.s[2]
+    smlal2 v<quartic_accumulator_268>.2d, v<quartic_wrapped_270>.4s, v<add_126>.s[2]
+    smull x<quartic_dot_325>, w<quartic_pair_275>, w<quartic_pair_279>
+    ext v<quartic_wrapped_271>.16b, v<column_product_265>.16b, v<add_132>.16b, #4
+    smaddl x<quartic_dot_acc_326>, w<quartic_pair_high_276>, w<msub_298>, x<quartic_dot_325>
+    smlal v<quartic_accumulator_267>.2d, v<quartic_wrapped_271>.2s, v<add_126>.s[3]
+    smaddl x<quartic_dot_acc_327>, w<quartic_pair_277>, w<msub_311>, x<quartic_dot_acc_326>
+    smlal2 v<quartic_accumulator_268>.2d, v<quartic_wrapped_271>.4s, v<add_126>.s[3]
+    smaddl x<quartic_dot_acc_328>, w<quartic_pair_high_278>, w<msub_324>, x<quartic_dot_acc_327>
+    uzp1 v<uzp1_272>.4s, v<quartic_accumulator_267>.4s, v<quartic_accumulator_268>.4s
+    mul w<mul_329>, w<quartic_dot_acc_328>, w<quartic_lane_283>
+    mul v<mul_273>.4s, v<uzp1_272>.4s, v29.4s
+    smaddl x<quartic_corrected_330>, w<mul_329>, w<negative_modulus_284>, x<quartic_dot_acc_328>
+    smlsl v<quartic_accumulator_267>.2d, v<mul_273>.2s, v28.2s
+    asr x<quartic_high_331>, x<quartic_corrected_330>, #32
+    smlsl2 v<quartic_accumulator_268>.2d, v<mul_273>.4s, v28.4s
+    uzp2 v<uzp2_274>.4s, v<quartic_accumulator_267>.4s, v<quartic_accumulator_268>.4s
+    ins v<scalar_quartic_285>.s[0], w<quartic_high_331>
+    add v<add_332>.4s, v<uzp2_255>.4s, v<uzp2_264>.4s
+    sub v<sub_333>.4s, v<uzp2_255>.4s, v<uzp2_264>.4s
+    add v<add_334>.4s, v<uzp2_274>.4s, v<scalar_quartic_285>.4s
+    sub v<sub_335>.4s, v<uzp2_274>.4s, v<scalar_quartic_285>.4s
+    add v<add_336>.4s, v<add_332>.4s, v<add_334>.4s
+    sub v<sub_337>.4s, v<add_332>.4s, v<add_334>.4s
+    mul v<column_product_338>.4s, v<sub_335>.4s, v<input_34>.s[0]
+    sqrdmulh v<column_quotient_339>.4s, v<sub_335>.4s, v<input_34>.s[1]
+    mls v<column_product_338>.4s, v<column_quotient_339>.4s, v28.4s
+    add v<add_340>.4s, v<sub_333>.4s, v<column_product_338>.4s
+    sub v<sub_341>.4s, v<sub_333>.4s, v<column_product_338>.4s
+    ldp w<column_word_354>, w<column_word_355>, [x7, #56] // @slothy:reads=[ntt_x7_56,ntt_x7_60]
+    ldr q<input_342>, [x7, #32] // @slothy:reads=[ntt_x7_32]
+    umov x<quartic_pair_356>, v<sub_235>.d[0]
+    lsr x<quartic_pair_high_357>, x<quartic_pair_356>, #32
+    srshr v<reduce_quotient_343>.4s, v<add_336>.4s, #28
+    umov x<quartic_pair_358>, v<sub_235>.d[1]
+    lsr x<quartic_pair_high_359>, x<quartic_pair_358>, #32
+    mls v<add_336>.4s, v<reduce_quotient_343>.4s, v28.4s
+    umov x<quartic_pair_360>, v<sub_341>.d[0]
+    lsr x<quartic_pair_high_361>, x<quartic_pair_360>, #32
+    add v<add_344>.4s, v<add_230>.4s, v<add_336>.4s
+    umov x<quartic_pair_362>, v<sub_341>.d[1]
+    sub v<sub_345>.4s, v<add_230>.4s, v<add_336>.4s
+    lsr x<quartic_pair_high_363>, x<quartic_pair_362>, #32
+    smaddl x<rounded_product_364>, w<quartic_pair_360>, w<column_word_355>, x13
+    str q<add_344>, [x5] // @slothy:writes=[ntt_x5_0]
+    mul w<mul_366>, w<quartic_pair_360>, w<column_word_354>
+    asr x<quotient_365>, x<rounded_product_364>, #31
+    str q<sub_345>, [x5, #64] // @slothy:writes=[ntt_x5_64]
+    msub w<msub_367>, w<quotient_365>, w14, w<mul_366>
+    add w<add_368>, w<quartic_pair_356>, w<msub_367>
+    mul v<column_product_346>.4s, v<add_340>.4s, v<input_342>.s[2]
+    sub w<sub_369>, w<quartic_pair_356>, w<msub_367>
+    sqrdmulh v<column_quotient_347>.4s, v<add_340>.4s, v<input_342>.s[3]
+    smaddl x<rounded_product_370>, w<quartic_pair_high_361>, w<column_word_355>, x13
+    mul w<mul_372>, w<quartic_pair_high_361>, w<column_word_354>
+    mls v<column_product_346>.4s, v<column_quotient_347>.4s, v28.4s
+    asr x<quotient_371>, x<rounded_product_370>, #31
+    msub w<msub_373>, w<quotient_371>, w14, w<mul_372>
+    add v<add_348>.4s, v<add_234>.4s, v<column_product_346>.4s
+    add w<add_374>, w<quartic_pair_high_357>, w<msub_373>
+    sub w<sub_375>, w<quartic_pair_high_357>, w<msub_373>
+    sub v<sub_349>.4s, v<add_234>.4s, v<column_product_346>.4s
+    stp w<add_368>, w<add_374>, [x5, #48] // @slothy:writes=[ntt_x5_48,ntt_x5_52]
+    str q<add_348>, [x5, #16] // @slothy:writes=[ntt_x5_16]
+    stp w<sub_369>, w<sub_375>, [x5, #112] // @slothy:writes=[ntt_x5_112,ntt_x5_116]
+    smaddl x<rounded_product_376>, w<quartic_pair_362>, w<column_word_355>, x13
+    str q<sub_349>, [x5, #80] // @slothy:writes=[ntt_x5_80]
+    mul w<mul_378>, w<quartic_pair_362>, w<column_word_354>
+    asr x<quotient_377>, x<rounded_product_376>, #31
+    mul v<column_product_350>.4s, v<sub_337>.4s, v<input_34>.s[0]
+    msub w<msub_379>, w<quotient_377>, w14, w<mul_378>
+    add w<add_380>, w<quartic_pair_358>, w<msub_379>
+    sqrdmulh v<column_quotient_351>.4s, v<sub_337>.4s, v<input_34>.s[1]
+    sub w<sub_381>, w<quartic_pair_358>, w<msub_379>
+    mls v<column_product_350>.4s, v<column_quotient_351>.4s, v28.4s
+    smaddl x<rounded_product_382>, w<quartic_pair_high_363>, w<column_word_355>, x13
+    mul w<mul_384>, w<quartic_pair_high_363>, w<column_word_354>
+    add v<add_352>.4s, v<sub_231>.4s, v<column_product_350>.4s
+    asr x<quotient_383>, x<rounded_product_382>, #31
+    msub w<msub_385>, w<quotient_383>, w14, w<mul_384>
+    sub v<sub_353>.4s, v<sub_231>.4s, v<column_product_350>.4s
+    add w<add_386>, w<quartic_pair_high_359>, w<msub_385>
+    sub w<sub_387>, w<quartic_pair_high_359>, w<msub_385>
+    str q<add_352>, [x5, #32] // @slothy:writes=[ntt_x5_32]
+    stp w<add_380>, w<add_386>, [x5, #56] // @slothy:writes=[ntt_x5_56,ntt_x5_60]
+    str q<sub_353>, [x5, #96] // @slothy:writes=[ntt_x5_96]
+    stp w<sub_381>, w<sub_387>, [x5, #120] // @slothy:writes=[ntt_x5_120,ntt_x5_124]
+slothy_zone17_end:
+    add x5, x5, #128
+    add x8, x8, #128
+    add x12, x12, #64
+    subs x9, x9, #1
+    b.ne .Lwntt_spectral_radix8_2
+    ret
+.Lwntt_spectral_radix8_3:
+
+    // Overlap the even transform with three rotations for the odd frequencies.
+slothy_zone18_begin:
+    ldr q<input_1>, [x5] // @slothy:reads=[ntt_x5_0]
+    ldr q<input_2>, [x5, #64] // @slothy:reads=[ntt_x5_64]
+    add v<add_3>.4s, v<input_1>.4s, v<input_2>.4s
+    sub v<sub_4>.4s, v<input_1>.4s, v<input_2>.4s
+    ldr q<input_5>, [x8] // @slothy:reads=[ntt_x8_0]
+    ldr q<input_6>, [x8, #64] // @slothy:reads=[ntt_x8_64]
+    add v<add_7>.4s, v<input_5>.4s, v<input_6>.4s
+    sub v<sub_8>.4s, v<input_5>.4s, v<input_6>.4s
+    ldr q<input_9>, [x5, #16] // @slothy:reads=[ntt_x5_16]
+    ldr q<input_10>, [x5, #80] // @slothy:reads=[ntt_x5_80]
+    add v<add_11>.4s, v<input_9>.4s, v<input_10>.4s
+    sub v<sub_12>.4s, v<input_9>.4s, v<input_10>.4s
+    ldr q<input_13>, [x8, #16] // @slothy:reads=[ntt_x8_16]
+    ldr q<input_14>, [x8, #80] // @slothy:reads=[ntt_x8_80]
+    add v<add_15>.4s, v<input_13>.4s, v<input_14>.4s
+    sub v<sub_16>.4s, v<input_13>.4s, v<input_14>.4s
+    ldr q<input_17>, [x5, #32] // @slothy:reads=[ntt_x5_32]
+    ldr q<input_18>, [x5, #96] // @slothy:reads=[ntt_x5_96]
+    add v<add_19>.4s, v<input_17>.4s, v<input_18>.4s
+    sub v<sub_20>.4s, v<input_17>.4s, v<input_18>.4s
+    ldr q<input_21>, [x8, #32] // @slothy:reads=[ntt_x8_32]
+    ldr q<input_22>, [x8, #96] // @slothy:reads=[ntt_x8_96]
+    add v<add_23>.4s, v<input_21>.4s, v<input_22>.4s
+    sub v<sub_24>.4s, v<input_21>.4s, v<input_22>.4s
+    ldr q<input_25>, [x5, #48] // @slothy:reads=[ntt_x5_48]
+    ldr q<input_26>, [x5, #112] // @slothy:reads=[ntt_x5_112]
+    add v<add_27>.4s, v<input_25>.4s, v<input_26>.4s
+    sub v<sub_28>.4s, v<input_25>.4s, v<input_26>.4s
+    ldr q<input_29>, [x8, #48] // @slothy:reads=[ntt_x8_48]
+    ldr q<input_30>, [x8, #112] // @slothy:reads=[ntt_x8_112]
+    add v<add_31>.4s, v<input_29>.4s, v<input_30>.4s
+    sub v<sub_32>.4s, v<input_29>.4s, v<input_30>.4s
+    ldr q<input_33>, [x7, #16] // @slothy:reads=[ntt_x7_16]
+    ldr q<input_34>, [x7, #48] // @slothy:reads=[ntt_x7_48]
+    ldr q<input_55>, [x7, #64] // @slothy:reads=[ntt_x7_64]
+    add v<add_56>.4s, v<sub_12>.4s, v<sub_28>.4s
+    sub v<sub_57>.4s, v<sub_12>.4s, v<sub_28>.4s
+    add v<add_35>.4s, v<add_3>.4s, v<add_19>.4s
+    add v<add_58>.4s, v<sub_16>.4s, v<sub_32>.4s
+    sub v<sub_59>.4s, v<sub_16>.4s, v<sub_32>.4s
+    ldp w<column_word_74>, w<column_word_75>, [x7, #72] // @slothy:reads=[ntt_x7_72,ntt_x7_76]
+    umov x<quartic_pair_76>, v<sub_57>.d[0]
+    sub v<sub_36>.4s, v<add_3>.4s, v<add_19>.4s
+    srshr v<reduce_quotient_60>.4s, v<sub_4>.4s, #28
+    lsr x<quartic_pair_high_77>, x<quartic_pair_76>, #32
+    umov x<quartic_pair_78>, v<sub_57>.d[1]
+    mls v<sub_4>.4s, v<reduce_quotient_60>.4s, v28.4s
+    add v<add_37>.4s, v<add_11>.4s, v<add_27>.4s
+    lsr x<quartic_pair_high_79>, x<quartic_pair_78>, #32
+    smaddl x<rounded_product_81>, w<quartic_pair_76>, w<column_word_75>, x13
+    mul w<mul_83>, w<quartic_pair_76>, w<column_word_74>
+    mul v<column_product_61>.4s, v<sub_20>.4s, v<input_33>.s[0]
+    sub v<sub_38>.4s, v<add_11>.4s, v<add_27>.4s
+    asr x<quotient_82>, x<rounded_product_81>, #31
+    msub w<msub_84>, w<quotient_82>, w14, w<mul_83>
+    sqrdmulh v<column_quotient_62>.4s, v<sub_20>.4s, v<input_33>.s[1]
+    smaddl x<rounded_product_85>, w<quartic_pair_high_77>, w<column_word_75>, x13
+    mul v<column_product_39>.4s, v<sub_38>.4s, v<input_33>.s[0]
+    mul w<mul_87>, w<quartic_pair_high_77>, w<column_word_74>
+    asr x<quotient_86>, x<rounded_product_85>, #31
+    mls v<column_product_61>.4s, v<column_quotient_62>.4s, v28.4s
+    msub w<msub_88>, w<quotient_86>, w14, w<mul_87>
+    sqrdmulh v<column_quotient_40>.4s, v<sub_38>.4s, v<input_33>.s[1]
+    orr x<orr_89>, x<msub_84>, x<msub_88>, lsl #32
+    add v<add_63>.4s, v<sub_4>.4s, v<column_product_61>.4s
+    dup v<odd8_scalar_root_80>.2d, x<orr_89>
+    smaddl x<rounded_product_90>, w<quartic_pair_78>, w<column_word_75>, x13
+    mls v<column_product_39>.4s, v<column_quotient_40>.4s, v28.4s
+    mul w<mul_92>, w<quartic_pair_78>, w<column_word_74>
+    sub v<sub_64>.4s, v<sub_4>.4s, v<column_product_61>.4s
+    asr x<quotient_91>, x<rounded_product_90>, #31
+    msub w<msub_93>, w<quotient_91>, w14, w<mul_92>
+    add v<add_41>.4s, v<add_35>.4s, v<add_37>.4s
+    mul v<column_product_65>.4s, v<add_56>.4s, v<input_55>.s[0]
+    smaddl x<rounded_product_94>, w<quartic_pair_high_79>, w<column_word_75>, x13
+    mul w<mul_96>, w<quartic_pair_high_79>, w<column_word_74>
+    asr x<quotient_95>, x<rounded_product_94>, #31
+    sub v<sub_42>.4s, v<add_35>.4s, v<add_37>.4s
+    sqrdmulh v<column_quotient_66>.4s, v<add_56>.4s, v<input_55>.s[1]
+    msub w<msub_97>, w<quotient_95>, w14, w<mul_96>
+    orr x<orr_98>, x<msub_93>, x<msub_97>, lsl #32
+    mls v<column_product_65>.4s, v<column_quotient_66>.4s, v28.4s
+    add v<add_43>.4s, v<sub_36>.4s, v<column_product_39>.4s
+    ins v<odd8_scalar_root_80>.d[1], x<orr_98>
+    umov x<quartic_pair_99>, v<sub_59>.d[0]
+    srshr v<reduce_quotient_67>.4s, v<sub_8>.4s, #28
+    sub v<sub_44>.4s, v<sub_36>.4s, v<column_product_39>.4s
+    lsr x<quartic_pair_high_100>, x<quartic_pair_99>, #32
+    umov x<quartic_pair_101>, v<sub_59>.d[1]
+    lsr x<quartic_pair_high_102>, x<quartic_pair_101>, #32
+    mls v<sub_8>.4s, v<reduce_quotient_67>.4s, v28.4s
+    add v<add_45>.4s, v<add_7>.4s, v<add_23>.4s
+    smaddl x<rounded_product_104>, w<quartic_pair_99>, w<column_word_75>, x13
+    mul w<mul_106>, w<quartic_pair_99>, w<column_word_74>
+    mul v<column_product_68>.4s, v<sub_24>.4s, v<input_33>.s[0]
+    asr x<quotient_105>, x<rounded_product_104>, #31
+    sub v<sub_46>.4s, v<add_7>.4s, v<add_23>.4s
+    msub w<msub_107>, w<quotient_105>, w14, w<mul_106>
+    smaddl x<rounded_product_108>, w<quartic_pair_high_100>, w<column_word_75>, x13
+    sqrdmulh v<column_quotient_69>.4s, v<sub_24>.4s, v<input_33>.s[1]
+    mul w<mul_110>, w<quartic_pair_high_100>, w<column_word_74>
+    add v<add_47>.4s, v<add_15>.4s, v<add_31>.4s
+    asr x<quotient_109>, x<rounded_product_108>, #31
+    mls v<column_product_68>.4s, v<column_quotient_69>.4s, v28.4s
+    msub w<msub_111>, w<quotient_109>, w14, w<mul_110>
+    orr x<orr_112>, x<msub_107>, x<msub_111>, lsl #32
+    sub v<sub_48>.4s, v<add_15>.4s, v<add_31>.4s
+    dup v<odd8_scalar_root_103>.2d, x<orr_112>
+    add v<add_70>.4s, v<sub_8>.4s, v<column_product_68>.4s
+    smaddl x<rounded_product_113>, w<quartic_pair_101>, w<column_word_75>, x13
+    mul w<mul_115>, w<quartic_pair_101>, w<column_word_74>
+    mul v<column_product_49>.4s, v<sub_48>.4s, v<input_33>.s[0]
+    sub v<sub_71>.4s, v<sub_8>.4s, v<column_product_68>.4s
+    asr x<quotient_114>, x<rounded_product_113>, #31
+    msub w<msub_116>, w<quotient_114>, w14, w<mul_115>
+    smaddl x<rounded_product_117>, w<quartic_pair_high_102>, w<column_word_75>, x13
+    sqrdmulh v<column_quotient_50>.4s, v<sub_48>.4s, v<input_33>.s[1]
+    mul v<column_product_72>.4s, v<add_58>.4s, v<input_55>.s[0]
+    mul w<mul_119>, w<quartic_pair_high_102>, w<column_word_74>
+    asr x<quotient_118>, x<rounded_product_117>, #31
+    sqrdmulh v<column_quotient_73>.4s, v<add_58>.4s, v<input_55>.s[1]
+    mls v<column_product_49>.4s, v<column_quotient_50>.4s, v28.4s
+    msub w<msub_120>, w<quotient_118>, w14, w<mul_119>
+    orr x<orr_121>, x<msub_116>, x<msub_120>, lsl #32
+    mls v<column_product_72>.4s, v<column_quotient_73>.4s, v28.4s
+    ins v<odd8_scalar_root_103>.d[1], x<orr_121>
+    add v<add_51>.4s, v<add_45>.4s, v<add_47>.4s
+    add v<add_122>.4s, v<column_product_65>.4s, v<odd8_scalar_root_80>.4s
+    sub v<sub_123>.4s, v<column_product_65>.4s, v<odd8_scalar_root_80>.4s
+    add v<add_124>.4s, v<add_63>.4s, v<add_122>.4s
+    sub v<sub_125>.4s, v<add_63>.4s, v<add_122>.4s
+    sub v<sub_52>.4s, v<add_45>.4s, v<add_47>.4s
+    add v<add_126>.4s, v<sub_64>.4s, v<sub_123>.4s
+    sub v<sub_127>.4s, v<sub_64>.4s, v<sub_123>.4s
+    add v<add_128>.4s, v<column_product_72>.4s, v<odd8_scalar_root_103>.4s
+    sub v<sub_129>.4s, v<column_product_72>.4s, v<odd8_scalar_root_103>.4s
+    add v<add_53>.4s, v<sub_46>.4s, v<column_product_49>.4s
+    add v<add_130>.4s, v<add_70>.4s, v<add_128>.4s
+    sub v<sub_131>.4s, v<add_70>.4s, v<add_128>.4s
+    add v<add_132>.4s, v<sub_71>.4s, v<sub_129>.4s
+    sub v<sub_54>.4s, v<sub_46>.4s, v<column_product_49>.4s
+    sub v<sub_133>.4s, v<sub_71>.4s, v<sub_129>.4s
+    ldr q<input_134>, [x12] // @slothy:reads=[ntt_x12_0]
+    ldr q<input_135>, [x12, #16] // @slothy:reads=[ntt_x12_16]
+    mul v<column_product_136>.4s, v<add_51>.4s, v<input_134>.s[0]
+    umov x<quartic_pair_169>, v<sub_44>.d[0]
+    sqrdmulh v<column_quotient_137>.4s, v<add_51>.4s, v<input_134>.s[1]
+    lsr x<quartic_pair_high_170>, x<quartic_pair_169>, #32
+    mls v<column_product_136>.4s, v<column_quotient_137>.4s, v28.4s
+    umov x<quartic_pair_171>, v<sub_44>.d[1]
+    smull v<quartic_accumulator_138>.2d, v<add_51>.2s, v<add_41>.s[0]
+    lsr x<quartic_pair_high_172>, x<quartic_pair_171>, #32
+    smull2 v<quartic_accumulator_139>.2d, v<add_51>.4s, v<add_41>.s[0]
+    ext v<quartic_wrapped_140>.16b, v<column_product_136>.16b, v<add_51>.16b, #12
+    umov x<quartic_pair_173>, v<sub_54>.d[0]
+    smlal v<quartic_accumulator_138>.2d, v<quartic_wrapped_140>.2s, v<add_41>.s[1]
+    lsr x<quartic_pair_high_174>, x<quartic_pair_173>, #32
+    smlal2 v<quartic_accumulator_139>.2d, v<quartic_wrapped_140>.4s, v<add_41>.s[1]
+    umov x<quartic_pair_175>, v<sub_54>.d[1]
+    ext v<quartic_wrapped_141>.16b, v<column_product_136>.16b, v<add_51>.16b, #8
+    lsr x<quartic_pair_high_176>, x<quartic_pair_175>, #32
+    smlal v<quartic_accumulator_138>.2d, v<quartic_wrapped_141>.2s, v<add_41>.s[2]
+    umov w<quartic_lane_177>, v29.s[0]
+    smlal2 v<quartic_accumulator_139>.2d, v<quartic_wrapped_141>.4s, v<add_41>.s[2]
+    ext v<quartic_wrapped_142>.16b, v<column_product_136>.16b, v<add_51>.16b, #4
+    smull x<quartic_dot_179>, w<quartic_pair_169>, w<quartic_pair_high_176>
+    smlal v<quartic_accumulator_138>.2d, v<quartic_wrapped_142>.2s, v<add_41>.s[3]
+    smaddl x<quartic_dot_acc_180>, w<quartic_pair_high_170>, w<quartic_pair_175>, x<quartic_dot_179>
+    smlal2 v<quartic_accumulator_139>.2d, v<quartic_wrapped_142>.4s, v<add_41>.s[3]
+    smaddl x<quartic_dot_acc_181>, w<quartic_pair_171>, w<quartic_pair_high_174>, x<quartic_dot_acc_180>
+    uzp1 v<uzp1_143>.4s, v<quartic_accumulator_138>.4s, v<quartic_accumulator_139>.4s
+    smaddl x<quartic_dot_acc_182>, w<quartic_pair_high_172>, w<quartic_pair_173>, x<quartic_dot_acc_181>
+    mul v<mul_144>.4s, v<uzp1_143>.4s, v29.4s
+    mul w<mul_183>, w<quartic_dot_acc_182>, w<quartic_lane_177>
+    smlsl v<quartic_accumulator_138>.2d, v<mul_144>.2s, v28.2s
+    smlsl2 v<quartic_accumulator_139>.2d, v<mul_144>.4s, v28.4s
+    smsubl x<quartic_corrected_184>, w<mul_183>, w14, x<quartic_dot_acc_182>
+    uzp2 v<uzp2_145>.4s, v<quartic_accumulator_138>.4s, v<quartic_accumulator_139>.4s
+    ldp w<column_word_185>, w<column_word_186>, [x12, #24] // @slothy:reads=[ntt_x12_24,ntt_x12_28]
+    srshr v<reduce_quotient_146>.4s, v<uzp2_145>.4s, #28
+    smaddl x<twist_rounded_187>, w<quartic_pair_high_176>, w<column_word_186>, x13
+    mls v<uzp2_145>.4s, v<reduce_quotient_146>.4s, v28.4s
+    asr x<twist_quotient_188>, x<twist_rounded_187>, #31
+    mul v<column_product_147>.4s, v<sub_52>.4s, v<input_134>.s[2]
+    sqrdmulh v<column_quotient_148>.4s, v<sub_52>.4s, v<input_134>.s[3]
+    mul w<mul_189>, w<quartic_pair_high_176>, w<column_word_185>
+    mls v<column_product_147>.4s, v<column_quotient_148>.4s, v28.4s
+    msub w<msub_190>, w<twist_quotient_188>, w14, w<mul_189>
+    smull v<quartic_accumulator_149>.2d, v<sub_52>.2s, v<sub_42>.s[0]
+    smull x<quartic_dot_191>, w<quartic_pair_169>, w<quartic_pair_175>
+    smull2 v<quartic_accumulator_150>.2d, v<sub_52>.4s, v<sub_42>.s[0]
+    smaddl x<quartic_dot_acc_192>, w<quartic_pair_high_170>, w<quartic_pair_high_174>, x<quartic_dot_191>
+    ext v<quartic_wrapped_151>.16b, v<column_product_147>.16b, v<sub_52>.16b, #12
+    smaddl x<quartic_dot_acc_193>, w<quartic_pair_171>, w<quartic_pair_173>, x<quartic_dot_acc_192>
+    smlal v<quartic_accumulator_149>.2d, v<quartic_wrapped_151>.2s, v<sub_42>.s[1]
+    smlal2 v<quartic_accumulator_150>.2d, v<quartic_wrapped_151>.4s, v<sub_42>.s[1]
+    smaddl x<quartic_dot_acc_194>, w<quartic_pair_high_172>, w<msub_190>, x<quartic_dot_acc_193>
+    ext v<quartic_wrapped_152>.16b, v<column_product_147>.16b, v<sub_52>.16b, #8
+    mul w<mul_195>, w<quartic_dot_acc_194>, w<quartic_lane_177>
+    smlal v<quartic_accumulator_149>.2d, v<quartic_wrapped_152>.2s, v<sub_42>.s[2]
+    smsubl x<quartic_corrected_196>, w<mul_195>, w14, x<quartic_dot_acc_194>
+    smlal2 v<quartic_accumulator_150>.2d, v<quartic_wrapped_152>.4s, v<sub_42>.s[2]
+    bfxil x<quartic_corrected_184>, x<quartic_corrected_196>, #32, #32
+    ext v<quartic_wrapped_153>.16b, v<column_product_147>.16b, v<sub_52>.16b, #4
+    dup v<scalar_quartic_178>.2d, x<quartic_corrected_184>
+    smlal v<quartic_accumulator_149>.2d, v<quartic_wrapped_153>.2s, v<sub_42>.s[3]
+    smlal2 v<quartic_accumulator_150>.2d, v<quartic_wrapped_153>.4s, v<sub_42>.s[3]
+    ldp w<column_word_197>, w<column_word_198>, [x12, #24] // @slothy:reads=[ntt_x12_24,ntt_x12_28]
+    uzp1 v<uzp1_154>.4s, v<quartic_accumulator_149>.4s, v<quartic_accumulator_150>.4s
+    smaddl x<twist_rounded_199>, w<quartic_pair_175>, w<column_word_198>, x13
+    mul v<mul_155>.4s, v<uzp1_154>.4s, v29.4s
+    asr x<twist_quotient_200>, x<twist_rounded_199>, #31
+    smlsl v<quartic_accumulator_149>.2d, v<mul_155>.2s, v28.2s
+    mul w<mul_201>, w<quartic_pair_175>, w<column_word_197>
+    smlsl2 v<quartic_accumulator_150>.2d, v<mul_155>.4s, v28.4s
+    msub w<msub_202>, w<twist_quotient_200>, w14, w<mul_201>
+    uzp2 v<uzp2_156>.4s, v<quartic_accumulator_149>.4s, v<quartic_accumulator_150>.4s
+    srshr v<reduce_quotient_157>.4s, v<uzp2_156>.4s, #28
+    smull x<quartic_dot_203>, w<quartic_pair_169>, w<quartic_pair_high_174>
+    mls v<uzp2_156>.4s, v<reduce_quotient_157>.4s, v28.4s
+    smaddl x<quartic_dot_acc_204>, w<quartic_pair_high_170>, w<quartic_pair_173>, x<quartic_dot_203>
+    mul v<column_product_158>.4s, v<add_53>.4s, v<input_135>.s[0]
+    smaddl x<quartic_dot_acc_205>, w<quartic_pair_171>, w<msub_190>, x<quartic_dot_acc_204>
+    sqrdmulh v<column_quotient_159>.4s, v<add_53>.4s, v<input_135>.s[1]
+    smaddl x<quartic_dot_acc_206>, w<quartic_pair_high_172>, w<msub_202>, x<quartic_dot_acc_205>
+    mls v<column_product_158>.4s, v<column_quotient_159>.4s, v28.4s
+    smull v<quartic_accumulator_160>.2d, v<add_53>.2s, v<add_43>.s[0]
+    mul w<mul_207>, w<quartic_dot_acc_206>, w<quartic_lane_177>
+    smull2 v<quartic_accumulator_161>.2d, v<add_53>.4s, v<add_43>.s[0]
+    smsubl x<quartic_corrected_208>, w<mul_207>, w14, x<quartic_dot_acc_206>
+    ext v<quartic_wrapped_162>.16b, v<column_product_158>.16b, v<add_53>.16b, #12
+    ldp w<column_word_209>, w<column_word_210>, [x12, #24] // @slothy:reads=[ntt_x12_24,ntt_x12_28]
+    smlal v<quartic_accumulator_160>.2d, v<quartic_wrapped_162>.2s, v<add_43>.s[1]
+    smaddl x<twist_rounded_211>, w<quartic_pair_high_174>, w<column_word_210>, x13
+    smlal2 v<quartic_accumulator_161>.2d, v<quartic_wrapped_162>.4s, v<add_43>.s[1]
+    asr x<twist_quotient_212>, x<twist_rounded_211>, #31
+    ext v<quartic_wrapped_163>.16b, v<column_product_158>.16b, v<add_53>.16b, #8
+    smlal v<quartic_accumulator_160>.2d, v<quartic_wrapped_163>.2s, v<add_43>.s[2]
+    mul w<mul_213>, w<quartic_pair_high_174>, w<column_word_209>
+    smlal2 v<quartic_accumulator_161>.2d, v<quartic_wrapped_163>.4s, v<add_43>.s[2]
+    msub w<msub_214>, w<twist_quotient_212>, w14, w<mul_213>
+    ext v<quartic_wrapped_164>.16b, v<column_product_158>.16b, v<add_53>.16b, #4
+    smull x<quartic_dot_215>, w<quartic_pair_169>, w<quartic_pair_173>
+    smlal v<quartic_accumulator_160>.2d, v<quartic_wrapped_164>.2s, v<add_43>.s[3]
+    smaddl x<quartic_dot_acc_216>, w<quartic_pair_high_170>, w<msub_190>, x<quartic_dot_215>
+    smlal2 v<quartic_accumulator_161>.2d, v<quartic_wrapped_164>.4s, v<add_43>.s[3]
+    smaddl x<quartic_dot_acc_217>, w<quartic_pair_171>, w<msub_202>, x<quartic_dot_acc_216>
+    uzp1 v<uzp1_165>.4s, v<quartic_accumulator_160>.4s, v<quartic_accumulator_161>.4s
+    mul v<mul_166>.4s, v<uzp1_165>.4s, v29.4s
+    smaddl x<quartic_dot_acc_218>, w<quartic_pair_high_172>, w<msub_214>, x<quartic_dot_acc_217>
+    smlsl v<quartic_accumulator_160>.2d, v<mul_166>.2s, v28.2s
+    mul w<mul_219>, w<quartic_dot_acc_218>, w<quartic_lane_177>
+    smlsl2 v<quartic_accumulator_161>.2d, v<mul_166>.4s, v28.4s
+    smsubl x<quartic_corrected_220>, w<mul_219>, w14, x<quartic_dot_acc_218>
+    uzp2 v<uzp2_167>.4s, v<quartic_accumulator_160>.4s, v<quartic_accumulator_161>.4s
+    bfxil x<quartic_corrected_208>, x<quartic_corrected_220>, #32, #32
+    srshr v<reduce_quotient_168>.4s, v<uzp2_167>.4s, #28
+    mls v<uzp2_167>.4s, v<reduce_quotient_168>.4s, v28.4s
+    ins v<scalar_quartic_178>.d[0], x<quartic_corrected_208>
+    add v<add_221>.4s, v<uzp2_145>.4s, v<uzp2_156>.4s
+    sub v<sub_222>.4s, v<uzp2_145>.4s, v<uzp2_156>.4s
+    add v<add_223>.4s, v<uzp2_167>.4s, v<scalar_quartic_178>.4s
+    sub v<sub_224>.4s, v<uzp2_167>.4s, v<scalar_quartic_178>.4s
+    add v<add_225>.4s, v<add_221>.4s, v<add_223>.4s
+    sub v<sub_226>.4s, v<add_221>.4s, v<add_223>.4s
+    mul v<column_product_227>.4s, v<sub_224>.4s, v<input_34>.s[0]
+    sqrdmulh v<column_quotient_228>.4s, v<sub_224>.4s, v<input_34>.s[1]
+    mls v<column_product_227>.4s, v<column_quotient_228>.4s, v28.4s
+    add v<add_229>.4s, v<sub_222>.4s, v<column_product_227>.4s
+    sub v<sub_230>.4s, v<sub_222>.4s, v<column_product_227>.4s
+    ldr q<input_231>, [x12, #32] // @slothy:reads=[ntt_x12_32]
+    ldr q<input_232>, [x12, #48] // @slothy:reads=[ntt_x12_48]
+    mul v<column_product_233>.4s, v<add_130>.4s, v<input_231>.s[0]
+    umov x<quartic_pair_263>, v<sub_127>.d[0]
+    sqrdmulh v<column_quotient_234>.4s, v<add_130>.4s, v<input_231>.s[1]
+    lsr x<quartic_pair_high_264>, x<quartic_pair_263>, #32
+    mls v<column_product_233>.4s, v<column_quotient_234>.4s, v28.4s
+    umov x<quartic_pair_265>, v<sub_127>.d[1]
+    smull v<quartic_accumulator_235>.2d, v<add_130>.2s, v<add_124>.s[0]
+    lsr x<quartic_pair_high_266>, x<quartic_pair_265>, #32
+    smull2 v<quartic_accumulator_236>.2d, v<add_130>.4s, v<add_124>.s[0]
+    umov x<quartic_pair_267>, v<sub_133>.d[0]
+    ext v<quartic_wrapped_237>.16b, v<column_product_233>.16b, v<add_130>.16b, #12
+    lsr x<quartic_pair_high_268>, x<quartic_pair_267>, #32
+    smlal v<quartic_accumulator_235>.2d, v<quartic_wrapped_237>.2s, v<add_124>.s[1]
+    umov x<quartic_pair_269>, v<sub_133>.d[1]
+    smlal2 v<quartic_accumulator_236>.2d, v<quartic_wrapped_237>.4s, v<add_124>.s[1]
+    lsr x<quartic_pair_high_270>, x<quartic_pair_269>, #32
+    ext v<quartic_wrapped_238>.16b, v<column_product_233>.16b, v<add_130>.16b, #8
+    umov w<quartic_lane_271>, v29.s[0]
+    smlal v<quartic_accumulator_235>.2d, v<quartic_wrapped_238>.2s, v<add_124>.s[2]
+    smull x<quartic_dot_273>, w<quartic_pair_263>, w<quartic_pair_high_270>
+    smlal2 v<quartic_accumulator_236>.2d, v<quartic_wrapped_238>.4s, v<add_124>.s[2]
+    ext v<quartic_wrapped_239>.16b, v<column_product_233>.16b, v<add_130>.16b, #4
+    smaddl x<quartic_dot_acc_274>, w<quartic_pair_high_264>, w<quartic_pair_269>, x<quartic_dot_273>
+    smlal v<quartic_accumulator_235>.2d, v<quartic_wrapped_239>.2s, v<add_124>.s[3]
+    smaddl x<quartic_dot_acc_275>, w<quartic_pair_265>, w<quartic_pair_high_268>, x<quartic_dot_acc_274>
+    smlal2 v<quartic_accumulator_236>.2d, v<quartic_wrapped_239>.4s, v<add_124>.s[3]
+    smaddl x<quartic_dot_acc_276>, w<quartic_pair_high_266>, w<quartic_pair_267>, x<quartic_dot_acc_275>
+    uzp1 v<uzp1_240>.4s, v<quartic_accumulator_235>.4s, v<quartic_accumulator_236>.4s
+    mul w<mul_277>, w<quartic_dot_acc_276>, w<quartic_lane_271>
+    mul v<mul_241>.4s, v<uzp1_240>.4s, v29.4s
+    smsubl x<quartic_corrected_278>, w<mul_277>, w14, x<quartic_dot_acc_276>
+    smlsl v<quartic_accumulator_235>.2d, v<mul_241>.2s, v28.2s
+    ldp w<column_word_279>, w<column_word_280>, [x12, #56] // @slothy:reads=[ntt_x12_56,ntt_x12_60]
+    smlsl2 v<quartic_accumulator_236>.2d, v<mul_241>.4s, v28.4s
+    smaddl x<twist_rounded_281>, w<quartic_pair_high_270>, w<column_word_280>, x13
+    uzp2 v<uzp2_242>.4s, v<quartic_accumulator_235>.4s, v<quartic_accumulator_236>.4s
+    asr x<twist_quotient_282>, x<twist_rounded_281>, #31
+    mul v<column_product_243>.4s, v<sub_131>.4s, v<input_231>.s[2]
+    mul w<mul_283>, w<quartic_pair_high_270>, w<column_word_279>
+    sqrdmulh v<column_quotient_244>.4s, v<sub_131>.4s, v<input_231>.s[3]
+    msub w<msub_284>, w<twist_quotient_282>, w14, w<mul_283>
+    mls v<column_product_243>.4s, v<column_quotient_244>.4s, v28.4s
+    smull v<quartic_accumulator_245>.2d, v<sub_131>.2s, v<sub_125>.s[0]
+    smull x<quartic_dot_285>, w<quartic_pair_263>, w<quartic_pair_269>
+    smull2 v<quartic_accumulator_246>.2d, v<sub_131>.4s, v<sub_125>.s[0]
+    smaddl x<quartic_dot_acc_286>, w<quartic_pair_high_264>, w<quartic_pair_high_268>, x<quartic_dot_285>
+    ext v<quartic_wrapped_247>.16b, v<column_product_243>.16b, v<sub_131>.16b, #12
+    smaddl x<quartic_dot_acc_287>, w<quartic_pair_265>, w<quartic_pair_267>, x<quartic_dot_acc_286>
+    smlal v<quartic_accumulator_245>.2d, v<quartic_wrapped_247>.2s, v<sub_125>.s[1]
+    smaddl x<quartic_dot_acc_288>, w<quartic_pair_high_266>, w<msub_284>, x<quartic_dot_acc_287>
+    smlal2 v<quartic_accumulator_246>.2d, v<quartic_wrapped_247>.4s, v<sub_125>.s[1]
+    mul w<mul_289>, w<quartic_dot_acc_288>, w<quartic_lane_271>
+    ext v<quartic_wrapped_248>.16b, v<column_product_243>.16b, v<sub_131>.16b, #8
+    smsubl x<quartic_corrected_290>, w<mul_289>, w14, x<quartic_dot_acc_288>
+    smlal v<quartic_accumulator_245>.2d, v<quartic_wrapped_248>.2s, v<sub_125>.s[2]
+    bfxil x<quartic_corrected_278>, x<quartic_corrected_290>, #32, #32
+    smlal2 v<quartic_accumulator_246>.2d, v<quartic_wrapped_248>.4s, v<sub_125>.s[2]
+    dup v<scalar_quartic_272>.2d, x<quartic_corrected_278>
+    ext v<quartic_wrapped_249>.16b, v<column_product_243>.16b, v<sub_131>.16b, #4
+    ldp w<column_word_291>, w<column_word_292>, [x12, #56] // @slothy:reads=[ntt_x12_56,ntt_x12_60]
+    smlal v<quartic_accumulator_245>.2d, v<quartic_wrapped_249>.2s, v<sub_125>.s[3]
+    smaddl x<twist_rounded_293>, w<quartic_pair_269>, w<column_word_292>, x13
+    smlal2 v<quartic_accumulator_246>.2d, v<quartic_wrapped_249>.4s, v<sub_125>.s[3]
+    asr x<twist_quotient_294>, x<twist_rounded_293>, #31
+    uzp1 v<uzp1_250>.4s, v<quartic_accumulator_245>.4s, v<quartic_accumulator_246>.4s
+    mul v<mul_251>.4s, v<uzp1_250>.4s, v29.4s
+    mul w<mul_295>, w<quartic_pair_269>, w<column_word_291>
+    smlsl v<quartic_accumulator_245>.2d, v<mul_251>.2s, v28.2s
+    msub w<msub_296>, w<twist_quotient_294>, w14, w<mul_295>
+    smlsl2 v<quartic_accumulator_246>.2d, v<mul_251>.4s, v28.4s
+    smull x<quartic_dot_297>, w<quartic_pair_263>, w<quartic_pair_high_268>
+    uzp2 v<uzp2_252>.4s, v<quartic_accumulator_245>.4s, v<quartic_accumulator_246>.4s
+    smaddl x<quartic_dot_acc_298>, w<quartic_pair_high_264>, w<quartic_pair_267>, x<quartic_dot_297>
+    mul v<column_product_253>.4s, v<add_132>.4s, v<input_232>.s[0]
+    smaddl x<quartic_dot_acc_299>, w<quartic_pair_265>, w<msub_284>, x<quartic_dot_acc_298>
+    sqrdmulh v<column_quotient_254>.4s, v<add_132>.4s, v<input_232>.s[1]
+    smaddl x<quartic_dot_acc_300>, w<quartic_pair_high_266>, w<msub_296>, x<quartic_dot_acc_299>
+    mls v<column_product_253>.4s, v<column_quotient_254>.4s, v28.4s
+    mul w<mul_301>, w<quartic_dot_acc_300>, w<quartic_lane_271>
+    smull v<quartic_accumulator_255>.2d, v<add_132>.2s, v<add_126>.s[0]
+    smsubl x<quartic_corrected_302>, w<mul_301>, w14, x<quartic_dot_acc_300>
+    smull2 v<quartic_accumulator_256>.2d, v<add_132>.4s, v<add_126>.s[0]
+    ldp w<column_word_303>, w<column_word_304>, [x12, #56] // @slothy:reads=[ntt_x12_56,ntt_x12_60]
+    ext v<quartic_wrapped_257>.16b, v<column_product_253>.16b, v<add_132>.16b, #12
+    smaddl x<twist_rounded_305>, w<quartic_pair_high_268>, w<column_word_304>, x13
+    smlal v<quartic_accumulator_255>.2d, v<quartic_wrapped_257>.2s, v<add_126>.s[1]
+    smlal2 v<quartic_accumulator_256>.2d, v<quartic_wrapped_257>.4s, v<add_126>.s[1]
+    asr x<twist_quotient_306>, x<twist_rounded_305>, #31
+    ext v<quartic_wrapped_258>.16b, v<column_product_253>.16b, v<add_132>.16b, #8
+    mul w<mul_307>, w<quartic_pair_high_268>, w<column_word_303>
+    smlal v<quartic_accumulator_255>.2d, v<quartic_wrapped_258>.2s, v<add_126>.s[2]
+    msub w<msub_308>, w<twist_quotient_306>, w14, w<mul_307>
+    smlal2 v<quartic_accumulator_256>.2d, v<quartic_wrapped_258>.4s, v<add_126>.s[2]
+    smull x<quartic_dot_309>, w<quartic_pair_263>, w<quartic_pair_267>
+    ext v<quartic_wrapped_259>.16b, v<column_product_253>.16b, v<add_132>.16b, #4
+    smaddl x<quartic_dot_acc_310>, w<quartic_pair_high_264>, w<msub_284>, x<quartic_dot_309>
+    smlal v<quartic_accumulator_255>.2d, v<quartic_wrapped_259>.2s, v<add_126>.s[3]
+    smaddl x<quartic_dot_acc_311>, w<quartic_pair_265>, w<msub_296>, x<quartic_dot_acc_310>
+    smlal2 v<quartic_accumulator_256>.2d, v<quartic_wrapped_259>.4s, v<add_126>.s[3]
+    smaddl x<quartic_dot_acc_312>, w<quartic_pair_high_266>, w<msub_308>, x<quartic_dot_acc_311>
+    uzp1 v<uzp1_260>.4s, v<quartic_accumulator_255>.4s, v<quartic_accumulator_256>.4s
+    mul w<mul_313>, w<quartic_dot_acc_312>, w<quartic_lane_271>
+    mul v<mul_261>.4s, v<uzp1_260>.4s, v29.4s
+    smsubl x<quartic_corrected_314>, w<mul_313>, w14, x<quartic_dot_acc_312>
+    smlsl v<quartic_accumulator_255>.2d, v<mul_261>.2s, v28.2s
+    bfxil x<quartic_corrected_302>, x<quartic_corrected_314>, #32, #32
+    smlsl2 v<quartic_accumulator_256>.2d, v<mul_261>.4s, v28.4s
+    uzp2 v<uzp2_262>.4s, v<quartic_accumulator_255>.4s, v<quartic_accumulator_256>.4s
+    ins v<scalar_quartic_272>.d[0], x<quartic_corrected_302>
+    add v<add_315>.4s, v<uzp2_242>.4s, v<uzp2_252>.4s
+    sub v<sub_316>.4s, v<uzp2_242>.4s, v<uzp2_252>.4s
+    add v<add_317>.4s, v<uzp2_262>.4s, v<scalar_quartic_272>.4s
+    sub v<sub_318>.4s, v<uzp2_262>.4s, v<scalar_quartic_272>.4s
+    add v<add_319>.4s, v<add_315>.4s, v<add_317>.4s
+    sub v<sub_320>.4s, v<add_315>.4s, v<add_317>.4s
+    mul v<column_product_321>.4s, v<sub_318>.4s, v<input_34>.s[0]
+    sqrdmulh v<column_quotient_322>.4s, v<sub_318>.4s, v<input_34>.s[1]
+    mls v<column_product_321>.4s, v<column_quotient_322>.4s, v28.4s
+    add v<add_323>.4s, v<sub_316>.4s, v<column_product_321>.4s
+    sub v<sub_324>.4s, v<sub_316>.4s, v<column_product_321>.4s
+    ldp w<column_word_337>, w<column_word_338>, [x7, #56] // @slothy:reads=[ntt_x7_56,ntt_x7_60]
+    ldr q<input_325>, [x7, #32] // @slothy:reads=[ntt_x7_32]
+    umov x<quartic_pair_339>, v<sub_230>.d[0]
+    lsr x<quartic_pair_high_340>, x<quartic_pair_339>, #32
+    srshr v<reduce_quotient_326>.4s, v<add_319>.4s, #28
+    umov x<quartic_pair_341>, v<sub_230>.d[1]
+    lsr x<quartic_pair_high_342>, x<quartic_pair_341>, #32
+    mls v<add_319>.4s, v<reduce_quotient_326>.4s, v28.4s
+    umov x<quartic_pair_343>, v<sub_324>.d[0]
+    lsr x<quartic_pair_high_344>, x<quartic_pair_343>, #32
+    add v<add_327>.4s, v<add_225>.4s, v<add_319>.4s
+    umov x<quartic_pair_345>, v<sub_324>.d[1]
+    sub v<sub_328>.4s, v<add_225>.4s, v<add_319>.4s
+    lsr x<quartic_pair_high_346>, x<quartic_pair_345>, #32
+    smaddl x<rounded_product_347>, w<quartic_pair_343>, w<column_word_338>, x13
+    str q<add_327>, [x5] // @slothy:writes=[ntt_x5_0]
+    mul w<mul_349>, w<quartic_pair_343>, w<column_word_337>
+    asr x<quotient_348>, x<rounded_product_347>, #31
+    str q<sub_328>, [x5, #64] // @slothy:writes=[ntt_x5_64]
+    msub w<msub_350>, w<quotient_348>, w14, w<mul_349>
+    add w<add_351>, w<quartic_pair_339>, w<msub_350>
+    mul v<column_product_329>.4s, v<add_323>.4s, v<input_325>.s[2]
+    sub w<sub_352>, w<quartic_pair_339>, w<msub_350>
+    sqrdmulh v<column_quotient_330>.4s, v<add_323>.4s, v<input_325>.s[3]
+    smaddl x<rounded_product_353>, w<quartic_pair_high_344>, w<column_word_338>, x13
+    mul w<mul_355>, w<quartic_pair_high_344>, w<column_word_337>
+    mls v<column_product_329>.4s, v<column_quotient_330>.4s, v28.4s
+    asr x<quotient_354>, x<rounded_product_353>, #31
+    msub w<msub_356>, w<quotient_354>, w14, w<mul_355>
+    add v<add_331>.4s, v<add_229>.4s, v<column_product_329>.4s
+    add w<add_357>, w<quartic_pair_high_340>, w<msub_356>
+    sub w<sub_358>, w<quartic_pair_high_340>, w<msub_356>
+    sub v<sub_332>.4s, v<add_229>.4s, v<column_product_329>.4s
+    stp w<add_351>, w<add_357>, [x5, #48] // @slothy:writes=[ntt_x5_48,ntt_x5_52]
+    str q<add_331>, [x5, #16] // @slothy:writes=[ntt_x5_16]
+    stp w<sub_352>, w<sub_358>, [x5, #112] // @slothy:writes=[ntt_x5_112,ntt_x5_116]
+    smaddl x<rounded_product_359>, w<quartic_pair_345>, w<column_word_338>, x13
+    str q<sub_332>, [x5, #80] // @slothy:writes=[ntt_x5_80]
+    mul w<mul_361>, w<quartic_pair_345>, w<column_word_337>
+    asr x<quotient_360>, x<rounded_product_359>, #31
+    mul v<column_product_333>.4s, v<sub_320>.4s, v<input_34>.s[0]
+    msub w<msub_362>, w<quotient_360>, w14, w<mul_361>
+    add w<add_363>, w<quartic_pair_341>, w<msub_362>
+    sqrdmulh v<column_quotient_334>.4s, v<sub_320>.4s, v<input_34>.s[1]
+    sub w<sub_364>, w<quartic_pair_341>, w<msub_362>
+    mls v<column_product_333>.4s, v<column_quotient_334>.4s, v28.4s
+    smaddl x<rounded_product_365>, w<quartic_pair_high_346>, w<column_word_338>, x13
+    mul w<mul_367>, w<quartic_pair_high_346>, w<column_word_337>
+    add v<add_335>.4s, v<sub_226>.4s, v<column_product_333>.4s
+    asr x<quotient_366>, x<rounded_product_365>, #31
+    msub w<msub_368>, w<quotient_366>, w14, w<mul_367>
+    sub v<sub_336>.4s, v<sub_226>.4s, v<column_product_333>.4s
+    add w<add_369>, w<quartic_pair_high_342>, w<msub_368>
+    sub w<sub_370>, w<quartic_pair_high_342>, w<msub_368>
+    str q<add_335>, [x5, #32] // @slothy:writes=[ntt_x5_32]
+    stp w<add_363>, w<add_369>, [x5, #56] // @slothy:writes=[ntt_x5_56,ntt_x5_60]
+    str q<sub_336>, [x5, #96] // @slothy:writes=[ntt_x5_96]
+    stp w<sub_364>, w<sub_370>, [x5, #120] // @slothy:writes=[ntt_x5_120,ntt_x5_124]
+slothy_zone18_end:
+    add x5, x5, #128
+    add x8, x8, #128
+    add x12, x12, #64
+    subs x9, x9, #1
+    b.ne .Lwntt_spectral_radix8_3
+    ret
+.Lwntt_spectral_radix8_4:
+
+    // Overlap the even transform with three rotations for the odd frequencies.
+slothy_zone19_begin:
+    ldr q<input_1>, [x5] // @slothy:reads=[ntt_x5_0]
+    ldr q<input_2>, [x5, #64] // @slothy:reads=[ntt_x5_64]
+    add v<add_3>.4s, v<input_1>.4s, v<input_2>.4s
+    sub v<sub_4>.4s, v<input_1>.4s, v<input_2>.4s
+    srshr v<reduce_quotient_5>.4s, v<add_3>.4s, #28
+    mls v<add_3>.4s, v<reduce_quotient_5>.4s, v28.4s
+    ldr q<input_6>, [x8] // @slothy:reads=[ntt_x8_0]
+    ldr q<input_7>, [x8, #64] // @slothy:reads=[ntt_x8_64]
+    add v<add_8>.4s, v<input_6>.4s, v<input_7>.4s
+    sub v<sub_9>.4s, v<input_6>.4s, v<input_7>.4s
+    srshr v<reduce_quotient_10>.4s, v<add_8>.4s, #28
+    mls v<add_8>.4s, v<reduce_quotient_10>.4s, v28.4s
+    ldr q<input_11>, [x5, #16] // @slothy:reads=[ntt_x5_16]
+    ldr q<input_12>, [x5, #80] // @slothy:reads=[ntt_x5_80]
+    add v<add_13>.4s, v<input_11>.4s, v<input_12>.4s
+    sub v<sub_14>.4s, v<input_11>.4s, v<input_12>.4s
+    srshr v<reduce_quotient_15>.4s, v<add_13>.4s, #28
+    mls v<add_13>.4s, v<reduce_quotient_15>.4s, v28.4s
+    ldr q<input_16>, [x8, #16] // @slothy:reads=[ntt_x8_16]
+    ldr q<input_17>, [x8, #80] // @slothy:reads=[ntt_x8_80]
+    add v<add_18>.4s, v<input_16>.4s, v<input_17>.4s
+    sub v<sub_19>.4s, v<input_16>.4s, v<input_17>.4s
+    srshr v<reduce_quotient_20>.4s, v<add_18>.4s, #28
+    mls v<add_18>.4s, v<reduce_quotient_20>.4s, v28.4s
+    ldr q<input_21>, [x5, #32] // @slothy:reads=[ntt_x5_32]
+    ldr q<input_22>, [x5, #96] // @slothy:reads=[ntt_x5_96]
+    add v<add_23>.4s, v<input_21>.4s, v<input_22>.4s
+    sub v<sub_24>.4s, v<input_21>.4s, v<input_22>.4s
+    srshr v<reduce_quotient_25>.4s, v<add_23>.4s, #28
+    mls v<add_23>.4s, v<reduce_quotient_25>.4s, v28.4s
+    ldr q<input_26>, [x8, #32] // @slothy:reads=[ntt_x8_32]
+    ldr q<input_27>, [x8, #96] // @slothy:reads=[ntt_x8_96]
+    add v<add_28>.4s, v<input_26>.4s, v<input_27>.4s
+    sub v<sub_29>.4s, v<input_26>.4s, v<input_27>.4s
+    srshr v<reduce_quotient_30>.4s, v<add_28>.4s, #28
+    mls v<add_28>.4s, v<reduce_quotient_30>.4s, v28.4s
+    ldr q<input_31>, [x5, #48] // @slothy:reads=[ntt_x5_48]
+    ldr q<input_32>, [x5, #112] // @slothy:reads=[ntt_x5_112]
+    add v<add_33>.4s, v<input_31>.4s, v<input_32>.4s
+    sub v<sub_34>.4s, v<input_31>.4s, v<input_32>.4s
+    srshr v<reduce_quotient_35>.4s, v<add_33>.4s, #28
+    mls v<add_33>.4s, v<reduce_quotient_35>.4s, v28.4s
+    ldr q<input_36>, [x8, #48] // @slothy:reads=[ntt_x8_48]
+    ldr q<input_37>, [x8, #112] // @slothy:reads=[ntt_x8_112]
+    add v<add_38>.4s, v<input_36>.4s, v<input_37>.4s
+    sub v<sub_39>.4s, v<input_36>.4s, v<input_37>.4s
+    srshr v<reduce_quotient_40>.4s, v<add_38>.4s, #28
+    mls v<add_38>.4s, v<reduce_quotient_40>.4s, v28.4s
+    ldr q<input_41>, [x7, #16] // @slothy:reads=[ntt_x7_16]
+    ldr q<input_42>, [x7, #48] // @slothy:reads=[ntt_x7_48]
+    ldr q<input_63>, [x7, #96] // @slothy:reads=[ntt_x7_96]
+    ldr q<input_64>, [x7, #80] // @slothy:reads=[ntt_x7_80]
+    eor v<eor_65>.16b, v<sub_14>.16b, v<sub_34>.16b
+    shl v<odd8_parity_66>.4s, v<eor_65>.4s, #31
+    add v<add_43>.4s, v<add_3>.4s, v<add_23>.4s
+    sshr v<odd8_parity_67>.4s, v<odd8_parity_66>.4s, #31
+    and v<and_68>.16b, v<odd8_parity_67>.16b, v<input_63>.16b
+    shadd v<shadd_69>.4s, v<sub_14>.4s, v<sub_34>.4s
+    add v<add_70>.4s, v<shadd_69>.4s, v<and_68>.4s
+    sub v<sub_44>.4s, v<add_3>.4s, v<add_23>.4s
+    shsub v<shsub_71>.4s, v<sub_14>.4s, v<sub_34>.4s
+    add v<add_72>.4s, v<shsub_71>.4s, v<and_68>.4s
+    eor v<eor_73>.16b, v<sub_19>.16b, v<sub_39>.16b
+    shl v<odd8_parity_74>.4s, v<eor_73>.4s, #31
+    sshr v<odd8_parity_75>.4s, v<odd8_parity_74>.4s, #31
+    add v<add_45>.4s, v<add_13>.4s, v<add_33>.4s
+    and v<and_76>.16b, v<odd8_parity_75>.16b, v<input_63>.16b
+    shadd v<shadd_77>.4s, v<sub_19>.4s, v<sub_39>.4s
+    add v<add_78>.4s, v<shadd_77>.4s, v<and_76>.4s
+    shsub v<shsub_79>.4s, v<sub_19>.4s, v<sub_39>.4s
+    sub v<sub_46>.4s, v<add_13>.4s, v<add_33>.4s
+    add v<add_80>.4s, v<shsub_79>.4s, v<and_76>.4s
+    ldp w<column_word_95>, w<column_word_96>, [x7, #88] // @slothy:reads=[ntt_x7_88,ntt_x7_92]
+    umov x<quartic_pair_97>, v<add_72>.d[0]
+    srshr v<reduce_quotient_81>.4s, v<sub_4>.4s, #28
+    lsr x<quartic_pair_high_98>, x<quartic_pair_97>, #32
+    mul v<column_product_47>.4s, v<sub_46>.4s, v<input_41>.s[0]
+    umov x<quartic_pair_99>, v<add_72>.d[1]
+    mls v<sub_4>.4s, v<reduce_quotient_81>.4s, v28.4s
+    lsr x<quartic_pair_high_100>, x<quartic_pair_99>, #32
+    smaddl x<rounded_product_102>, w<quartic_pair_97>, w<column_word_96>, x13
+    sqrdmulh v<column_quotient_48>.4s, v<sub_46>.4s, v<input_41>.s[1]
+    mul w<mul_104>, w<quartic_pair_97>, w<column_word_95>
+    mul v<column_product_82>.4s, v<sub_24>.4s, v<input_41>.s[0]
+    asr x<quotient_103>, x<rounded_product_102>, #31
+    msub w<msub_105>, w<quotient_103>, w14, w<mul_104>
+    sqrdmulh v<column_quotient_83>.4s, v<sub_24>.4s, v<input_41>.s[1]
+    mls v<column_product_47>.4s, v<column_quotient_48>.4s, v28.4s
+    smaddl x<rounded_product_106>, w<quartic_pair_high_98>, w<column_word_96>, x13
+    mul w<mul_108>, w<quartic_pair_high_98>, w<column_word_95>
+    asr x<quotient_107>, x<rounded_product_106>, #31
+    mls v<column_product_82>.4s, v<column_quotient_83>.4s, v28.4s
+    add v<add_49>.4s, v<add_43>.4s, v<add_45>.4s
+    msub w<msub_109>, w<quotient_107>, w14, w<mul_108>
+    orr x<orr_110>, x<msub_105>, x<msub_109>, lsl #32
+    add v<add_84>.4s, v<sub_4>.4s, v<column_product_82>.4s
+    dup v<odd8_scalar_root_101>.2d, x<orr_110>
+    smaddl x<rounded_product_111>, w<quartic_pair_99>, w<column_word_96>, x13
+    sub v<sub_50>.4s, v<add_43>.4s, v<add_45>.4s
+    mul w<mul_113>, w<quartic_pair_99>, w<column_word_95>
+    sub v<sub_85>.4s, v<sub_4>.4s, v<column_product_82>.4s
+    asr x<quotient_112>, x<rounded_product_111>, #31
+    msub w<msub_114>, w<quotient_112>, w14, w<mul_113>
+    add v<add_51>.4s, v<sub_44>.4s, v<column_product_47>.4s
+    mul v<column_product_86>.4s, v<add_70>.4s, v<input_64>.s[0]
+    smaddl x<rounded_product_115>, w<quartic_pair_high_100>, w<column_word_96>, x13
+    mul w<mul_117>, w<quartic_pair_high_100>, w<column_word_95>
+    asr x<quotient_116>, x<rounded_product_115>, #31
+    sqrdmulh v<column_quotient_87>.4s, v<add_70>.4s, v<input_64>.s[1]
+    sub v<sub_52>.4s, v<sub_44>.4s, v<column_product_47>.4s
+    msub w<msub_118>, w<quotient_116>, w14, w<mul_117>
+    orr x<orr_119>, x<msub_114>, x<msub_118>, lsl #32
+    mls v<column_product_86>.4s, v<column_quotient_87>.4s, v28.4s
+    ins v<odd8_scalar_root_101>.d[1], x<orr_119>
+    add v<add_53>.4s, v<add_8>.4s, v<add_28>.4s
+    umov x<quartic_pair_120>, v<add_80>.d[0]
+    srshr v<reduce_quotient_88>.4s, v<sub_9>.4s, #28
+    lsr x<quartic_pair_high_121>, x<quartic_pair_120>, #32
+    umov x<quartic_pair_122>, v<add_80>.d[1]
+    lsr x<quartic_pair_high_123>, x<quartic_pair_122>, #32
+    sub v<sub_54>.4s, v<add_8>.4s, v<add_28>.4s
+    mls v<sub_9>.4s, v<reduce_quotient_88>.4s, v28.4s
+    smaddl x<rounded_product_125>, w<quartic_pair_120>, w<column_word_96>, x13
+    mul w<mul_127>, w<quartic_pair_120>, w<column_word_95>
+    mul v<column_product_89>.4s, v<sub_29>.4s, v<input_41>.s[0]
+    add v<add_55>.4s, v<add_18>.4s, v<add_38>.4s
+    asr x<quotient_126>, x<rounded_product_125>, #31
+    msub w<msub_128>, w<quotient_126>, w14, w<mul_127>
+    smaddl x<rounded_product_129>, w<quartic_pair_high_121>, w<column_word_96>, x13
+    sqrdmulh v<column_quotient_90>.4s, v<sub_29>.4s, v<input_41>.s[1]
+    mul w<mul_131>, w<quartic_pair_high_121>, w<column_word_95>
+    sub v<sub_56>.4s, v<add_18>.4s, v<add_38>.4s
+    asr x<quotient_130>, x<rounded_product_129>, #31
+    mls v<column_product_89>.4s, v<column_quotient_90>.4s, v28.4s
+    msub w<msub_132>, w<quotient_130>, w14, w<mul_131>
+    orr x<orr_133>, x<msub_128>, x<msub_132>, lsl #32
+    mul v<column_product_57>.4s, v<sub_56>.4s, v<input_41>.s[0]
+    dup v<odd8_scalar_root_124>.2d, x<orr_133>
+    add v<add_91>.4s, v<sub_9>.4s, v<column_product_89>.4s
+    smaddl x<rounded_product_134>, w<quartic_pair_122>, w<column_word_96>, x13
+    mul w<mul_136>, w<quartic_pair_122>, w<column_word_95>
+    sub v<sub_92>.4s, v<sub_9>.4s, v<column_product_89>.4s
+    sqrdmulh v<column_quotient_58>.4s, v<sub_56>.4s, v<input_41>.s[1]
+    asr x<quotient_135>, x<rounded_product_134>, #31
+    msub w<msub_137>, w<quotient_135>, w14, w<mul_136>
+    smaddl x<rounded_product_138>, w<quartic_pair_high_123>, w<column_word_96>, x13
+    mul v<column_product_93>.4s, v<add_78>.4s, v<input_64>.s[0]
+    mls v<column_product_57>.4s, v<column_quotient_58>.4s, v28.4s
+    mul w<mul_140>, w<quartic_pair_high_123>, w<column_word_95>
+    asr x<quotient_139>, x<rounded_product_138>, #31
+    sqrdmulh v<column_quotient_94>.4s, v<add_78>.4s, v<input_64>.s[1]
+    msub w<msub_141>, w<quotient_139>, w14, w<mul_140>
+    orr x<orr_142>, x<msub_137>, x<msub_141>, lsl #32
+    add v<add_59>.4s, v<add_53>.4s, v<add_55>.4s
+    mls v<column_product_93>.4s, v<column_quotient_94>.4s, v28.4s
+    ins v<odd8_scalar_root_124>.d[1], x<orr_142>
+    add v<add_143>.4s, v<column_product_86>.4s, v<odd8_scalar_root_101>.4s
+    sub v<sub_144>.4s, v<column_product_86>.4s, v<odd8_scalar_root_101>.4s
+    sub v<sub_60>.4s, v<add_53>.4s, v<add_55>.4s
+    add v<add_145>.4s, v<add_84>.4s, v<add_143>.4s
+    sub v<sub_146>.4s, v<add_84>.4s, v<add_143>.4s
+    add v<add_147>.4s, v<sub_85>.4s, v<sub_144>.4s
+    sub v<sub_148>.4s, v<sub_85>.4s, v<sub_144>.4s
+    add v<add_149>.4s, v<column_product_93>.4s, v<odd8_scalar_root_124>.4s
+    add v<add_61>.4s, v<sub_54>.4s, v<column_product_57>.4s
+    sub v<sub_150>.4s, v<column_product_93>.4s, v<odd8_scalar_root_124>.4s
+    add v<add_151>.4s, v<add_91>.4s, v<add_149>.4s
+    sub v<sub_152>.4s, v<add_91>.4s, v<add_149>.4s
+    add v<add_153>.4s, v<sub_92>.4s, v<sub_150>.4s
+    sub v<sub_62>.4s, v<sub_54>.4s, v<column_product_57>.4s
+    sub v<sub_154>.4s, v<sub_92>.4s, v<sub_150>.4s
+    ldr q<input_155>, [x12] // @slothy:reads=[ntt_x12_0]
+    ldr q<input_156>, [x12, #16] // @slothy:reads=[ntt_x12_16]
+    mul v<column_product_157>.4s, v<add_59>.4s, v<input_155>.s[0]
+    umov x<quartic_pair_187>, v<sub_52>.d[0]
+    sqrdmulh v<column_quotient_158>.4s, v<add_59>.4s, v<input_155>.s[1]
+    lsr x<quartic_pair_high_188>, x<quartic_pair_187>, #32
+    mls v<column_product_157>.4s, v<column_quotient_158>.4s, v28.4s
+    umov x<quartic_pair_189>, v<sub_52>.d[1]
+    smull v<quartic_accumulator_159>.2d, v<add_59>.2s, v<add_49>.s[0]
+    lsr x<quartic_pair_high_190>, x<quartic_pair_189>, #32
+    smull2 v<quartic_accumulator_160>.2d, v<add_59>.4s, v<add_49>.s[0]
+    umov x<quartic_pair_191>, v<sub_62>.d[0]
+    ext v<quartic_wrapped_161>.16b, v<column_product_157>.16b, v<add_59>.16b, #12
+    lsr x<quartic_pair_high_192>, x<quartic_pair_191>, #32
+    smlal v<quartic_accumulator_159>.2d, v<quartic_wrapped_161>.2s, v<add_49>.s[1]
+    umov x<quartic_pair_193>, v<sub_62>.d[1]
+    smlal2 v<quartic_accumulator_160>.2d, v<quartic_wrapped_161>.4s, v<add_49>.s[1]
+    lsr x<quartic_pair_high_194>, x<quartic_pair_193>, #32
+    ext v<quartic_wrapped_162>.16b, v<column_product_157>.16b, v<add_59>.16b, #8
+    umov w<quartic_lane_195>, v29.s[0]
+    smlal v<quartic_accumulator_159>.2d, v<quartic_wrapped_162>.2s, v<add_49>.s[2]
+    smull x<quartic_dot_197>, w<quartic_pair_187>, w<quartic_pair_high_194>
+    smlal2 v<quartic_accumulator_160>.2d, v<quartic_wrapped_162>.4s, v<add_49>.s[2]
+    ext v<quartic_wrapped_163>.16b, v<column_product_157>.16b, v<add_59>.16b, #4
+    smaddl x<quartic_dot_acc_198>, w<quartic_pair_high_188>, w<quartic_pair_193>, x<quartic_dot_197>
+    smlal v<quartic_accumulator_159>.2d, v<quartic_wrapped_163>.2s, v<add_49>.s[3]
+    smaddl x<quartic_dot_acc_199>, w<quartic_pair_189>, w<quartic_pair_high_192>, x<quartic_dot_acc_198>
+    smlal2 v<quartic_accumulator_160>.2d, v<quartic_wrapped_163>.4s, v<add_49>.s[3]
+    smaddl x<quartic_dot_acc_200>, w<quartic_pair_high_190>, w<quartic_pair_191>, x<quartic_dot_acc_199>
+    uzp1 v<uzp1_164>.4s, v<quartic_accumulator_159>.4s, v<quartic_accumulator_160>.4s
+    mul w<mul_201>, w<quartic_dot_acc_200>, w<quartic_lane_195>
+    mul v<mul_165>.4s, v<uzp1_164>.4s, v29.4s
+    smsubl x<quartic_corrected_202>, w<mul_201>, w14, x<quartic_dot_acc_200>
+    smlsl v<quartic_accumulator_159>.2d, v<mul_165>.2s, v28.2s
+    ldp w<column_word_203>, w<column_word_204>, [x12, #24] // @slothy:reads=[ntt_x12_24,ntt_x12_28]
+    smlsl2 v<quartic_accumulator_160>.2d, v<mul_165>.4s, v28.4s
+    smaddl x<twist_rounded_205>, w<quartic_pair_high_194>, w<column_word_204>, x13
+    uzp2 v<uzp2_166>.4s, v<quartic_accumulator_159>.4s, v<quartic_accumulator_160>.4s
+    asr x<twist_quotient_206>, x<twist_rounded_205>, #31
+    mul v<column_product_167>.4s, v<sub_60>.4s, v<input_155>.s[2]
+    mul w<mul_207>, w<quartic_pair_high_194>, w<column_word_203>
+    sqrdmulh v<column_quotient_168>.4s, v<sub_60>.4s, v<input_155>.s[3]
+    msub w<msub_208>, w<twist_quotient_206>, w14, w<mul_207>
+    mls v<column_product_167>.4s, v<column_quotient_168>.4s, v28.4s
+    smull v<quartic_accumulator_169>.2d, v<sub_60>.2s, v<sub_50>.s[0]
+    smull x<quartic_dot_209>, w<quartic_pair_187>, w<quartic_pair_193>
+    smull2 v<quartic_accumulator_170>.2d, v<sub_60>.4s, v<sub_50>.s[0]
+    smaddl x<quartic_dot_acc_210>, w<quartic_pair_high_188>, w<quartic_pair_high_192>, x<quartic_dot_209>
+    ext v<quartic_wrapped_171>.16b, v<column_product_167>.16b, v<sub_60>.16b, #12
+    smaddl x<quartic_dot_acc_211>, w<quartic_pair_189>, w<quartic_pair_191>, x<quartic_dot_acc_210>
+    smlal v<quartic_accumulator_169>.2d, v<quartic_wrapped_171>.2s, v<sub_50>.s[1]
+    smaddl x<quartic_dot_acc_212>, w<quartic_pair_high_190>, w<msub_208>, x<quartic_dot_acc_211>
+    smlal2 v<quartic_accumulator_170>.2d, v<quartic_wrapped_171>.4s, v<sub_50>.s[1]
+    mul w<mul_213>, w<quartic_dot_acc_212>, w<quartic_lane_195>
+    ext v<quartic_wrapped_172>.16b, v<column_product_167>.16b, v<sub_60>.16b, #8
+    smsubl x<quartic_corrected_214>, w<mul_213>, w14, x<quartic_dot_acc_212>
+    smlal v<quartic_accumulator_169>.2d, v<quartic_wrapped_172>.2s, v<sub_50>.s[2]
+    bfxil x<quartic_corrected_202>, x<quartic_corrected_214>, #32, #32
+    smlal2 v<quartic_accumulator_170>.2d, v<quartic_wrapped_172>.4s, v<sub_50>.s[2]
+    dup v<scalar_quartic_196>.2d, x<quartic_corrected_202>
+    ext v<quartic_wrapped_173>.16b, v<column_product_167>.16b, v<sub_60>.16b, #4
+    ldp w<column_word_215>, w<column_word_216>, [x12, #24] // @slothy:reads=[ntt_x12_24,ntt_x12_28]
+    smlal v<quartic_accumulator_169>.2d, v<quartic_wrapped_173>.2s, v<sub_50>.s[3]
+    smaddl x<twist_rounded_217>, w<quartic_pair_193>, w<column_word_216>, x13
+    smlal2 v<quartic_accumulator_170>.2d, v<quartic_wrapped_173>.4s, v<sub_50>.s[3]
+    asr x<twist_quotient_218>, x<twist_rounded_217>, #31
+    uzp1 v<uzp1_174>.4s, v<quartic_accumulator_169>.4s, v<quartic_accumulator_170>.4s
+    mul v<mul_175>.4s, v<uzp1_174>.4s, v29.4s
+    mul w<mul_219>, w<quartic_pair_193>, w<column_word_215>
+    smlsl v<quartic_accumulator_169>.2d, v<mul_175>.2s, v28.2s
+    msub w<msub_220>, w<twist_quotient_218>, w14, w<mul_219>
+    smlsl2 v<quartic_accumulator_170>.2d, v<mul_175>.4s, v28.4s
+    smull x<quartic_dot_221>, w<quartic_pair_187>, w<quartic_pair_high_192>
+    uzp2 v<uzp2_176>.4s, v<quartic_accumulator_169>.4s, v<quartic_accumulator_170>.4s
+    smaddl x<quartic_dot_acc_222>, w<quartic_pair_high_188>, w<quartic_pair_191>, x<quartic_dot_221>
+    mul v<column_product_177>.4s, v<add_61>.4s, v<input_156>.s[0]
+    smaddl x<quartic_dot_acc_223>, w<quartic_pair_189>, w<msub_208>, x<quartic_dot_acc_222>
+    sqrdmulh v<column_quotient_178>.4s, v<add_61>.4s, v<input_156>.s[1]
+    smaddl x<quartic_dot_acc_224>, w<quartic_pair_high_190>, w<msub_220>, x<quartic_dot_acc_223>
+    mls v<column_product_177>.4s, v<column_quotient_178>.4s, v28.4s
+    mul w<mul_225>, w<quartic_dot_acc_224>, w<quartic_lane_195>
+    smull v<quartic_accumulator_179>.2d, v<add_61>.2s, v<add_51>.s[0]
+    smsubl x<quartic_corrected_226>, w<mul_225>, w14, x<quartic_dot_acc_224>
+    smull2 v<quartic_accumulator_180>.2d, v<add_61>.4s, v<add_51>.s[0]
+    ldp w<column_word_227>, w<column_word_228>, [x12, #24] // @slothy:reads=[ntt_x12_24,ntt_x12_28]
+    ext v<quartic_wrapped_181>.16b, v<column_product_177>.16b, v<add_61>.16b, #12
+    smaddl x<twist_rounded_229>, w<quartic_pair_high_192>, w<column_word_228>, x13
+    smlal v<quartic_accumulator_179>.2d, v<quartic_wrapped_181>.2s, v<add_51>.s[1]
+    smlal2 v<quartic_accumulator_180>.2d, v<quartic_wrapped_181>.4s, v<add_51>.s[1]
+    asr x<twist_quotient_230>, x<twist_rounded_229>, #31
+    ext v<quartic_wrapped_182>.16b, v<column_product_177>.16b, v<add_61>.16b, #8
+    mul w<mul_231>, w<quartic_pair_high_192>, w<column_word_227>
+    smlal v<quartic_accumulator_179>.2d, v<quartic_wrapped_182>.2s, v<add_51>.s[2]
+    msub w<msub_232>, w<twist_quotient_230>, w14, w<mul_231>
+    smlal2 v<quartic_accumulator_180>.2d, v<quartic_wrapped_182>.4s, v<add_51>.s[2]
+    smull x<quartic_dot_233>, w<quartic_pair_187>, w<quartic_pair_191>
+    ext v<quartic_wrapped_183>.16b, v<column_product_177>.16b, v<add_61>.16b, #4
+    smaddl x<quartic_dot_acc_234>, w<quartic_pair_high_188>, w<msub_208>, x<quartic_dot_233>
+    smlal v<quartic_accumulator_179>.2d, v<quartic_wrapped_183>.2s, v<add_51>.s[3]
+    smaddl x<quartic_dot_acc_235>, w<quartic_pair_189>, w<msub_220>, x<quartic_dot_acc_234>
+    smlal2 v<quartic_accumulator_180>.2d, v<quartic_wrapped_183>.4s, v<add_51>.s[3]
+    smaddl x<quartic_dot_acc_236>, w<quartic_pair_high_190>, w<msub_232>, x<quartic_dot_acc_235>
+    uzp1 v<uzp1_184>.4s, v<quartic_accumulator_179>.4s, v<quartic_accumulator_180>.4s
+    mul w<mul_237>, w<quartic_dot_acc_236>, w<quartic_lane_195>
+    mul v<mul_185>.4s, v<uzp1_184>.4s, v29.4s
+    smsubl x<quartic_corrected_238>, w<mul_237>, w14, x<quartic_dot_acc_236>
+    smlsl v<quartic_accumulator_179>.2d, v<mul_185>.2s, v28.2s
+    bfxil x<quartic_corrected_226>, x<quartic_corrected_238>, #32, #32
+    smlsl2 v<quartic_accumulator_180>.2d, v<mul_185>.4s, v28.4s
+    uzp2 v<uzp2_186>.4s, v<quartic_accumulator_179>.4s, v<quartic_accumulator_180>.4s
+    ins v<scalar_quartic_196>.d[0], x<quartic_corrected_226>
+    add v<add_239>.4s, v<uzp2_166>.4s, v<uzp2_176>.4s
+    sub v<sub_240>.4s, v<uzp2_166>.4s, v<uzp2_176>.4s
+    add v<add_241>.4s, v<uzp2_186>.4s, v<scalar_quartic_196>.4s
+    sub v<sub_242>.4s, v<uzp2_186>.4s, v<scalar_quartic_196>.4s
+    add v<add_243>.4s, v<add_239>.4s, v<add_241>.4s
+    sub v<sub_244>.4s, v<add_239>.4s, v<add_241>.4s
+    mul v<column_product_245>.4s, v<sub_242>.4s, v<input_42>.s[0]
+    sqrdmulh v<column_quotient_246>.4s, v<sub_242>.4s, v<input_42>.s[1]
+    mls v<column_product_245>.4s, v<column_quotient_246>.4s, v28.4s
+    add v<add_247>.4s, v<sub_240>.4s, v<column_product_245>.4s
+    sub v<sub_248>.4s, v<sub_240>.4s, v<column_product_245>.4s
+    ldr q<input_249>, [x12, #32] // @slothy:reads=[ntt_x12_32]
+    ldr q<input_250>, [x12, #48] // @slothy:reads=[ntt_x12_48]
+    mul v<column_product_251>.4s, v<add_151>.4s, v<input_249>.s[0]
+    umov x<quartic_pair_281>, v<sub_148>.d[0]
+    sqrdmulh v<column_quotient_252>.4s, v<add_151>.4s, v<input_249>.s[1]
+    lsr x<quartic_pair_high_282>, x<quartic_pair_281>, #32
+    mls v<column_product_251>.4s, v<column_quotient_252>.4s, v28.4s
+    umov x<quartic_pair_283>, v<sub_148>.d[1]
+    smull v<quartic_accumulator_253>.2d, v<add_151>.2s, v<add_145>.s[0]
+    lsr x<quartic_pair_high_284>, x<quartic_pair_283>, #32
+    smull2 v<quartic_accumulator_254>.2d, v<add_151>.4s, v<add_145>.s[0]
+    umov x<quartic_pair_285>, v<sub_154>.d[0]
+    ext v<quartic_wrapped_255>.16b, v<column_product_251>.16b, v<add_151>.16b, #12
+    lsr x<quartic_pair_high_286>, x<quartic_pair_285>, #32
+    smlal v<quartic_accumulator_253>.2d, v<quartic_wrapped_255>.2s, v<add_145>.s[1]
+    umov x<quartic_pair_287>, v<sub_154>.d[1]
+    smlal2 v<quartic_accumulator_254>.2d, v<quartic_wrapped_255>.4s, v<add_145>.s[1]
+    lsr x<quartic_pair_high_288>, x<quartic_pair_287>, #32
+    ext v<quartic_wrapped_256>.16b, v<column_product_251>.16b, v<add_151>.16b, #8
+    umov w<quartic_lane_289>, v29.s[0]
+    smlal v<quartic_accumulator_253>.2d, v<quartic_wrapped_256>.2s, v<add_145>.s[2]
+    smull x<quartic_dot_291>, w<quartic_pair_281>, w<quartic_pair_high_288>
+    smlal2 v<quartic_accumulator_254>.2d, v<quartic_wrapped_256>.4s, v<add_145>.s[2]
+    ext v<quartic_wrapped_257>.16b, v<column_product_251>.16b, v<add_151>.16b, #4
+    smaddl x<quartic_dot_acc_292>, w<quartic_pair_high_282>, w<quartic_pair_287>, x<quartic_dot_291>
+    smlal v<quartic_accumulator_253>.2d, v<quartic_wrapped_257>.2s, v<add_145>.s[3]
+    smaddl x<quartic_dot_acc_293>, w<quartic_pair_283>, w<quartic_pair_high_286>, x<quartic_dot_acc_292>
+    smlal2 v<quartic_accumulator_254>.2d, v<quartic_wrapped_257>.4s, v<add_145>.s[3]
+    smaddl x<quartic_dot_acc_294>, w<quartic_pair_high_284>, w<quartic_pair_285>, x<quartic_dot_acc_293>
+    uzp1 v<uzp1_258>.4s, v<quartic_accumulator_253>.4s, v<quartic_accumulator_254>.4s
+    mul w<mul_295>, w<quartic_dot_acc_294>, w<quartic_lane_289>
+    mul v<mul_259>.4s, v<uzp1_258>.4s, v29.4s
+    smsubl x<quartic_corrected_296>, w<mul_295>, w14, x<quartic_dot_acc_294>
+    smlsl v<quartic_accumulator_253>.2d, v<mul_259>.2s, v28.2s
+    ldp w<column_word_297>, w<column_word_298>, [x12, #56] // @slothy:reads=[ntt_x12_56,ntt_x12_60]
+    smlsl2 v<quartic_accumulator_254>.2d, v<mul_259>.4s, v28.4s
+    smaddl x<twist_rounded_299>, w<quartic_pair_high_288>, w<column_word_298>, x13
+    uzp2 v<uzp2_260>.4s, v<quartic_accumulator_253>.4s, v<quartic_accumulator_254>.4s
+    asr x<twist_quotient_300>, x<twist_rounded_299>, #31
+    mul v<column_product_261>.4s, v<sub_152>.4s, v<input_249>.s[2]
+    mul w<mul_301>, w<quartic_pair_high_288>, w<column_word_297>
+    sqrdmulh v<column_quotient_262>.4s, v<sub_152>.4s, v<input_249>.s[3]
+    msub w<msub_302>, w<twist_quotient_300>, w14, w<mul_301>
+    mls v<column_product_261>.4s, v<column_quotient_262>.4s, v28.4s
+    smull v<quartic_accumulator_263>.2d, v<sub_152>.2s, v<sub_146>.s[0]
+    smull x<quartic_dot_303>, w<quartic_pair_281>, w<quartic_pair_287>
+    smull2 v<quartic_accumulator_264>.2d, v<sub_152>.4s, v<sub_146>.s[0]
+    smaddl x<quartic_dot_acc_304>, w<quartic_pair_high_282>, w<quartic_pair_high_286>, x<quartic_dot_303>
+    ext v<quartic_wrapped_265>.16b, v<column_product_261>.16b, v<sub_152>.16b, #12
+    smaddl x<quartic_dot_acc_305>, w<quartic_pair_283>, w<quartic_pair_285>, x<quartic_dot_acc_304>
+    smlal v<quartic_accumulator_263>.2d, v<quartic_wrapped_265>.2s, v<sub_146>.s[1]
+    smaddl x<quartic_dot_acc_306>, w<quartic_pair_high_284>, w<msub_302>, x<quartic_dot_acc_305>
+    smlal2 v<quartic_accumulator_264>.2d, v<quartic_wrapped_265>.4s, v<sub_146>.s[1]
+    mul w<mul_307>, w<quartic_dot_acc_306>, w<quartic_lane_289>
+    ext v<quartic_wrapped_266>.16b, v<column_product_261>.16b, v<sub_152>.16b, #8
+    smsubl x<quartic_corrected_308>, w<mul_307>, w14, x<quartic_dot_acc_306>
+    smlal v<quartic_accumulator_263>.2d, v<quartic_wrapped_266>.2s, v<sub_146>.s[2]
+    bfxil x<quartic_corrected_296>, x<quartic_corrected_308>, #32, #32
+    smlal2 v<quartic_accumulator_264>.2d, v<quartic_wrapped_266>.4s, v<sub_146>.s[2]
+    dup v<scalar_quartic_290>.2d, x<quartic_corrected_296>
+    ext v<quartic_wrapped_267>.16b, v<column_product_261>.16b, v<sub_152>.16b, #4
+    ldp w<column_word_309>, w<column_word_310>, [x12, #56] // @slothy:reads=[ntt_x12_56,ntt_x12_60]
+    smlal v<quartic_accumulator_263>.2d, v<quartic_wrapped_267>.2s, v<sub_146>.s[3]
+    smaddl x<twist_rounded_311>, w<quartic_pair_287>, w<column_word_310>, x13
+    smlal2 v<quartic_accumulator_264>.2d, v<quartic_wrapped_267>.4s, v<sub_146>.s[3]
+    asr x<twist_quotient_312>, x<twist_rounded_311>, #31
+    uzp1 v<uzp1_268>.4s, v<quartic_accumulator_263>.4s, v<quartic_accumulator_264>.4s
+    mul v<mul_269>.4s, v<uzp1_268>.4s, v29.4s
+    mul w<mul_313>, w<quartic_pair_287>, w<column_word_309>
+    smlsl v<quartic_accumulator_263>.2d, v<mul_269>.2s, v28.2s
+    msub w<msub_314>, w<twist_quotient_312>, w14, w<mul_313>
+    smlsl2 v<quartic_accumulator_264>.2d, v<mul_269>.4s, v28.4s
+    smull x<quartic_dot_315>, w<quartic_pair_281>, w<quartic_pair_high_286>
+    uzp2 v<uzp2_270>.4s, v<quartic_accumulator_263>.4s, v<quartic_accumulator_264>.4s
+    smaddl x<quartic_dot_acc_316>, w<quartic_pair_high_282>, w<quartic_pair_285>, x<quartic_dot_315>
+    mul v<column_product_271>.4s, v<add_153>.4s, v<input_250>.s[0]
+    smaddl x<quartic_dot_acc_317>, w<quartic_pair_283>, w<msub_302>, x<quartic_dot_acc_316>
+    sqrdmulh v<column_quotient_272>.4s, v<add_153>.4s, v<input_250>.s[1]
+    smaddl x<quartic_dot_acc_318>, w<quartic_pair_high_284>, w<msub_314>, x<quartic_dot_acc_317>
+    mls v<column_product_271>.4s, v<column_quotient_272>.4s, v28.4s
+    mul w<mul_319>, w<quartic_dot_acc_318>, w<quartic_lane_289>
+    smull v<quartic_accumulator_273>.2d, v<add_153>.2s, v<add_147>.s[0]
+    smsubl x<quartic_corrected_320>, w<mul_319>, w14, x<quartic_dot_acc_318>
+    smull2 v<quartic_accumulator_274>.2d, v<add_153>.4s, v<add_147>.s[0]
+    ldp w<column_word_321>, w<column_word_322>, [x12, #56] // @slothy:reads=[ntt_x12_56,ntt_x12_60]
+    ext v<quartic_wrapped_275>.16b, v<column_product_271>.16b, v<add_153>.16b, #12
+    smaddl x<twist_rounded_323>, w<quartic_pair_high_286>, w<column_word_322>, x13
+    smlal v<quartic_accumulator_273>.2d, v<quartic_wrapped_275>.2s, v<add_147>.s[1]
+    smlal2 v<quartic_accumulator_274>.2d, v<quartic_wrapped_275>.4s, v<add_147>.s[1]
+    asr x<twist_quotient_324>, x<twist_rounded_323>, #31
+    ext v<quartic_wrapped_276>.16b, v<column_product_271>.16b, v<add_153>.16b, #8
+    mul w<mul_325>, w<quartic_pair_high_286>, w<column_word_321>
+    smlal v<quartic_accumulator_273>.2d, v<quartic_wrapped_276>.2s, v<add_147>.s[2]
+    msub w<msub_326>, w<twist_quotient_324>, w14, w<mul_325>
+    smlal2 v<quartic_accumulator_274>.2d, v<quartic_wrapped_276>.4s, v<add_147>.s[2]
+    smull x<quartic_dot_327>, w<quartic_pair_281>, w<quartic_pair_285>
+    ext v<quartic_wrapped_277>.16b, v<column_product_271>.16b, v<add_153>.16b, #4
+    smaddl x<quartic_dot_acc_328>, w<quartic_pair_high_282>, w<msub_302>, x<quartic_dot_327>
+    smlal v<quartic_accumulator_273>.2d, v<quartic_wrapped_277>.2s, v<add_147>.s[3]
+    smaddl x<quartic_dot_acc_329>, w<quartic_pair_283>, w<msub_314>, x<quartic_dot_acc_328>
+    smlal2 v<quartic_accumulator_274>.2d, v<quartic_wrapped_277>.4s, v<add_147>.s[3]
+    smaddl x<quartic_dot_acc_330>, w<quartic_pair_high_284>, w<msub_326>, x<quartic_dot_acc_329>
+    uzp1 v<uzp1_278>.4s, v<quartic_accumulator_273>.4s, v<quartic_accumulator_274>.4s
+    mul w<mul_331>, w<quartic_dot_acc_330>, w<quartic_lane_289>
+    mul v<mul_279>.4s, v<uzp1_278>.4s, v29.4s
+    smsubl x<quartic_corrected_332>, w<mul_331>, w14, x<quartic_dot_acc_330>
+    smlsl v<quartic_accumulator_273>.2d, v<mul_279>.2s, v28.2s
+    bfxil x<quartic_corrected_320>, x<quartic_corrected_332>, #32, #32
+    smlsl2 v<quartic_accumulator_274>.2d, v<mul_279>.4s, v28.4s
+    uzp2 v<uzp2_280>.4s, v<quartic_accumulator_273>.4s, v<quartic_accumulator_274>.4s
+    ins v<scalar_quartic_290>.d[0], x<quartic_corrected_320>
+    add v<add_333>.4s, v<uzp2_260>.4s, v<uzp2_270>.4s
+    sub v<sub_334>.4s, v<uzp2_260>.4s, v<uzp2_270>.4s
+    add v<add_335>.4s, v<uzp2_280>.4s, v<scalar_quartic_290>.4s
+    sub v<sub_336>.4s, v<uzp2_280>.4s, v<scalar_quartic_290>.4s
+    add v<add_337>.4s, v<add_333>.4s, v<add_335>.4s
+    sub v<sub_338>.4s, v<add_333>.4s, v<add_335>.4s
+    mul v<column_product_339>.4s, v<sub_336>.4s, v<input_42>.s[0]
+    sqrdmulh v<column_quotient_340>.4s, v<sub_336>.4s, v<input_42>.s[1]
+    mls v<column_product_339>.4s, v<column_quotient_340>.4s, v28.4s
+    add v<add_341>.4s, v<sub_334>.4s, v<column_product_339>.4s
+    sub v<sub_342>.4s, v<sub_334>.4s, v<column_product_339>.4s
+    ldp w<column_word_355>, w<column_word_356>, [x7, #56] // @slothy:reads=[ntt_x7_56,ntt_x7_60]
+    ldr q<input_343>, [x7, #32] // @slothy:reads=[ntt_x7_32]
+    umov x<quartic_pair_357>, v<sub_248>.d[0]
+    lsr x<quartic_pair_high_358>, x<quartic_pair_357>, #32
+    srshr v<reduce_quotient_344>.4s, v<add_337>.4s, #28
+    umov x<quartic_pair_359>, v<sub_248>.d[1]
+    lsr x<quartic_pair_high_360>, x<quartic_pair_359>, #32
+    mls v<add_337>.4s, v<reduce_quotient_344>.4s, v28.4s
+    umov x<quartic_pair_361>, v<sub_342>.d[0]
+    lsr x<quartic_pair_high_362>, x<quartic_pair_361>, #32
+    add v<add_345>.4s, v<add_243>.4s, v<add_337>.4s
+    umov x<quartic_pair_363>, v<sub_342>.d[1]
+    sub v<sub_346>.4s, v<add_243>.4s, v<add_337>.4s
+    lsr x<quartic_pair_high_364>, x<quartic_pair_363>, #32
+    smaddl x<rounded_product_365>, w<quartic_pair_361>, w<column_word_356>, x13
+    str q<add_345>, [x5] // @slothy:writes=[ntt_x5_0]
+    mul w<mul_367>, w<quartic_pair_361>, w<column_word_355>
+    asr x<quotient_366>, x<rounded_product_365>, #31
+    str q<sub_346>, [x5, #64] // @slothy:writes=[ntt_x5_64]
+    msub w<msub_368>, w<quotient_366>, w14, w<mul_367>
+    add w<add_369>, w<quartic_pair_357>, w<msub_368>
+    mul v<column_product_347>.4s, v<add_341>.4s, v<input_343>.s[2]
+    sub w<sub_370>, w<quartic_pair_357>, w<msub_368>
+    sqrdmulh v<column_quotient_348>.4s, v<add_341>.4s, v<input_343>.s[3]
+    smaddl x<rounded_product_371>, w<quartic_pair_high_362>, w<column_word_356>, x13
+    mul w<mul_373>, w<quartic_pair_high_362>, w<column_word_355>
+    mls v<column_product_347>.4s, v<column_quotient_348>.4s, v28.4s
+    asr x<quotient_372>, x<rounded_product_371>, #31
+    msub w<msub_374>, w<quotient_372>, w14, w<mul_373>
+    add v<add_349>.4s, v<add_247>.4s, v<column_product_347>.4s
+    add w<add_375>, w<quartic_pair_high_358>, w<msub_374>
+    sub w<sub_376>, w<quartic_pair_high_358>, w<msub_374>
+    sub v<sub_350>.4s, v<add_247>.4s, v<column_product_347>.4s
+    stp w<add_369>, w<add_375>, [x5, #48] // @slothy:writes=[ntt_x5_48,ntt_x5_52]
+    str q<add_349>, [x5, #16] // @slothy:writes=[ntt_x5_16]
+    stp w<sub_370>, w<sub_376>, [x5, #112] // @slothy:writes=[ntt_x5_112,ntt_x5_116]
+    smaddl x<rounded_product_377>, w<quartic_pair_363>, w<column_word_356>, x13
+    str q<sub_350>, [x5, #80] // @slothy:writes=[ntt_x5_80]
+    mul w<mul_379>, w<quartic_pair_363>, w<column_word_355>
+    asr x<quotient_378>, x<rounded_product_377>, #31
+    mul v<column_product_351>.4s, v<sub_338>.4s, v<input_42>.s[0]
+    msub w<msub_380>, w<quotient_378>, w14, w<mul_379>
+    add w<add_381>, w<quartic_pair_359>, w<msub_380>
+    sqrdmulh v<column_quotient_352>.4s, v<sub_338>.4s, v<input_42>.s[1]
+    sub w<sub_382>, w<quartic_pair_359>, w<msub_380>
+    mls v<column_product_351>.4s, v<column_quotient_352>.4s, v28.4s
+    smaddl x<rounded_product_383>, w<quartic_pair_high_364>, w<column_word_356>, x13
+    mul w<mul_385>, w<quartic_pair_high_364>, w<column_word_355>
+    add v<add_353>.4s, v<sub_244>.4s, v<column_product_351>.4s
+    asr x<quotient_384>, x<rounded_product_383>, #31
+    msub w<msub_386>, w<quotient_384>, w14, w<mul_385>
+    sub v<sub_354>.4s, v<sub_244>.4s, v<column_product_351>.4s
+    add w<add_387>, w<quartic_pair_high_360>, w<msub_386>
+    sub w<sub_388>, w<quartic_pair_high_360>, w<msub_386>
+    str q<add_353>, [x5, #32] // @slothy:writes=[ntt_x5_32]
+    stp w<add_381>, w<add_387>, [x5, #56] // @slothy:writes=[ntt_x5_56,ntt_x5_60]
+    str q<sub_354>, [x5, #96] // @slothy:writes=[ntt_x5_96]
+    stp w<sub_382>, w<sub_388>, [x5, #120] // @slothy:writes=[ntt_x5_120,ntt_x5_124]
+slothy_zone19_end:
+    add x5, x5, #128
+    add x8, x8, #128
+    add x12, x12, #64
+    subs x9, x9, #1
+    b.ne .Lwntt_spectral_radix8_4
+    ret
+.Lwntt_spectral_radix8_5:
+
+    // Overlap the even transform with three rotations for the odd frequencies.
+slothy_zone20_begin:
+    ldr q<input_1>, [x5] // @slothy:reads=[ntt_x5_0]
+    ldr q<input_2>, [x5, #64] // @slothy:reads=[ntt_x5_64]
+    add v<add_3>.4s, v<input_1>.4s, v<input_2>.4s
+    sub v<sub_4>.4s, v<input_1>.4s, v<input_2>.4s
+    srshr v<reduce_quotient_5>.4s, v<add_3>.4s, #28
+    mls v<add_3>.4s, v<reduce_quotient_5>.4s, v28.4s
+    ldr q<input_6>, [x8] // @slothy:reads=[ntt_x8_0]
+    ldr q<input_7>, [x8, #64] // @slothy:reads=[ntt_x8_64]
+    add v<add_8>.4s, v<input_6>.4s, v<input_7>.4s
+    sub v<sub_9>.4s, v<input_6>.4s, v<input_7>.4s
+    srshr v<reduce_quotient_10>.4s, v<add_8>.4s, #28
+    mls v<add_8>.4s, v<reduce_quotient_10>.4s, v28.4s
+    ldr q<input_11>, [x5, #16] // @slothy:reads=[ntt_x5_16]
+    ldr q<input_12>, [x5, #80] // @slothy:reads=[ntt_x5_80]
+    add v<add_13>.4s, v<input_11>.4s, v<input_12>.4s
+    sub v<sub_14>.4s, v<input_11>.4s, v<input_12>.4s
+    srshr v<reduce_quotient_15>.4s, v<add_13>.4s, #28
+    mls v<add_13>.4s, v<reduce_quotient_15>.4s, v28.4s
+    ldr q<input_16>, [x8, #16] // @slothy:reads=[ntt_x8_16]
+    ldr q<input_17>, [x8, #80] // @slothy:reads=[ntt_x8_80]
+    add v<add_18>.4s, v<input_16>.4s, v<input_17>.4s
+    sub v<sub_19>.4s, v<input_16>.4s, v<input_17>.4s
+    srshr v<reduce_quotient_20>.4s, v<add_18>.4s, #28
+    mls v<add_18>.4s, v<reduce_quotient_20>.4s, v28.4s
+    ldr q<input_21>, [x5, #32] // @slothy:reads=[ntt_x5_32]
+    ldr q<input_22>, [x5, #96] // @slothy:reads=[ntt_x5_96]
+    add v<add_23>.4s, v<input_21>.4s, v<input_22>.4s
+    sub v<sub_24>.4s, v<input_21>.4s, v<input_22>.4s
+    srshr v<reduce_quotient_25>.4s, v<add_23>.4s, #28
+    mls v<add_23>.4s, v<reduce_quotient_25>.4s, v28.4s
+    ldr q<input_26>, [x8, #32] // @slothy:reads=[ntt_x8_32]
+    ldr q<input_27>, [x8, #96] // @slothy:reads=[ntt_x8_96]
+    add v<add_28>.4s, v<input_26>.4s, v<input_27>.4s
+    sub v<sub_29>.4s, v<input_26>.4s, v<input_27>.4s
+    srshr v<reduce_quotient_30>.4s, v<add_28>.4s, #28
+    mls v<add_28>.4s, v<reduce_quotient_30>.4s, v28.4s
+    ldr q<input_31>, [x5, #48] // @slothy:reads=[ntt_x5_48]
+    ldr q<input_32>, [x5, #112] // @slothy:reads=[ntt_x5_112]
+    add v<add_33>.4s, v<input_31>.4s, v<input_32>.4s
+    sub v<sub_34>.4s, v<input_31>.4s, v<input_32>.4s
+    srshr v<reduce_quotient_35>.4s, v<add_33>.4s, #28
+    mls v<add_33>.4s, v<reduce_quotient_35>.4s, v28.4s
+    ldr q<input_36>, [x8, #48] // @slothy:reads=[ntt_x8_48]
+    ldr q<input_37>, [x8, #112] // @slothy:reads=[ntt_x8_112]
+    add v<add_38>.4s, v<input_36>.4s, v<input_37>.4s
+    sub v<sub_39>.4s, v<input_36>.4s, v<input_37>.4s
+    srshr v<reduce_quotient_40>.4s, v<add_38>.4s, #28
+    mls v<add_38>.4s, v<reduce_quotient_40>.4s, v28.4s
+    ldr q<input_41>, [x7, #16] // @slothy:reads=[ntt_x7_16]
+    ldr q<input_42>, [x7, #48] // @slothy:reads=[ntt_x7_48]
+    ldr q<input_63>, [x7, #64] // @slothy:reads=[ntt_x7_64]
+    add v<add_64>.4s, v<sub_14>.4s, v<sub_34>.4s
+    sub v<sub_65>.4s, v<sub_14>.4s, v<sub_34>.4s
+    add v<add_43>.4s, v<add_3>.4s, v<add_23>.4s
+    add v<add_66>.4s, v<sub_19>.4s, v<sub_39>.4s
+    sub v<sub_67>.4s, v<sub_19>.4s, v<sub_39>.4s
+    ldp w<column_word_82>, w<column_word_83>, [x7, #72] // @slothy:reads=[ntt_x7_72,ntt_x7_76]
+    umov x<quartic_pair_84>, v<sub_65>.d[0]
+    sub v<sub_44>.4s, v<add_3>.4s, v<add_23>.4s
+    srshr v<reduce_quotient_68>.4s, v<sub_4>.4s, #28
+    lsr x<quartic_pair_high_85>, x<quartic_pair_84>, #32
+    umov x<quartic_pair_86>, v<sub_65>.d[1]
+    mls v<sub_4>.4s, v<reduce_quotient_68>.4s, v28.4s
+    add v<add_45>.4s, v<add_13>.4s, v<add_33>.4s
+    lsr x<quartic_pair_high_87>, x<quartic_pair_86>, #32
+    smaddl x<rounded_product_89>, w<quartic_pair_84>, w<column_word_83>, x13
+    mul w<mul_91>, w<quartic_pair_84>, w<column_word_82>
+    mul v<column_product_69>.4s, v<sub_24>.4s, v<input_41>.s[0]
+    sub v<sub_46>.4s, v<add_13>.4s, v<add_33>.4s
+    asr x<quotient_90>, x<rounded_product_89>, #31
+    msub w<msub_92>, w<quotient_90>, w14, w<mul_91>
+    sqrdmulh v<column_quotient_70>.4s, v<sub_24>.4s, v<input_41>.s[1]
+    smaddl x<rounded_product_93>, w<quartic_pair_high_85>, w<column_word_83>, x13
+    mul v<column_product_47>.4s, v<sub_46>.4s, v<input_41>.s[0]
+    mul w<mul_95>, w<quartic_pair_high_85>, w<column_word_82>
+    asr x<quotient_94>, x<rounded_product_93>, #31
+    mls v<column_product_69>.4s, v<column_quotient_70>.4s, v28.4s
+    msub w<msub_96>, w<quotient_94>, w14, w<mul_95>
+    sqrdmulh v<column_quotient_48>.4s, v<sub_46>.4s, v<input_41>.s[1]
+    orr x<orr_97>, x<msub_92>, x<msub_96>, lsl #32
+    add v<add_71>.4s, v<sub_4>.4s, v<column_product_69>.4s
+    dup v<odd8_scalar_root_88>.2d, x<orr_97>
+    smaddl x<rounded_product_98>, w<quartic_pair_86>, w<column_word_83>, x13
+    mls v<column_product_47>.4s, v<column_quotient_48>.4s, v28.4s
+    mul w<mul_100>, w<quartic_pair_86>, w<column_word_82>
+    sub v<sub_72>.4s, v<sub_4>.4s, v<column_product_69>.4s
+    asr x<quotient_99>, x<rounded_product_98>, #31
+    msub w<msub_101>, w<quotient_99>, w14, w<mul_100>
+    add v<add_49>.4s, v<add_43>.4s, v<add_45>.4s
+    mul v<column_product_73>.4s, v<add_64>.4s, v<input_63>.s[0]
+    smaddl x<rounded_product_102>, w<quartic_pair_high_87>, w<column_word_83>, x13
+    mul w<mul_104>, w<quartic_pair_high_87>, w<column_word_82>
+    asr x<quotient_103>, x<rounded_product_102>, #31
+    sub v<sub_50>.4s, v<add_43>.4s, v<add_45>.4s
+    sqrdmulh v<column_quotient_74>.4s, v<add_64>.4s, v<input_63>.s[1]
+    msub w<msub_105>, w<quotient_103>, w14, w<mul_104>
+    orr x<orr_106>, x<msub_101>, x<msub_105>, lsl #32
+    mls v<column_product_73>.4s, v<column_quotient_74>.4s, v28.4s
+    add v<add_51>.4s, v<sub_44>.4s, v<column_product_47>.4s
+    ins v<odd8_scalar_root_88>.d[1], x<orr_106>
+    umov x<quartic_pair_107>, v<sub_67>.d[0]
+    srshr v<reduce_quotient_75>.4s, v<sub_9>.4s, #28
+    sub v<sub_52>.4s, v<sub_44>.4s, v<column_product_47>.4s
+    lsr x<quartic_pair_high_108>, x<quartic_pair_107>, #32
+    umov x<quartic_pair_109>, v<sub_67>.d[1]
+    lsr x<quartic_pair_high_110>, x<quartic_pair_109>, #32
+    mls v<sub_9>.4s, v<reduce_quotient_75>.4s, v28.4s
+    add v<add_53>.4s, v<add_8>.4s, v<add_28>.4s
+    smaddl x<rounded_product_112>, w<quartic_pair_107>, w<column_word_83>, x13
+    mul w<mul_114>, w<quartic_pair_107>, w<column_word_82>
+    mul v<column_product_76>.4s, v<sub_29>.4s, v<input_41>.s[0]
+    asr x<quotient_113>, x<rounded_product_112>, #31
+    sub v<sub_54>.4s, v<add_8>.4s, v<add_28>.4s
+    msub w<msub_115>, w<quotient_113>, w14, w<mul_114>
+    smaddl x<rounded_product_116>, w<quartic_pair_high_108>, w<column_word_83>, x13
+    sqrdmulh v<column_quotient_77>.4s, v<sub_29>.4s, v<input_41>.s[1]
+    mul w<mul_118>, w<quartic_pair_high_108>, w<column_word_82>
+    add v<add_55>.4s, v<add_18>.4s, v<add_38>.4s
+    asr x<quotient_117>, x<rounded_product_116>, #31
+    mls v<column_product_76>.4s, v<column_quotient_77>.4s, v28.4s
+    msub w<msub_119>, w<quotient_117>, w14, w<mul_118>
+    orr x<orr_120>, x<msub_115>, x<msub_119>, lsl #32
+    sub v<sub_56>.4s, v<add_18>.4s, v<add_38>.4s
+    dup v<odd8_scalar_root_111>.2d, x<orr_120>
+    add v<add_78>.4s, v<sub_9>.4s, v<column_product_76>.4s
+    smaddl x<rounded_product_121>, w<quartic_pair_109>, w<column_word_83>, x13
+    mul w<mul_123>, w<quartic_pair_109>, w<column_word_82>
+    mul v<column_product_57>.4s, v<sub_56>.4s, v<input_41>.s[0]
+    sub v<sub_79>.4s, v<sub_9>.4s, v<column_product_76>.4s
+    asr x<quotient_122>, x<rounded_product_121>, #31
+    msub w<msub_124>, w<quotient_122>, w14, w<mul_123>
+    smaddl x<rounded_product_125>, w<quartic_pair_high_110>, w<column_word_83>, x13
+    sqrdmulh v<column_quotient_58>.4s, v<sub_56>.4s, v<input_41>.s[1]
+    mul v<column_product_80>.4s, v<add_66>.4s, v<input_63>.s[0]
+    mul w<mul_127>, w<quartic_pair_high_110>, w<column_word_82>
+    asr x<quotient_126>, x<rounded_product_125>, #31
+    sqrdmulh v<column_quotient_81>.4s, v<add_66>.4s, v<input_63>.s[1]
+    mls v<column_product_57>.4s, v<column_quotient_58>.4s, v28.4s
+    msub w<msub_128>, w<quotient_126>, w14, w<mul_127>
+    orr x<orr_129>, x<msub_124>, x<msub_128>, lsl #32
+    mls v<column_product_80>.4s, v<column_quotient_81>.4s, v28.4s
+    ins v<odd8_scalar_root_111>.d[1], x<orr_129>
+    add v<add_59>.4s, v<add_53>.4s, v<add_55>.4s
+    add v<add_130>.4s, v<column_product_73>.4s, v<odd8_scalar_root_88>.4s
+    sub v<sub_131>.4s, v<column_product_73>.4s, v<odd8_scalar_root_88>.4s
+    add v<add_132>.4s, v<add_71>.4s, v<add_130>.4s
+    sub v<sub_133>.4s, v<add_71>.4s, v<add_130>.4s
+    sub v<sub_60>.4s, v<add_53>.4s, v<add_55>.4s
+    add v<add_134>.4s, v<sub_72>.4s, v<sub_131>.4s
+    sub v<sub_135>.4s, v<sub_72>.4s, v<sub_131>.4s
+    add v<add_136>.4s, v<column_product_80>.4s, v<odd8_scalar_root_111>.4s
+    sub v<sub_137>.4s, v<column_product_80>.4s, v<odd8_scalar_root_111>.4s
+    add v<add_61>.4s, v<sub_54>.4s, v<column_product_57>.4s
+    add v<add_138>.4s, v<add_78>.4s, v<add_136>.4s
+    sub v<sub_139>.4s, v<add_78>.4s, v<add_136>.4s
+    add v<add_140>.4s, v<sub_79>.4s, v<sub_137>.4s
+    sub v<sub_62>.4s, v<sub_54>.4s, v<column_product_57>.4s
+    sub v<sub_141>.4s, v<sub_79>.4s, v<sub_137>.4s
+    ldr q<input_142>, [x12] // @slothy:reads=[ntt_x12_0]
+    ldr q<input_143>, [x12, #16] // @slothy:reads=[ntt_x12_16]
+    mul v<column_product_144>.4s, v<add_59>.4s, v<input_142>.s[0]
+    umov x<quartic_pair_174>, v<sub_52>.d[0]
+    sqrdmulh v<column_quotient_145>.4s, v<add_59>.4s, v<input_142>.s[1]
+    lsr x<quartic_pair_high_175>, x<quartic_pair_174>, #32
+    mls v<column_product_144>.4s, v<column_quotient_145>.4s, v28.4s
+    umov x<quartic_pair_176>, v<sub_52>.d[1]
+    smull v<quartic_accumulator_146>.2d, v<add_59>.2s, v<add_49>.s[0]
+    lsr x<quartic_pair_high_177>, x<quartic_pair_176>, #32
+    smull2 v<quartic_accumulator_147>.2d, v<add_59>.4s, v<add_49>.s[0]
+    umov x<quartic_pair_178>, v<sub_62>.d[0]
+    ext v<quartic_wrapped_148>.16b, v<column_product_144>.16b, v<add_59>.16b, #12
+    lsr x<quartic_pair_high_179>, x<quartic_pair_178>, #32
+    smlal v<quartic_accumulator_146>.2d, v<quartic_wrapped_148>.2s, v<add_49>.s[1]
+    umov x<quartic_pair_180>, v<sub_62>.d[1]
+    smlal2 v<quartic_accumulator_147>.2d, v<quartic_wrapped_148>.4s, v<add_49>.s[1]
+    lsr x<quartic_pair_high_181>, x<quartic_pair_180>, #32
+    ext v<quartic_wrapped_149>.16b, v<column_product_144>.16b, v<add_59>.16b, #8
+    umov w<quartic_lane_182>, v29.s[0]
+    smlal v<quartic_accumulator_146>.2d, v<quartic_wrapped_149>.2s, v<add_49>.s[2]
+    smull x<quartic_dot_184>, w<quartic_pair_174>, w<quartic_pair_high_181>
+    smlal2 v<quartic_accumulator_147>.2d, v<quartic_wrapped_149>.4s, v<add_49>.s[2]
+    ext v<quartic_wrapped_150>.16b, v<column_product_144>.16b, v<add_59>.16b, #4
+    smaddl x<quartic_dot_acc_185>, w<quartic_pair_high_175>, w<quartic_pair_180>, x<quartic_dot_184>
+    smlal v<quartic_accumulator_146>.2d, v<quartic_wrapped_150>.2s, v<add_49>.s[3]
+    smaddl x<quartic_dot_acc_186>, w<quartic_pair_176>, w<quartic_pair_high_179>, x<quartic_dot_acc_185>
+    smlal2 v<quartic_accumulator_147>.2d, v<quartic_wrapped_150>.4s, v<add_49>.s[3]
+    smaddl x<quartic_dot_acc_187>, w<quartic_pair_high_177>, w<quartic_pair_178>, x<quartic_dot_acc_186>
+    uzp1 v<uzp1_151>.4s, v<quartic_accumulator_146>.4s, v<quartic_accumulator_147>.4s
+    mul w<mul_188>, w<quartic_dot_acc_187>, w<quartic_lane_182>
+    mul v<mul_152>.4s, v<uzp1_151>.4s, v29.4s
+    smsubl x<quartic_corrected_189>, w<mul_188>, w14, x<quartic_dot_acc_187>
+    smlsl v<quartic_accumulator_146>.2d, v<mul_152>.2s, v28.2s
+    ldp w<column_word_190>, w<column_word_191>, [x12, #24] // @slothy:reads=[ntt_x12_24,ntt_x12_28]
+    smlsl2 v<quartic_accumulator_147>.2d, v<mul_152>.4s, v28.4s
+    smaddl x<twist_rounded_192>, w<quartic_pair_high_181>, w<column_word_191>, x13
+    uzp2 v<uzp2_153>.4s, v<quartic_accumulator_146>.4s, v<quartic_accumulator_147>.4s
+    asr x<twist_quotient_193>, x<twist_rounded_192>, #31
+    mul v<column_product_154>.4s, v<sub_60>.4s, v<input_142>.s[2]
+    mul w<mul_194>, w<quartic_pair_high_181>, w<column_word_190>
+    sqrdmulh v<column_quotient_155>.4s, v<sub_60>.4s, v<input_142>.s[3]
+    msub w<msub_195>, w<twist_quotient_193>, w14, w<mul_194>
+    mls v<column_product_154>.4s, v<column_quotient_155>.4s, v28.4s
+    smull v<quartic_accumulator_156>.2d, v<sub_60>.2s, v<sub_50>.s[0]
+    smull x<quartic_dot_196>, w<quartic_pair_174>, w<quartic_pair_180>
+    smull2 v<quartic_accumulator_157>.2d, v<sub_60>.4s, v<sub_50>.s[0]
+    smaddl x<quartic_dot_acc_197>, w<quartic_pair_high_175>, w<quartic_pair_high_179>, x<quartic_dot_196>
+    ext v<quartic_wrapped_158>.16b, v<column_product_154>.16b, v<sub_60>.16b, #12
+    smaddl x<quartic_dot_acc_198>, w<quartic_pair_176>, w<quartic_pair_178>, x<quartic_dot_acc_197>
+    smlal v<quartic_accumulator_156>.2d, v<quartic_wrapped_158>.2s, v<sub_50>.s[1]
+    smaddl x<quartic_dot_acc_199>, w<quartic_pair_high_177>, w<msub_195>, x<quartic_dot_acc_198>
+    smlal2 v<quartic_accumulator_157>.2d, v<quartic_wrapped_158>.4s, v<sub_50>.s[1]
+    mul w<mul_200>, w<quartic_dot_acc_199>, w<quartic_lane_182>
+    ext v<quartic_wrapped_159>.16b, v<column_product_154>.16b, v<sub_60>.16b, #8
+    smsubl x<quartic_corrected_201>, w<mul_200>, w14, x<quartic_dot_acc_199>
+    smlal v<quartic_accumulator_156>.2d, v<quartic_wrapped_159>.2s, v<sub_50>.s[2]
+    bfxil x<quartic_corrected_189>, x<quartic_corrected_201>, #32, #32
+    smlal2 v<quartic_accumulator_157>.2d, v<quartic_wrapped_159>.4s, v<sub_50>.s[2]
+    dup v<scalar_quartic_183>.2d, x<quartic_corrected_189>
+    ext v<quartic_wrapped_160>.16b, v<column_product_154>.16b, v<sub_60>.16b, #4
+    ldp w<column_word_202>, w<column_word_203>, [x12, #24] // @slothy:reads=[ntt_x12_24,ntt_x12_28]
+    smlal v<quartic_accumulator_156>.2d, v<quartic_wrapped_160>.2s, v<sub_50>.s[3]
+    smaddl x<twist_rounded_204>, w<quartic_pair_180>, w<column_word_203>, x13
+    smlal2 v<quartic_accumulator_157>.2d, v<quartic_wrapped_160>.4s, v<sub_50>.s[3]
+    asr x<twist_quotient_205>, x<twist_rounded_204>, #31
+    uzp1 v<uzp1_161>.4s, v<quartic_accumulator_156>.4s, v<quartic_accumulator_157>.4s
+    mul v<mul_162>.4s, v<uzp1_161>.4s, v29.4s
+    mul w<mul_206>, w<quartic_pair_180>, w<column_word_202>
+    smlsl v<quartic_accumulator_156>.2d, v<mul_162>.2s, v28.2s
+    msub w<msub_207>, w<twist_quotient_205>, w14, w<mul_206>
+    smlsl2 v<quartic_accumulator_157>.2d, v<mul_162>.4s, v28.4s
+    smull x<quartic_dot_208>, w<quartic_pair_174>, w<quartic_pair_high_179>
+    uzp2 v<uzp2_163>.4s, v<quartic_accumulator_156>.4s, v<quartic_accumulator_157>.4s
+    smaddl x<quartic_dot_acc_209>, w<quartic_pair_high_175>, w<quartic_pair_178>, x<quartic_dot_208>
+    mul v<column_product_164>.4s, v<add_61>.4s, v<input_143>.s[0]
+    smaddl x<quartic_dot_acc_210>, w<quartic_pair_176>, w<msub_195>, x<quartic_dot_acc_209>
+    sqrdmulh v<column_quotient_165>.4s, v<add_61>.4s, v<input_143>.s[1]
+    smaddl x<quartic_dot_acc_211>, w<quartic_pair_high_177>, w<msub_207>, x<quartic_dot_acc_210>
+    mls v<column_product_164>.4s, v<column_quotient_165>.4s, v28.4s
+    mul w<mul_212>, w<quartic_dot_acc_211>, w<quartic_lane_182>
+    smull v<quartic_accumulator_166>.2d, v<add_61>.2s, v<add_51>.s[0]
+    smsubl x<quartic_corrected_213>, w<mul_212>, w14, x<quartic_dot_acc_211>
+    smull2 v<quartic_accumulator_167>.2d, v<add_61>.4s, v<add_51>.s[0]
+    ldp w<column_word_214>, w<column_word_215>, [x12, #24] // @slothy:reads=[ntt_x12_24,ntt_x12_28]
+    ext v<quartic_wrapped_168>.16b, v<column_product_164>.16b, v<add_61>.16b, #12
+    smaddl x<twist_rounded_216>, w<quartic_pair_high_179>, w<column_word_215>, x13
+    smlal v<quartic_accumulator_166>.2d, v<quartic_wrapped_168>.2s, v<add_51>.s[1]
+    smlal2 v<quartic_accumulator_167>.2d, v<quartic_wrapped_168>.4s, v<add_51>.s[1]
+    asr x<twist_quotient_217>, x<twist_rounded_216>, #31
+    ext v<quartic_wrapped_169>.16b, v<column_product_164>.16b, v<add_61>.16b, #8
+    mul w<mul_218>, w<quartic_pair_high_179>, w<column_word_214>
+    smlal v<quartic_accumulator_166>.2d, v<quartic_wrapped_169>.2s, v<add_51>.s[2]
+    msub w<msub_219>, w<twist_quotient_217>, w14, w<mul_218>
+    smlal2 v<quartic_accumulator_167>.2d, v<quartic_wrapped_169>.4s, v<add_51>.s[2]
+    smull x<quartic_dot_220>, w<quartic_pair_174>, w<quartic_pair_178>
+    ext v<quartic_wrapped_170>.16b, v<column_product_164>.16b, v<add_61>.16b, #4
+    smaddl x<quartic_dot_acc_221>, w<quartic_pair_high_175>, w<msub_195>, x<quartic_dot_220>
+    smlal v<quartic_accumulator_166>.2d, v<quartic_wrapped_170>.2s, v<add_51>.s[3]
+    smaddl x<quartic_dot_acc_222>, w<quartic_pair_176>, w<msub_207>, x<quartic_dot_acc_221>
+    smlal2 v<quartic_accumulator_167>.2d, v<quartic_wrapped_170>.4s, v<add_51>.s[3]
+    smaddl x<quartic_dot_acc_223>, w<quartic_pair_high_177>, w<msub_219>, x<quartic_dot_acc_222>
+    uzp1 v<uzp1_171>.4s, v<quartic_accumulator_166>.4s, v<quartic_accumulator_167>.4s
+    mul w<mul_224>, w<quartic_dot_acc_223>, w<quartic_lane_182>
+    mul v<mul_172>.4s, v<uzp1_171>.4s, v29.4s
+    smsubl x<quartic_corrected_225>, w<mul_224>, w14, x<quartic_dot_acc_223>
+    smlsl v<quartic_accumulator_166>.2d, v<mul_172>.2s, v28.2s
+    bfxil x<quartic_corrected_213>, x<quartic_corrected_225>, #32, #32
+    smlsl2 v<quartic_accumulator_167>.2d, v<mul_172>.4s, v28.4s
+    uzp2 v<uzp2_173>.4s, v<quartic_accumulator_166>.4s, v<quartic_accumulator_167>.4s
+    ins v<scalar_quartic_183>.d[0], x<quartic_corrected_213>
+    add v<add_226>.4s, v<uzp2_153>.4s, v<uzp2_163>.4s
+    sub v<sub_227>.4s, v<uzp2_153>.4s, v<uzp2_163>.4s
+    add v<add_228>.4s, v<uzp2_173>.4s, v<scalar_quartic_183>.4s
+    sub v<sub_229>.4s, v<uzp2_173>.4s, v<scalar_quartic_183>.4s
+    add v<add_230>.4s, v<add_226>.4s, v<add_228>.4s
+    sub v<sub_231>.4s, v<add_226>.4s, v<add_228>.4s
+    mul v<column_product_232>.4s, v<sub_229>.4s, v<input_42>.s[0]
+    sqrdmulh v<column_quotient_233>.4s, v<sub_229>.4s, v<input_42>.s[1]
+    mls v<column_product_232>.4s, v<column_quotient_233>.4s, v28.4s
+    add v<add_234>.4s, v<sub_227>.4s, v<column_product_232>.4s
+    sub v<sub_235>.4s, v<sub_227>.4s, v<column_product_232>.4s
+    ldr q<input_236>, [x12, #32] // @slothy:reads=[ntt_x12_32]
+    ldr q<input_237>, [x12, #48] // @slothy:reads=[ntt_x12_48]
+    mul v<column_product_238>.4s, v<add_138>.4s, v<input_236>.s[0]
+    umov x<quartic_pair_268>, v<sub_135>.d[0]
+    sqrdmulh v<column_quotient_239>.4s, v<add_138>.4s, v<input_236>.s[1]
+    lsr x<quartic_pair_high_269>, x<quartic_pair_268>, #32
+    mls v<column_product_238>.4s, v<column_quotient_239>.4s, v28.4s
+    umov x<quartic_pair_270>, v<sub_135>.d[1]
+    smull v<quartic_accumulator_240>.2d, v<add_138>.2s, v<add_132>.s[0]
+    lsr x<quartic_pair_high_271>, x<quartic_pair_270>, #32
+    smull2 v<quartic_accumulator_241>.2d, v<add_138>.4s, v<add_132>.s[0]
+    umov x<quartic_pair_272>, v<sub_141>.d[0]
+    ext v<quartic_wrapped_242>.16b, v<column_product_238>.16b, v<add_138>.16b, #12
+    lsr x<quartic_pair_high_273>, x<quartic_pair_272>, #32
+    smlal v<quartic_accumulator_240>.2d, v<quartic_wrapped_242>.2s, v<add_132>.s[1]
+    umov x<quartic_pair_274>, v<sub_141>.d[1]
+    smlal2 v<quartic_accumulator_241>.2d, v<quartic_wrapped_242>.4s, v<add_132>.s[1]
+    lsr x<quartic_pair_high_275>, x<quartic_pair_274>, #32
+    ext v<quartic_wrapped_243>.16b, v<column_product_238>.16b, v<add_138>.16b, #8
+    umov w<quartic_lane_276>, v29.s[0]
+    smlal v<quartic_accumulator_240>.2d, v<quartic_wrapped_243>.2s, v<add_132>.s[2]
+    smull x<quartic_dot_278>, w<quartic_pair_268>, w<quartic_pair_high_275>
+    smlal2 v<quartic_accumulator_241>.2d, v<quartic_wrapped_243>.4s, v<add_132>.s[2]
+    ext v<quartic_wrapped_244>.16b, v<column_product_238>.16b, v<add_138>.16b, #4
+    smaddl x<quartic_dot_acc_279>, w<quartic_pair_high_269>, w<quartic_pair_274>, x<quartic_dot_278>
+    smlal v<quartic_accumulator_240>.2d, v<quartic_wrapped_244>.2s, v<add_132>.s[3]
+    smaddl x<quartic_dot_acc_280>, w<quartic_pair_270>, w<quartic_pair_high_273>, x<quartic_dot_acc_279>
+    smlal2 v<quartic_accumulator_241>.2d, v<quartic_wrapped_244>.4s, v<add_132>.s[3]
+    smaddl x<quartic_dot_acc_281>, w<quartic_pair_high_271>, w<quartic_pair_272>, x<quartic_dot_acc_280>
+    uzp1 v<uzp1_245>.4s, v<quartic_accumulator_240>.4s, v<quartic_accumulator_241>.4s
+    mul w<mul_282>, w<quartic_dot_acc_281>, w<quartic_lane_276>
+    mul v<mul_246>.4s, v<uzp1_245>.4s, v29.4s
+    smsubl x<quartic_corrected_283>, w<mul_282>, w14, x<quartic_dot_acc_281>
+    smlsl v<quartic_accumulator_240>.2d, v<mul_246>.2s, v28.2s
+    ldp w<column_word_284>, w<column_word_285>, [x12, #56] // @slothy:reads=[ntt_x12_56,ntt_x12_60]
+    smlsl2 v<quartic_accumulator_241>.2d, v<mul_246>.4s, v28.4s
+    smaddl x<twist_rounded_286>, w<quartic_pair_high_275>, w<column_word_285>, x13
+    uzp2 v<uzp2_247>.4s, v<quartic_accumulator_240>.4s, v<quartic_accumulator_241>.4s
+    asr x<twist_quotient_287>, x<twist_rounded_286>, #31
+    mul v<column_product_248>.4s, v<sub_139>.4s, v<input_236>.s[2]
+    mul w<mul_288>, w<quartic_pair_high_275>, w<column_word_284>
+    sqrdmulh v<column_quotient_249>.4s, v<sub_139>.4s, v<input_236>.s[3]
+    msub w<msub_289>, w<twist_quotient_287>, w14, w<mul_288>
+    mls v<column_product_248>.4s, v<column_quotient_249>.4s, v28.4s
+    smull v<quartic_accumulator_250>.2d, v<sub_139>.2s, v<sub_133>.s[0]
+    smull x<quartic_dot_290>, w<quartic_pair_268>, w<quartic_pair_274>
+    smull2 v<quartic_accumulator_251>.2d, v<sub_139>.4s, v<sub_133>.s[0]
+    smaddl x<quartic_dot_acc_291>, w<quartic_pair_high_269>, w<quartic_pair_high_273>, x<quartic_dot_290>
+    ext v<quartic_wrapped_252>.16b, v<column_product_248>.16b, v<sub_139>.16b, #12
+    smaddl x<quartic_dot_acc_292>, w<quartic_pair_270>, w<quartic_pair_272>, x<quartic_dot_acc_291>
+    smlal v<quartic_accumulator_250>.2d, v<quartic_wrapped_252>.2s, v<sub_133>.s[1]
+    smaddl x<quartic_dot_acc_293>, w<quartic_pair_high_271>, w<msub_289>, x<quartic_dot_acc_292>
+    smlal2 v<quartic_accumulator_251>.2d, v<quartic_wrapped_252>.4s, v<sub_133>.s[1]
+    mul w<mul_294>, w<quartic_dot_acc_293>, w<quartic_lane_276>
+    ext v<quartic_wrapped_253>.16b, v<column_product_248>.16b, v<sub_139>.16b, #8
+    smsubl x<quartic_corrected_295>, w<mul_294>, w14, x<quartic_dot_acc_293>
+    smlal v<quartic_accumulator_250>.2d, v<quartic_wrapped_253>.2s, v<sub_133>.s[2]
+    bfxil x<quartic_corrected_283>, x<quartic_corrected_295>, #32, #32
+    smlal2 v<quartic_accumulator_251>.2d, v<quartic_wrapped_253>.4s, v<sub_133>.s[2]
+    dup v<scalar_quartic_277>.2d, x<quartic_corrected_283>
+    ext v<quartic_wrapped_254>.16b, v<column_product_248>.16b, v<sub_139>.16b, #4
+    ldp w<column_word_296>, w<column_word_297>, [x12, #56] // @slothy:reads=[ntt_x12_56,ntt_x12_60]
+    smlal v<quartic_accumulator_250>.2d, v<quartic_wrapped_254>.2s, v<sub_133>.s[3]
+    smaddl x<twist_rounded_298>, w<quartic_pair_274>, w<column_word_297>, x13
+    smlal2 v<quartic_accumulator_251>.2d, v<quartic_wrapped_254>.4s, v<sub_133>.s[3]
+    asr x<twist_quotient_299>, x<twist_rounded_298>, #31
+    uzp1 v<uzp1_255>.4s, v<quartic_accumulator_250>.4s, v<quartic_accumulator_251>.4s
+    mul v<mul_256>.4s, v<uzp1_255>.4s, v29.4s
+    mul w<mul_300>, w<quartic_pair_274>, w<column_word_296>
+    smlsl v<quartic_accumulator_250>.2d, v<mul_256>.2s, v28.2s
+    msub w<msub_301>, w<twist_quotient_299>, w14, w<mul_300>
+    smlsl2 v<quartic_accumulator_251>.2d, v<mul_256>.4s, v28.4s
+    smull x<quartic_dot_302>, w<quartic_pair_268>, w<quartic_pair_high_273>
+    uzp2 v<uzp2_257>.4s, v<quartic_accumulator_250>.4s, v<quartic_accumulator_251>.4s
+    smaddl x<quartic_dot_acc_303>, w<quartic_pair_high_269>, w<quartic_pair_272>, x<quartic_dot_302>
+    mul v<column_product_258>.4s, v<add_140>.4s, v<input_237>.s[0]
+    smaddl x<quartic_dot_acc_304>, w<quartic_pair_270>, w<msub_289>, x<quartic_dot_acc_303>
+    sqrdmulh v<column_quotient_259>.4s, v<add_140>.4s, v<input_237>.s[1]
+    smaddl x<quartic_dot_acc_305>, w<quartic_pair_high_271>, w<msub_301>, x<quartic_dot_acc_304>
+    mls v<column_product_258>.4s, v<column_quotient_259>.4s, v28.4s
+    mul w<mul_306>, w<quartic_dot_acc_305>, w<quartic_lane_276>
+    smull v<quartic_accumulator_260>.2d, v<add_140>.2s, v<add_134>.s[0]
+    smsubl x<quartic_corrected_307>, w<mul_306>, w14, x<quartic_dot_acc_305>
+    smull2 v<quartic_accumulator_261>.2d, v<add_140>.4s, v<add_134>.s[0]
+    ldp w<column_word_308>, w<column_word_309>, [x12, #56] // @slothy:reads=[ntt_x12_56,ntt_x12_60]
+    ext v<quartic_wrapped_262>.16b, v<column_product_258>.16b, v<add_140>.16b, #12
+    smaddl x<twist_rounded_310>, w<quartic_pair_high_273>, w<column_word_309>, x13
+    smlal v<quartic_accumulator_260>.2d, v<quartic_wrapped_262>.2s, v<add_134>.s[1]
+    smlal2 v<quartic_accumulator_261>.2d, v<quartic_wrapped_262>.4s, v<add_134>.s[1]
+    asr x<twist_quotient_311>, x<twist_rounded_310>, #31
+    ext v<quartic_wrapped_263>.16b, v<column_product_258>.16b, v<add_140>.16b, #8
+    mul w<mul_312>, w<quartic_pair_high_273>, w<column_word_308>
+    smlal v<quartic_accumulator_260>.2d, v<quartic_wrapped_263>.2s, v<add_134>.s[2]
+    msub w<msub_313>, w<twist_quotient_311>, w14, w<mul_312>
+    smlal2 v<quartic_accumulator_261>.2d, v<quartic_wrapped_263>.4s, v<add_134>.s[2]
+    smull x<quartic_dot_314>, w<quartic_pair_268>, w<quartic_pair_272>
+    ext v<quartic_wrapped_264>.16b, v<column_product_258>.16b, v<add_140>.16b, #4
+    smaddl x<quartic_dot_acc_315>, w<quartic_pair_high_269>, w<msub_289>, x<quartic_dot_314>
+    smlal v<quartic_accumulator_260>.2d, v<quartic_wrapped_264>.2s, v<add_134>.s[3]
+    smaddl x<quartic_dot_acc_316>, w<quartic_pair_270>, w<msub_301>, x<quartic_dot_acc_315>
+    smlal2 v<quartic_accumulator_261>.2d, v<quartic_wrapped_264>.4s, v<add_134>.s[3]
+    smaddl x<quartic_dot_acc_317>, w<quartic_pair_high_271>, w<msub_313>, x<quartic_dot_acc_316>
+    uzp1 v<uzp1_265>.4s, v<quartic_accumulator_260>.4s, v<quartic_accumulator_261>.4s
+    mul w<mul_318>, w<quartic_dot_acc_317>, w<quartic_lane_276>
+    mul v<mul_266>.4s, v<uzp1_265>.4s, v29.4s
+    smsubl x<quartic_corrected_319>, w<mul_318>, w14, x<quartic_dot_acc_317>
+    smlsl v<quartic_accumulator_260>.2d, v<mul_266>.2s, v28.2s
+    bfxil x<quartic_corrected_307>, x<quartic_corrected_319>, #32, #32
+    smlsl2 v<quartic_accumulator_261>.2d, v<mul_266>.4s, v28.4s
+    uzp2 v<uzp2_267>.4s, v<quartic_accumulator_260>.4s, v<quartic_accumulator_261>.4s
+    ins v<scalar_quartic_277>.d[0], x<quartic_corrected_307>
+    add v<add_320>.4s, v<uzp2_247>.4s, v<uzp2_257>.4s
+    sub v<sub_321>.4s, v<uzp2_247>.4s, v<uzp2_257>.4s
+    add v<add_322>.4s, v<uzp2_267>.4s, v<scalar_quartic_277>.4s
+    sub v<sub_323>.4s, v<uzp2_267>.4s, v<scalar_quartic_277>.4s
+    add v<add_324>.4s, v<add_320>.4s, v<add_322>.4s
+    sub v<sub_325>.4s, v<add_320>.4s, v<add_322>.4s
+    mul v<column_product_326>.4s, v<sub_323>.4s, v<input_42>.s[0]
+    sqrdmulh v<column_quotient_327>.4s, v<sub_323>.4s, v<input_42>.s[1]
+    mls v<column_product_326>.4s, v<column_quotient_327>.4s, v28.4s
+    add v<add_328>.4s, v<sub_321>.4s, v<column_product_326>.4s
+    sub v<sub_329>.4s, v<sub_321>.4s, v<column_product_326>.4s
+    ldp w<column_word_342>, w<column_word_343>, [x7, #56] // @slothy:reads=[ntt_x7_56,ntt_x7_60]
+    ldr q<input_330>, [x7, #32] // @slothy:reads=[ntt_x7_32]
+    umov x<quartic_pair_344>, v<sub_235>.d[0]
+    lsr x<quartic_pair_high_345>, x<quartic_pair_344>, #32
+    srshr v<reduce_quotient_331>.4s, v<add_324>.4s, #28
+    umov x<quartic_pair_346>, v<sub_235>.d[1]
+    lsr x<quartic_pair_high_347>, x<quartic_pair_346>, #32
+    mls v<add_324>.4s, v<reduce_quotient_331>.4s, v28.4s
+    umov x<quartic_pair_348>, v<sub_329>.d[0]
+    lsr x<quartic_pair_high_349>, x<quartic_pair_348>, #32
+    add v<add_332>.4s, v<add_230>.4s, v<add_324>.4s
+    umov x<quartic_pair_350>, v<sub_329>.d[1]
+    sub v<sub_333>.4s, v<add_230>.4s, v<add_324>.4s
+    lsr x<quartic_pair_high_351>, x<quartic_pair_350>, #32
+    smaddl x<rounded_product_352>, w<quartic_pair_348>, w<column_word_343>, x13
+    str q<add_332>, [x5] // @slothy:writes=[ntt_x5_0]
+    mul w<mul_354>, w<quartic_pair_348>, w<column_word_342>
+    asr x<quotient_353>, x<rounded_product_352>, #31
+    str q<sub_333>, [x5, #64] // @slothy:writes=[ntt_x5_64]
+    msub w<msub_355>, w<quotient_353>, w14, w<mul_354>
+    add w<add_356>, w<quartic_pair_344>, w<msub_355>
+    mul v<column_product_334>.4s, v<add_328>.4s, v<input_330>.s[2]
+    sub w<sub_357>, w<quartic_pair_344>, w<msub_355>
+    sqrdmulh v<column_quotient_335>.4s, v<add_328>.4s, v<input_330>.s[3]
+    smaddl x<rounded_product_358>, w<quartic_pair_high_349>, w<column_word_343>, x13
+    mul w<mul_360>, w<quartic_pair_high_349>, w<column_word_342>
+    mls v<column_product_334>.4s, v<column_quotient_335>.4s, v28.4s
+    asr x<quotient_359>, x<rounded_product_358>, #31
+    msub w<msub_361>, w<quotient_359>, w14, w<mul_360>
+    add v<add_336>.4s, v<add_234>.4s, v<column_product_334>.4s
+    add w<add_362>, w<quartic_pair_high_345>, w<msub_361>
+    sub w<sub_363>, w<quartic_pair_high_345>, w<msub_361>
+    sub v<sub_337>.4s, v<add_234>.4s, v<column_product_334>.4s
+    stp w<add_356>, w<add_362>, [x5, #48] // @slothy:writes=[ntt_x5_48,ntt_x5_52]
+    str q<add_336>, [x5, #16] // @slothy:writes=[ntt_x5_16]
+    stp w<sub_357>, w<sub_363>, [x5, #112] // @slothy:writes=[ntt_x5_112,ntt_x5_116]
+    smaddl x<rounded_product_364>, w<quartic_pair_350>, w<column_word_343>, x13
+    str q<sub_337>, [x5, #80] // @slothy:writes=[ntt_x5_80]
+    mul w<mul_366>, w<quartic_pair_350>, w<column_word_342>
+    asr x<quotient_365>, x<rounded_product_364>, #31
+    mul v<column_product_338>.4s, v<sub_325>.4s, v<input_42>.s[0]
+    msub w<msub_367>, w<quotient_365>, w14, w<mul_366>
+    add w<add_368>, w<quartic_pair_346>, w<msub_367>
+    sqrdmulh v<column_quotient_339>.4s, v<sub_325>.4s, v<input_42>.s[1]
+    sub w<sub_369>, w<quartic_pair_346>, w<msub_367>
+    mls v<column_product_338>.4s, v<column_quotient_339>.4s, v28.4s
+    smaddl x<rounded_product_370>, w<quartic_pair_high_351>, w<column_word_343>, x13
+    mul w<mul_372>, w<quartic_pair_high_351>, w<column_word_342>
+    add v<add_340>.4s, v<sub_231>.4s, v<column_product_338>.4s
+    asr x<quotient_371>, x<rounded_product_370>, #31
+    msub w<msub_373>, w<quotient_371>, w14, w<mul_372>
+    sub v<sub_341>.4s, v<sub_231>.4s, v<column_product_338>.4s
+    add w<add_374>, w<quartic_pair_high_347>, w<msub_373>
+    sub w<sub_375>, w<quartic_pair_high_347>, w<msub_373>
+    str q<add_340>, [x5, #32] // @slothy:writes=[ntt_x5_32]
+    stp w<add_368>, w<add_374>, [x5, #56] // @slothy:writes=[ntt_x5_56,ntt_x5_60]
+    str q<sub_341>, [x5, #96] // @slothy:writes=[ntt_x5_96]
+    stp w<sub_369>, w<sub_375>, [x5, #120] // @slothy:writes=[ntt_x5_120,ntt_x5_124]
+slothy_zone20_end:
+    add x5, x5, #128
+    add x8, x8, #128
+    add x12, x12, #64
+    subs x9, x9, #1
+    b.ne .Lwntt_spectral_radix8_5
+    ret
+.Lwntt_spectral_radix8_6:
+
+    // Overlap the even transform with three rotations for the odd frequencies.
+slothy_zone21_begin:
+    ldr q<input_1>, [x5] // @slothy:reads=[ntt_x5_0]
+    ldr q<input_2>, [x5, #64] // @slothy:reads=[ntt_x5_64]
+    add v<add_3>.4s, v<input_1>.4s, v<input_2>.4s
+    sub v<sub_4>.4s, v<input_1>.4s, v<input_2>.4s
+    srshr v<reduce_quotient_5>.4s, v<add_3>.4s, #28
+    mls v<add_3>.4s, v<reduce_quotient_5>.4s, v28.4s
+    ldr q<input_6>, [x8] // @slothy:reads=[ntt_x8_0]
+    ldr q<input_7>, [x8, #64] // @slothy:reads=[ntt_x8_64]
+    add v<add_8>.4s, v<input_6>.4s, v<input_7>.4s
+    sub v<sub_9>.4s, v<input_6>.4s, v<input_7>.4s
+    srshr v<reduce_quotient_10>.4s, v<add_8>.4s, #28
+    mls v<add_8>.4s, v<reduce_quotient_10>.4s, v28.4s
+    ldr q<input_11>, [x5, #16] // @slothy:reads=[ntt_x5_16]
+    ldr q<input_12>, [x5, #80] // @slothy:reads=[ntt_x5_80]
+    add v<add_13>.4s, v<input_11>.4s, v<input_12>.4s
+    sub v<sub_14>.4s, v<input_11>.4s, v<input_12>.4s
+    srshr v<reduce_quotient_15>.4s, v<add_13>.4s, #28
+    mls v<add_13>.4s, v<reduce_quotient_15>.4s, v28.4s
+    ldr q<input_16>, [x8, #16] // @slothy:reads=[ntt_x8_16]
+    ldr q<input_17>, [x8, #80] // @slothy:reads=[ntt_x8_80]
+    add v<add_18>.4s, v<input_16>.4s, v<input_17>.4s
+    sub v<sub_19>.4s, v<input_16>.4s, v<input_17>.4s
+    srshr v<reduce_quotient_20>.4s, v<add_18>.4s, #28
+    mls v<add_18>.4s, v<reduce_quotient_20>.4s, v28.4s
+    ldr q<input_21>, [x5, #32] // @slothy:reads=[ntt_x5_32]
+    ldr q<input_22>, [x5, #96] // @slothy:reads=[ntt_x5_96]
+    add v<add_23>.4s, v<input_21>.4s, v<input_22>.4s
+    sub v<sub_24>.4s, v<input_21>.4s, v<input_22>.4s
+    srshr v<reduce_quotient_25>.4s, v<add_23>.4s, #28
+    mls v<add_23>.4s, v<reduce_quotient_25>.4s, v28.4s
+    ldr q<input_26>, [x8, #32] // @slothy:reads=[ntt_x8_32]
+    ldr q<input_27>, [x8, #96] // @slothy:reads=[ntt_x8_96]
+    add v<add_28>.4s, v<input_26>.4s, v<input_27>.4s
+    sub v<sub_29>.4s, v<input_26>.4s, v<input_27>.4s
+    srshr v<reduce_quotient_30>.4s, v<add_28>.4s, #28
+    mls v<add_28>.4s, v<reduce_quotient_30>.4s, v28.4s
+    ldr q<input_31>, [x5, #48] // @slothy:reads=[ntt_x5_48]
+    ldr q<input_32>, [x5, #112] // @slothy:reads=[ntt_x5_112]
+    add v<add_33>.4s, v<input_31>.4s, v<input_32>.4s
+    sub v<sub_34>.4s, v<input_31>.4s, v<input_32>.4s
+    srshr v<reduce_quotient_35>.4s, v<add_33>.4s, #28
+    mls v<add_33>.4s, v<reduce_quotient_35>.4s, v28.4s
+    ldr q<input_36>, [x8, #48] // @slothy:reads=[ntt_x8_48]
+    ldr q<input_37>, [x8, #112] // @slothy:reads=[ntt_x8_112]
+    add v<add_38>.4s, v<input_36>.4s, v<input_37>.4s
+    sub v<sub_39>.4s, v<input_36>.4s, v<input_37>.4s
+    srshr v<reduce_quotient_40>.4s, v<add_38>.4s, #28
+    mls v<add_38>.4s, v<reduce_quotient_40>.4s, v28.4s
+    ldr q<input_41>, [x7, #16] // @slothy:reads=[ntt_x7_16]
+    ldr q<input_42>, [x7, #48] // @slothy:reads=[ntt_x7_48]
+    ldr q<input_63>, [x7, #96] // @slothy:reads=[ntt_x7_96]
+    ldr q<input_64>, [x7, #80] // @slothy:reads=[ntt_x7_80]
+    eor v<eor_65>.16b, v<sub_14>.16b, v<sub_34>.16b
+    shl v<odd8_parity_66>.4s, v<eor_65>.4s, #31
+    add v<add_43>.4s, v<add_3>.4s, v<add_23>.4s
+    sshr v<odd8_parity_67>.4s, v<odd8_parity_66>.4s, #31
+    and v<and_68>.16b, v<odd8_parity_67>.16b, v<input_63>.16b
+    shadd v<shadd_69>.4s, v<sub_14>.4s, v<sub_34>.4s
+    add v<add_70>.4s, v<shadd_69>.4s, v<and_68>.4s
+    sub v<sub_44>.4s, v<add_3>.4s, v<add_23>.4s
+    shsub v<shsub_71>.4s, v<sub_14>.4s, v<sub_34>.4s
+    add v<add_72>.4s, v<shsub_71>.4s, v<and_68>.4s
+    eor v<eor_73>.16b, v<sub_19>.16b, v<sub_39>.16b
+    shl v<odd8_parity_74>.4s, v<eor_73>.4s, #31
+    sshr v<odd8_parity_75>.4s, v<odd8_parity_74>.4s, #31
+    add v<add_45>.4s, v<add_13>.4s, v<add_33>.4s
+    and v<and_76>.16b, v<odd8_parity_75>.16b, v<input_63>.16b
+    shadd v<shadd_77>.4s, v<sub_19>.4s, v<sub_39>.4s
+    add v<add_78>.4s, v<shadd_77>.4s, v<and_76>.4s
+    shsub v<shsub_79>.4s, v<sub_19>.4s, v<sub_39>.4s
+    sub v<sub_46>.4s, v<add_13>.4s, v<add_33>.4s
+    add v<add_80>.4s, v<shsub_79>.4s, v<and_76>.4s
+    ldp w<column_word_95>, w<column_word_96>, [x7, #88] // @slothy:reads=[ntt_x7_88,ntt_x7_92]
+    umov x<quartic_pair_97>, v<add_72>.d[0]
+    srshr v<reduce_quotient_81>.4s, v<sub_4>.4s, #28
+    lsr x<quartic_pair_high_98>, x<quartic_pair_97>, #32
+    mul v<column_product_47>.4s, v<sub_46>.4s, v<input_41>.s[0]
+    umov x<quartic_pair_99>, v<add_72>.d[1]
+    mls v<sub_4>.4s, v<reduce_quotient_81>.4s, v28.4s
+    lsr x<quartic_pair_high_100>, x<quartic_pair_99>, #32
+    smaddl x<rounded_product_102>, w<quartic_pair_97>, w<column_word_96>, x13
+    sqrdmulh v<column_quotient_48>.4s, v<sub_46>.4s, v<input_41>.s[1]
+    mul w<mul_104>, w<quartic_pair_97>, w<column_word_95>
+    mul v<column_product_82>.4s, v<sub_24>.4s, v<input_41>.s[0]
+    asr x<quotient_103>, x<rounded_product_102>, #31
+    msub w<msub_105>, w<quotient_103>, w14, w<mul_104>
+    sqrdmulh v<column_quotient_83>.4s, v<sub_24>.4s, v<input_41>.s[1]
+    mls v<column_product_47>.4s, v<column_quotient_48>.4s, v28.4s
+    smaddl x<rounded_product_106>, w<quartic_pair_high_98>, w<column_word_96>, x13
+    mul w<mul_108>, w<quartic_pair_high_98>, w<column_word_95>
+    asr x<quotient_107>, x<rounded_product_106>, #31
+    mls v<column_product_82>.4s, v<column_quotient_83>.4s, v28.4s
+    add v<add_49>.4s, v<add_43>.4s, v<add_45>.4s
+    msub w<msub_109>, w<quotient_107>, w14, w<mul_108>
+    orr x<orr_110>, x<msub_105>, x<msub_109>, lsl #32
+    add v<add_84>.4s, v<sub_4>.4s, v<column_product_82>.4s
+    dup v<odd8_scalar_root_101>.2d, x<orr_110>
+    smaddl x<rounded_product_111>, w<quartic_pair_99>, w<column_word_96>, x13
+    sub v<sub_50>.4s, v<add_43>.4s, v<add_45>.4s
+    mul w<mul_113>, w<quartic_pair_99>, w<column_word_95>
+    sub v<sub_85>.4s, v<sub_4>.4s, v<column_product_82>.4s
+    asr x<quotient_112>, x<rounded_product_111>, #31
+    msub w<msub_114>, w<quotient_112>, w14, w<mul_113>
+    add v<add_51>.4s, v<sub_44>.4s, v<column_product_47>.4s
+    mul v<column_product_86>.4s, v<add_70>.4s, v<input_64>.s[0]
+    smaddl x<rounded_product_115>, w<quartic_pair_high_100>, w<column_word_96>, x13
+    mul w<mul_117>, w<quartic_pair_high_100>, w<column_word_95>
+    asr x<quotient_116>, x<rounded_product_115>, #31
+    sqrdmulh v<column_quotient_87>.4s, v<add_70>.4s, v<input_64>.s[1]
+    sub v<sub_52>.4s, v<sub_44>.4s, v<column_product_47>.4s
+    msub w<msub_118>, w<quotient_116>, w14, w<mul_117>
+    orr x<orr_119>, x<msub_114>, x<msub_118>, lsl #32
+    mls v<column_product_86>.4s, v<column_quotient_87>.4s, v28.4s
+    ins v<odd8_scalar_root_101>.d[1], x<orr_119>
+    add v<add_53>.4s, v<add_8>.4s, v<add_28>.4s
+    umov x<quartic_pair_120>, v<add_80>.d[0]
+    srshr v<reduce_quotient_88>.4s, v<sub_9>.4s, #28
+    lsr x<quartic_pair_high_121>, x<quartic_pair_120>, #32
+    umov x<quartic_pair_122>, v<add_80>.d[1]
+    lsr x<quartic_pair_high_123>, x<quartic_pair_122>, #32
+    sub v<sub_54>.4s, v<add_8>.4s, v<add_28>.4s
+    mls v<sub_9>.4s, v<reduce_quotient_88>.4s, v28.4s
+    smaddl x<rounded_product_125>, w<quartic_pair_120>, w<column_word_96>, x13
+    mul w<mul_127>, w<quartic_pair_120>, w<column_word_95>
+    mul v<column_product_89>.4s, v<sub_29>.4s, v<input_41>.s[0]
+    add v<add_55>.4s, v<add_18>.4s, v<add_38>.4s
+    asr x<quotient_126>, x<rounded_product_125>, #31
+    msub w<msub_128>, w<quotient_126>, w14, w<mul_127>
+    smaddl x<rounded_product_129>, w<quartic_pair_high_121>, w<column_word_96>, x13
+    sqrdmulh v<column_quotient_90>.4s, v<sub_29>.4s, v<input_41>.s[1]
+    mul w<mul_131>, w<quartic_pair_high_121>, w<column_word_95>
+    sub v<sub_56>.4s, v<add_18>.4s, v<add_38>.4s
+    asr x<quotient_130>, x<rounded_product_129>, #31
+    mls v<column_product_89>.4s, v<column_quotient_90>.4s, v28.4s
+    msub w<msub_132>, w<quotient_130>, w14, w<mul_131>
+    orr x<orr_133>, x<msub_128>, x<msub_132>, lsl #32
+    mul v<column_product_57>.4s, v<sub_56>.4s, v<input_41>.s[0]
+    dup v<odd8_scalar_root_124>.2d, x<orr_133>
+    add v<add_91>.4s, v<sub_9>.4s, v<column_product_89>.4s
+    smaddl x<rounded_product_134>, w<quartic_pair_122>, w<column_word_96>, x13
+    mul w<mul_136>, w<quartic_pair_122>, w<column_word_95>
+    sub v<sub_92>.4s, v<sub_9>.4s, v<column_product_89>.4s
+    sqrdmulh v<column_quotient_58>.4s, v<sub_56>.4s, v<input_41>.s[1]
+    asr x<quotient_135>, x<rounded_product_134>, #31
+    msub w<msub_137>, w<quotient_135>, w14, w<mul_136>
+    smaddl x<rounded_product_138>, w<quartic_pair_high_123>, w<column_word_96>, x13
+    mul v<column_product_93>.4s, v<add_78>.4s, v<input_64>.s[0]
+    mls v<column_product_57>.4s, v<column_quotient_58>.4s, v28.4s
+    mul w<mul_140>, w<quartic_pair_high_123>, w<column_word_95>
+    asr x<quotient_139>, x<rounded_product_138>, #31
+    sqrdmulh v<column_quotient_94>.4s, v<add_78>.4s, v<input_64>.s[1]
+    msub w<msub_141>, w<quotient_139>, w14, w<mul_140>
+    orr x<orr_142>, x<msub_137>, x<msub_141>, lsl #32
+    add v<add_59>.4s, v<add_53>.4s, v<add_55>.4s
+    mls v<column_product_93>.4s, v<column_quotient_94>.4s, v28.4s
+    ins v<odd8_scalar_root_124>.d[1], x<orr_142>
+    add v<add_143>.4s, v<column_product_86>.4s, v<odd8_scalar_root_101>.4s
+    sub v<sub_144>.4s, v<column_product_86>.4s, v<odd8_scalar_root_101>.4s
+    sub v<sub_60>.4s, v<add_53>.4s, v<add_55>.4s
+    add v<add_145>.4s, v<add_84>.4s, v<add_143>.4s
+    sub v<sub_146>.4s, v<add_84>.4s, v<add_143>.4s
+    add v<add_147>.4s, v<sub_85>.4s, v<sub_144>.4s
+    sub v<sub_148>.4s, v<sub_85>.4s, v<sub_144>.4s
+    add v<add_149>.4s, v<column_product_93>.4s, v<odd8_scalar_root_124>.4s
+    add v<add_61>.4s, v<sub_54>.4s, v<column_product_57>.4s
+    sub v<sub_150>.4s, v<column_product_93>.4s, v<odd8_scalar_root_124>.4s
+    add v<add_151>.4s, v<add_91>.4s, v<add_149>.4s
+    sub v<sub_152>.4s, v<add_91>.4s, v<add_149>.4s
+    add v<add_153>.4s, v<sub_92>.4s, v<sub_150>.4s
+    sub v<sub_62>.4s, v<sub_54>.4s, v<column_product_57>.4s
+    sub v<sub_154>.4s, v<sub_92>.4s, v<sub_150>.4s
+    ldr q<input_155>, [x12] // @slothy:reads=[ntt_x12_0]
+    ldr q<input_156>, [x12, #16] // @slothy:reads=[ntt_x12_16]
+    mul v<column_product_157>.4s, v<add_59>.4s, v<input_155>.s[0]
+    umov x<quartic_pair_187>, v<sub_52>.d[0]
+    sqrdmulh v<column_quotient_158>.4s, v<add_59>.4s, v<input_155>.s[1]
+    lsr x<quartic_pair_high_188>, x<quartic_pair_187>, #32
+    mls v<column_product_157>.4s, v<column_quotient_158>.4s, v28.4s
+    umov x<quartic_pair_189>, v<sub_52>.d[1]
+    smull v<quartic_accumulator_159>.2d, v<add_59>.2s, v<add_49>.s[0]
+    lsr x<quartic_pair_high_190>, x<quartic_pair_189>, #32
+    smull2 v<quartic_accumulator_160>.2d, v<add_59>.4s, v<add_49>.s[0]
+    umov x<quartic_pair_191>, v<sub_62>.d[0]
+    ext v<quartic_wrapped_161>.16b, v<column_product_157>.16b, v<add_59>.16b, #12
+    lsr x<quartic_pair_high_192>, x<quartic_pair_191>, #32
+    smlal v<quartic_accumulator_159>.2d, v<quartic_wrapped_161>.2s, v<add_49>.s[1]
+    umov x<quartic_pair_193>, v<sub_62>.d[1]
+    smlal2 v<quartic_accumulator_160>.2d, v<quartic_wrapped_161>.4s, v<add_49>.s[1]
+    lsr x<quartic_pair_high_194>, x<quartic_pair_193>, #32
+    ext v<quartic_wrapped_162>.16b, v<column_product_157>.16b, v<add_59>.16b, #8
+    umov w<quartic_lane_195>, v29.s[0]
+    smlal v<quartic_accumulator_159>.2d, v<quartic_wrapped_162>.2s, v<add_49>.s[2]
+    smull x<quartic_dot_197>, w<quartic_pair_187>, w<quartic_pair_high_194>
+    smlal2 v<quartic_accumulator_160>.2d, v<quartic_wrapped_162>.4s, v<add_49>.s[2]
+    ext v<quartic_wrapped_163>.16b, v<column_product_157>.16b, v<add_59>.16b, #4
+    smaddl x<quartic_dot_acc_198>, w<quartic_pair_high_188>, w<quartic_pair_193>, x<quartic_dot_197>
+    smlal v<quartic_accumulator_159>.2d, v<quartic_wrapped_163>.2s, v<add_49>.s[3]
+    smaddl x<quartic_dot_acc_199>, w<quartic_pair_189>, w<quartic_pair_high_192>, x<quartic_dot_acc_198>
+    smlal2 v<quartic_accumulator_160>.2d, v<quartic_wrapped_163>.4s, v<add_49>.s[3]
+    smaddl x<quartic_dot_acc_200>, w<quartic_pair_high_190>, w<quartic_pair_191>, x<quartic_dot_acc_199>
+    uzp1 v<uzp1_164>.4s, v<quartic_accumulator_159>.4s, v<quartic_accumulator_160>.4s
+    mul w<mul_201>, w<quartic_dot_acc_200>, w<quartic_lane_195>
+    mul v<mul_165>.4s, v<uzp1_164>.4s, v29.4s
+    smsubl x<quartic_corrected_202>, w<mul_201>, w14, x<quartic_dot_acc_200>
+    smlsl v<quartic_accumulator_159>.2d, v<mul_165>.2s, v28.2s
+    ldp w<column_word_203>, w<column_word_204>, [x12, #24] // @slothy:reads=[ntt_x12_24,ntt_x12_28]
+    smlsl2 v<quartic_accumulator_160>.2d, v<mul_165>.4s, v28.4s
+    smaddl x<twist_rounded_205>, w<quartic_pair_high_194>, w<column_word_204>, x13
+    uzp2 v<uzp2_166>.4s, v<quartic_accumulator_159>.4s, v<quartic_accumulator_160>.4s
+    asr x<twist_quotient_206>, x<twist_rounded_205>, #31
+    mul v<column_product_167>.4s, v<sub_60>.4s, v<input_155>.s[2]
+    mul w<mul_207>, w<quartic_pair_high_194>, w<column_word_203>
+    sqrdmulh v<column_quotient_168>.4s, v<sub_60>.4s, v<input_155>.s[3]
+    msub w<msub_208>, w<twist_quotient_206>, w14, w<mul_207>
+    mls v<column_product_167>.4s, v<column_quotient_168>.4s, v28.4s
+    smull v<quartic_accumulator_169>.2d, v<sub_60>.2s, v<sub_50>.s[0]
+    smull x<quartic_dot_209>, w<quartic_pair_187>, w<quartic_pair_193>
+    smull2 v<quartic_accumulator_170>.2d, v<sub_60>.4s, v<sub_50>.s[0]
+    smaddl x<quartic_dot_acc_210>, w<quartic_pair_high_188>, w<quartic_pair_high_192>, x<quartic_dot_209>
+    ext v<quartic_wrapped_171>.16b, v<column_product_167>.16b, v<sub_60>.16b, #12
+    smaddl x<quartic_dot_acc_211>, w<quartic_pair_189>, w<quartic_pair_191>, x<quartic_dot_acc_210>
+    smlal v<quartic_accumulator_169>.2d, v<quartic_wrapped_171>.2s, v<sub_50>.s[1]
+    smaddl x<quartic_dot_acc_212>, w<quartic_pair_high_190>, w<msub_208>, x<quartic_dot_acc_211>
+    smlal2 v<quartic_accumulator_170>.2d, v<quartic_wrapped_171>.4s, v<sub_50>.s[1]
+    mul w<mul_213>, w<quartic_dot_acc_212>, w<quartic_lane_195>
+    ext v<quartic_wrapped_172>.16b, v<column_product_167>.16b, v<sub_60>.16b, #8
+    smsubl x<quartic_corrected_214>, w<mul_213>, w14, x<quartic_dot_acc_212>
+    smlal v<quartic_accumulator_169>.2d, v<quartic_wrapped_172>.2s, v<sub_50>.s[2]
+    bfxil x<quartic_corrected_202>, x<quartic_corrected_214>, #32, #32
+    smlal2 v<quartic_accumulator_170>.2d, v<quartic_wrapped_172>.4s, v<sub_50>.s[2]
+    dup v<scalar_quartic_196>.2d, x<quartic_corrected_202>
+    ext v<quartic_wrapped_173>.16b, v<column_product_167>.16b, v<sub_60>.16b, #4
+    ldp w<column_word_215>, w<column_word_216>, [x12, #24] // @slothy:reads=[ntt_x12_24,ntt_x12_28]
+    smlal v<quartic_accumulator_169>.2d, v<quartic_wrapped_173>.2s, v<sub_50>.s[3]
+    smaddl x<twist_rounded_217>, w<quartic_pair_193>, w<column_word_216>, x13
+    smlal2 v<quartic_accumulator_170>.2d, v<quartic_wrapped_173>.4s, v<sub_50>.s[3]
+    asr x<twist_quotient_218>, x<twist_rounded_217>, #31
+    uzp1 v<uzp1_174>.4s, v<quartic_accumulator_169>.4s, v<quartic_accumulator_170>.4s
+    mul v<mul_175>.4s, v<uzp1_174>.4s, v29.4s
+    mul w<mul_219>, w<quartic_pair_193>, w<column_word_215>
+    smlsl v<quartic_accumulator_169>.2d, v<mul_175>.2s, v28.2s
+    msub w<msub_220>, w<twist_quotient_218>, w14, w<mul_219>
+    smlsl2 v<quartic_accumulator_170>.2d, v<mul_175>.4s, v28.4s
+    smull x<quartic_dot_221>, w<quartic_pair_187>, w<quartic_pair_high_192>
+    uzp2 v<uzp2_176>.4s, v<quartic_accumulator_169>.4s, v<quartic_accumulator_170>.4s
+    smaddl x<quartic_dot_acc_222>, w<quartic_pair_high_188>, w<quartic_pair_191>, x<quartic_dot_221>
+    mul v<column_product_177>.4s, v<add_61>.4s, v<input_156>.s[0]
+    smaddl x<quartic_dot_acc_223>, w<quartic_pair_189>, w<msub_208>, x<quartic_dot_acc_222>
+    sqrdmulh v<column_quotient_178>.4s, v<add_61>.4s, v<input_156>.s[1]
+    smaddl x<quartic_dot_acc_224>, w<quartic_pair_high_190>, w<msub_220>, x<quartic_dot_acc_223>
+    mls v<column_product_177>.4s, v<column_quotient_178>.4s, v28.4s
+    mul w<mul_225>, w<quartic_dot_acc_224>, w<quartic_lane_195>
+    smull v<quartic_accumulator_179>.2d, v<add_61>.2s, v<add_51>.s[0]
+    smsubl x<quartic_corrected_226>, w<mul_225>, w14, x<quartic_dot_acc_224>
+    smull2 v<quartic_accumulator_180>.2d, v<add_61>.4s, v<add_51>.s[0]
+    ldp w<column_word_227>, w<column_word_228>, [x12, #24] // @slothy:reads=[ntt_x12_24,ntt_x12_28]
+    ext v<quartic_wrapped_181>.16b, v<column_product_177>.16b, v<add_61>.16b, #12
+    smaddl x<twist_rounded_229>, w<quartic_pair_high_192>, w<column_word_228>, x13
+    smlal v<quartic_accumulator_179>.2d, v<quartic_wrapped_181>.2s, v<add_51>.s[1]
+    smlal2 v<quartic_accumulator_180>.2d, v<quartic_wrapped_181>.4s, v<add_51>.s[1]
+    asr x<twist_quotient_230>, x<twist_rounded_229>, #31
+    ext v<quartic_wrapped_182>.16b, v<column_product_177>.16b, v<add_61>.16b, #8
+    mul w<mul_231>, w<quartic_pair_high_192>, w<column_word_227>
+    smlal v<quartic_accumulator_179>.2d, v<quartic_wrapped_182>.2s, v<add_51>.s[2]
+    msub w<msub_232>, w<twist_quotient_230>, w14, w<mul_231>
+    smlal2 v<quartic_accumulator_180>.2d, v<quartic_wrapped_182>.4s, v<add_51>.s[2]
+    smull x<quartic_dot_233>, w<quartic_pair_187>, w<quartic_pair_191>
+    ext v<quartic_wrapped_183>.16b, v<column_product_177>.16b, v<add_61>.16b, #4
+    smaddl x<quartic_dot_acc_234>, w<quartic_pair_high_188>, w<msub_208>, x<quartic_dot_233>
+    smlal v<quartic_accumulator_179>.2d, v<quartic_wrapped_183>.2s, v<add_51>.s[3]
+    smaddl x<quartic_dot_acc_235>, w<quartic_pair_189>, w<msub_220>, x<quartic_dot_acc_234>
+    smlal2 v<quartic_accumulator_180>.2d, v<quartic_wrapped_183>.4s, v<add_51>.s[3]
+    smaddl x<quartic_dot_acc_236>, w<quartic_pair_high_190>, w<msub_232>, x<quartic_dot_acc_235>
+    uzp1 v<uzp1_184>.4s, v<quartic_accumulator_179>.4s, v<quartic_accumulator_180>.4s
+    mul w<mul_237>, w<quartic_dot_acc_236>, w<quartic_lane_195>
+    mul v<mul_185>.4s, v<uzp1_184>.4s, v29.4s
+    smsubl x<quartic_corrected_238>, w<mul_237>, w14, x<quartic_dot_acc_236>
+    smlsl v<quartic_accumulator_179>.2d, v<mul_185>.2s, v28.2s
+    bfxil x<quartic_corrected_226>, x<quartic_corrected_238>, #32, #32
+    smlsl2 v<quartic_accumulator_180>.2d, v<mul_185>.4s, v28.4s
+    uzp2 v<uzp2_186>.4s, v<quartic_accumulator_179>.4s, v<quartic_accumulator_180>.4s
+    ins v<scalar_quartic_196>.d[0], x<quartic_corrected_226>
+    add v<add_239>.4s, v<uzp2_166>.4s, v<uzp2_176>.4s
+    sub v<sub_240>.4s, v<uzp2_166>.4s, v<uzp2_176>.4s
+    add v<add_241>.4s, v<uzp2_186>.4s, v<scalar_quartic_196>.4s
+    sub v<sub_242>.4s, v<uzp2_186>.4s, v<scalar_quartic_196>.4s
+    add v<add_243>.4s, v<add_239>.4s, v<add_241>.4s
+    sub v<sub_244>.4s, v<add_239>.4s, v<add_241>.4s
+    mul v<column_product_245>.4s, v<sub_242>.4s, v<input_42>.s[0]
+    sqrdmulh v<column_quotient_246>.4s, v<sub_242>.4s, v<input_42>.s[1]
+    mls v<column_product_245>.4s, v<column_quotient_246>.4s, v28.4s
+    add v<add_247>.4s, v<sub_240>.4s, v<column_product_245>.4s
+    sub v<sub_248>.4s, v<sub_240>.4s, v<column_product_245>.4s
+    ldr q<input_249>, [x12, #32] // @slothy:reads=[ntt_x12_32]
+    ldr q<input_250>, [x12, #48] // @slothy:reads=[ntt_x12_48]
+    neg v<negative_slot_251>.4s, v<sub_152>.4s
+    umov x<quartic_pair_288>, v<sub_148>.d[0]
+    trn2 v<trn2_252>.2s, v<add_151>.2s, v<negative_slot_251>.2s
+    lsr x<quartic_pair_high_289>, x<quartic_pair_288>, #32
+    zip2 v<zip2_253>.2d, v<add_151>.2d, v<negative_slot_251>.2d
+    umov x<quartic_pair_290>, v<sub_148>.d[1]
+    mul v<twist_low_two_254>.2s, v<trn2_252>.2s, v<input_249>.s[0]
+    lsr x<quartic_pair_high_291>, x<quartic_pair_290>, #32
+    sqrdmulh v<twist_q_two_255>.2s, v<trn2_252>.2s, v<input_249>.s[1]
+    umov x<quartic_pair_292>, v<sub_154>.d[0]
+    mls v<twist_low_two_254>.2s, v<twist_q_two_255>.2s, v28.2s
+    lsr x<quartic_pair_high_293>, x<quartic_pair_292>, #32
+    mul v<column_product_256>.4s, v<zip2_253>.4s, v<input_249>.s[0]
+    umov x<quartic_pair_294>, v<sub_154>.d[1]
+    sqrdmulh v<column_quotient_257>.4s, v<zip2_253>.4s, v<input_249>.s[1]
+    mls v<column_product_256>.4s, v<column_quotient_257>.4s, v28.4s
+    lsr x<quartic_pair_high_295>, x<quartic_pair_294>, #32
+    zip1 v<zip1_258>.4s, v<twist_low_two_254>.4s, v<twist_low_two_254>.4s
+    umov w<quartic_lane_296>, v29.s[0]
+    zip1 v<zip1_259>.2d, v<zip1_258>.2d, v<column_product_256>.2d
+    neg x<negative_modulus_297>, x14
+    zip2 v<zip2_260>.2d, v<zip1_258>.2d, v<column_product_256>.2d
+    smull x<quartic_dot_299>, w<quartic_pair_288>, w<quartic_pair_high_295>
+    ext v<quartic_wrapped_261>.16b, v<zip1_259>.16b, v<add_151>.16b, #12
+    smaddl x<quartic_dot_acc_300>, w<quartic_pair_high_289>, w<quartic_pair_294>, x<quartic_dot_299>
+    ext v<quartic_wrapped_262>.16b, v<zip1_259>.16b, v<add_151>.16b, #8
+    smaddl x<quartic_dot_acc_301>, w<quartic_pair_290>, w<quartic_pair_high_293>, x<quartic_dot_acc_300>
+    ext v<quartic_wrapped_263>.16b, v<zip1_259>.16b, v<add_151>.16b, #4
+    smaddl x<quartic_dot_acc_302>, w<quartic_pair_high_291>, w<quartic_pair_292>, x<quartic_dot_acc_301>
+    smull v<quartic_partial_264>.2d, v<add_151>.2s, v<add_145>.s[0]
+    smull2 v<quartic_partial_265>.2d, v<add_151>.4s, v<add_145>.s[0]
+    mul w<mul_303>, w<quartic_dot_acc_302>, w<quartic_lane_296>
+    smlal v<quartic_partial_264>.2d, v<quartic_wrapped_261>.2s, v<add_145>.s[1]
+    smaddl x<quartic_corrected_304>, w<mul_303>, w<negative_modulus_297>, x<quartic_dot_acc_302>
+    smlal2 v<quartic_partial_265>.2d, v<quartic_wrapped_261>.4s, v<add_145>.s[1]
+    asr x<quartic_high_305>, x<quartic_corrected_304>, #32
+    smlal v<quartic_partial_264>.2d, v<quartic_wrapped_262>.2s, v<add_145>.s[2]
+    dup v<scalar_quartic_298>.4s, w<quartic_high_305>
+    smlal2 v<quartic_partial_265>.2d, v<quartic_wrapped_262>.4s, v<add_145>.s[2]
+    ldp w<column_word_306>, w<column_word_307>, [x12, #56] // @slothy:reads=[ntt_x12_56,ntt_x12_60]
+    smlal v<quartic_partial_264>.2d, v<quartic_wrapped_263>.2s, v<add_145>.s[3]
+    smaddl x<twist_rounded_308>, w<quartic_pair_high_295>, w<column_word_307>, x13
+    smlal2 v<quartic_partial_265>.2d, v<quartic_wrapped_263>.4s, v<add_145>.s[3]
+    asr x<twist_quotient_309>, x<twist_rounded_308>, #31
+    uzp1 v<uzp1_266>.4s, v<quartic_partial_264>.4s, v<quartic_partial_265>.4s
+    mul v<mul_267>.4s, v<uzp1_266>.4s, v29.4s
+    mul w<mul_310>, w<quartic_pair_high_295>, w<column_word_306>
+    smlsl v<quartic_partial_264>.2d, v<mul_267>.2s, v28.2s
+    msub w<msub_311>, w<twist_quotient_309>, w14, w<mul_310>
+    smlsl2 v<quartic_partial_265>.2d, v<mul_267>.4s, v28.4s
+    smull x<quartic_dot_312>, w<quartic_pair_288>, w<quartic_pair_294>
+    uzp2 v<uzp2_268>.4s, v<quartic_partial_264>.4s, v<quartic_partial_265>.4s
+    smaddl x<quartic_dot_acc_313>, w<quartic_pair_high_289>, w<quartic_pair_high_293>, x<quartic_dot_312>
+    srshr v<reduce_quotient_269>.4s, v<uzp2_268>.4s, #28
+    smaddl x<quartic_dot_acc_314>, w<quartic_pair_290>, w<quartic_pair_292>, x<quartic_dot_acc_313>
+    mls v<uzp2_268>.4s, v<reduce_quotient_269>.4s, v28.4s
+    smaddl x<quartic_dot_acc_315>, w<quartic_pair_high_291>, w<msub_311>, x<quartic_dot_acc_314>
+    ext v<quartic_wrapped_270>.16b, v<zip2_260>.16b, v<sub_152>.16b, #12
+    mul w<mul_316>, w<quartic_dot_acc_315>, w<quartic_lane_296>
+    ext v<quartic_wrapped_271>.16b, v<zip2_260>.16b, v<sub_152>.16b, #8
+    ext v<quartic_wrapped_272>.16b, v<zip2_260>.16b, v<sub_152>.16b, #4
+    smaddl x<quartic_corrected_317>, w<mul_316>, w<negative_modulus_297>, x<quartic_dot_acc_315>
+    smull v<quartic_partial_273>.2d, v<sub_152>.2s, v<sub_146>.s[0]
+    asr x<quartic_high_318>, x<quartic_corrected_317>, #32
+    smull2 v<quartic_partial_274>.2d, v<sub_152>.4s, v<sub_146>.s[0]
+    ins v<scalar_quartic_298>.s[2], w<quartic_high_318>
+    smlal v<quartic_partial_273>.2d, v<quartic_wrapped_270>.2s, v<sub_146>.s[1]
+    ldp w<column_word_319>, w<column_word_320>, [x12, #56] // @slothy:reads=[ntt_x12_56,ntt_x12_60]
+    smlal2 v<quartic_partial_274>.2d, v<quartic_wrapped_270>.4s, v<sub_146>.s[1]
+    smaddl x<twist_rounded_321>, w<quartic_pair_294>, w<column_word_320>, x13
+    smlal v<quartic_partial_273>.2d, v<quartic_wrapped_271>.2s, v<sub_146>.s[2]
+    asr x<twist_quotient_322>, x<twist_rounded_321>, #31
+    smlal2 v<quartic_partial_274>.2d, v<quartic_wrapped_271>.4s, v<sub_146>.s[2]
+    mul w<mul_323>, w<quartic_pair_294>, w<column_word_319>
+    smlal v<quartic_partial_273>.2d, v<quartic_wrapped_272>.2s, v<sub_146>.s[3]
+    smlal2 v<quartic_partial_274>.2d, v<quartic_wrapped_272>.4s, v<sub_146>.s[3]
+    msub w<msub_324>, w<twist_quotient_322>, w14, w<mul_323>
+    uzp1 v<uzp1_275>.4s, v<quartic_partial_273>.4s, v<quartic_partial_274>.4s
+    smull x<quartic_dot_325>, w<quartic_pair_288>, w<quartic_pair_high_293>
+    mul v<mul_276>.4s, v<uzp1_275>.4s, v29.4s
+    smaddl x<quartic_dot_acc_326>, w<quartic_pair_high_289>, w<quartic_pair_292>, x<quartic_dot_325>
+    smlsl v<quartic_partial_273>.2d, v<mul_276>.2s, v28.2s
+    smaddl x<quartic_dot_acc_327>, w<quartic_pair_290>, w<msub_311>, x<quartic_dot_acc_326>
+    smlsl2 v<quartic_partial_274>.2d, v<mul_276>.4s, v28.4s
+    smaddl x<quartic_dot_acc_328>, w<quartic_pair_high_291>, w<msub_324>, x<quartic_dot_acc_327>
+    uzp2 v<uzp2_277>.4s, v<quartic_partial_273>.4s, v<quartic_partial_274>.4s
+    mul w<mul_329>, w<quartic_dot_acc_328>, w<quartic_lane_296>
+    mul v<column_product_278>.4s, v<add_153>.4s, v<input_250>.s[0]
+    smaddl x<quartic_corrected_330>, w<mul_329>, w<negative_modulus_297>, x<quartic_dot_acc_328>
+    sqrdmulh v<column_quotient_279>.4s, v<add_153>.4s, v<input_250>.s[1]
+    mls v<column_product_278>.4s, v<column_quotient_279>.4s, v28.4s
+    asr x<quartic_high_331>, x<quartic_corrected_330>, #32
+    smull v<quartic_accumulator_280>.2d, v<add_153>.2s, v<add_147>.s[0]
+    ins v<scalar_quartic_298>.s[1], w<quartic_high_331>
+    smull2 v<quartic_accumulator_281>.2d, v<add_153>.4s, v<add_147>.s[0]
+    ldp w<column_word_332>, w<column_word_333>, [x12, #56] // @slothy:reads=[ntt_x12_56,ntt_x12_60]
+    ext v<quartic_wrapped_282>.16b, v<column_product_278>.16b, v<add_153>.16b, #12
+    smaddl x<twist_rounded_334>, w<quartic_pair_high_293>, w<column_word_333>, x13
+    smlal v<quartic_accumulator_280>.2d, v<quartic_wrapped_282>.2s, v<add_147>.s[1]
+    asr x<twist_quotient_335>, x<twist_rounded_334>, #31
+    smlal2 v<quartic_accumulator_281>.2d, v<quartic_wrapped_282>.4s, v<add_147>.s[1]
+    mul w<mul_336>, w<quartic_pair_high_293>, w<column_word_332>
+    ext v<quartic_wrapped_283>.16b, v<column_product_278>.16b, v<add_153>.16b, #8
+    msub w<msub_337>, w<twist_quotient_335>, w14, w<mul_336>
+    smlal v<quartic_accumulator_280>.2d, v<quartic_wrapped_283>.2s, v<add_147>.s[2]
+    smlal2 v<quartic_accumulator_281>.2d, v<quartic_wrapped_283>.4s, v<add_147>.s[2]
+    smull x<quartic_dot_338>, w<quartic_pair_288>, w<quartic_pair_292>
+    ext v<quartic_wrapped_284>.16b, v<column_product_278>.16b, v<add_153>.16b, #4
+    smaddl x<quartic_dot_acc_339>, w<quartic_pair_high_289>, w<msub_311>, x<quartic_dot_338>
+    smlal v<quartic_accumulator_280>.2d, v<quartic_wrapped_284>.2s, v<add_147>.s[3]
+    smaddl x<quartic_dot_acc_340>, w<quartic_pair_290>, w<msub_324>, x<quartic_dot_acc_339>
+    smlal2 v<quartic_accumulator_281>.2d, v<quartic_wrapped_284>.4s, v<add_147>.s[3]
+    smaddl x<quartic_dot_acc_341>, w<quartic_pair_high_291>, w<msub_337>, x<quartic_dot_acc_340>
+    uzp1 v<uzp1_285>.4s, v<quartic_accumulator_280>.4s, v<quartic_accumulator_281>.4s
+    mul w<mul_342>, w<quartic_dot_acc_341>, w<quartic_lane_296>
+    mul v<mul_286>.4s, v<uzp1_285>.4s, v29.4s
+    smaddl x<quartic_corrected_343>, w<mul_342>, w<negative_modulus_297>, x<quartic_dot_acc_341>
+    smlsl v<quartic_accumulator_280>.2d, v<mul_286>.2s, v28.2s
+    asr x<quartic_high_344>, x<quartic_corrected_343>, #32
+    smlsl2 v<quartic_accumulator_281>.2d, v<mul_286>.4s, v28.4s
+    uzp2 v<uzp2_287>.4s, v<quartic_accumulator_280>.4s, v<quartic_accumulator_281>.4s
+    ins v<scalar_quartic_298>.s[0], w<quartic_high_344>
+    add v<add_345>.4s, v<uzp2_268>.4s, v<uzp2_277>.4s
+    sub v<sub_346>.4s, v<uzp2_268>.4s, v<uzp2_277>.4s
+    add v<add_347>.4s, v<uzp2_287>.4s, v<scalar_quartic_298>.4s
+    sub v<sub_348>.4s, v<uzp2_287>.4s, v<scalar_quartic_298>.4s
+    add v<add_349>.4s, v<add_345>.4s, v<add_347>.4s
+    sub v<sub_350>.4s, v<add_345>.4s, v<add_347>.4s
+    mul v<column_product_351>.4s, v<sub_348>.4s, v<input_42>.s[0]
+    sqrdmulh v<column_quotient_352>.4s, v<sub_348>.4s, v<input_42>.s[1]
+    mls v<column_product_351>.4s, v<column_quotient_352>.4s, v28.4s
+    add v<add_353>.4s, v<sub_346>.4s, v<column_product_351>.4s
+    sub v<sub_354>.4s, v<sub_346>.4s, v<column_product_351>.4s
+    ldp w<column_word_367>, w<column_word_368>, [x7, #56] // @slothy:reads=[ntt_x7_56,ntt_x7_60]
+    ldr q<input_355>, [x7, #32] // @slothy:reads=[ntt_x7_32]
+    umov x<quartic_pair_369>, v<sub_248>.d[0]
+    lsr x<quartic_pair_high_370>, x<quartic_pair_369>, #32
+    srshr v<reduce_quotient_356>.4s, v<add_349>.4s, #28
+    umov x<quartic_pair_371>, v<sub_248>.d[1]
+    lsr x<quartic_pair_high_372>, x<quartic_pair_371>, #32
+    mls v<add_349>.4s, v<reduce_quotient_356>.4s, v28.4s
+    umov x<quartic_pair_373>, v<sub_354>.d[0]
+    lsr x<quartic_pair_high_374>, x<quartic_pair_373>, #32
+    add v<add_357>.4s, v<add_243>.4s, v<add_349>.4s
+    umov x<quartic_pair_375>, v<sub_354>.d[1]
+    sub v<sub_358>.4s, v<add_243>.4s, v<add_349>.4s
+    lsr x<quartic_pair_high_376>, x<quartic_pair_375>, #32
+    smaddl x<rounded_product_377>, w<quartic_pair_373>, w<column_word_368>, x13
+    str q<add_357>, [x5] // @slothy:writes=[ntt_x5_0]
+    mul w<mul_379>, w<quartic_pair_373>, w<column_word_367>
+    asr x<quotient_378>, x<rounded_product_377>, #31
+    str q<sub_358>, [x5, #64] // @slothy:writes=[ntt_x5_64]
+    msub w<msub_380>, w<quotient_378>, w14, w<mul_379>
+    add w<add_381>, w<quartic_pair_369>, w<msub_380>
+    mul v<column_product_359>.4s, v<add_353>.4s, v<input_355>.s[2]
+    sub w<sub_382>, w<quartic_pair_369>, w<msub_380>
+    sqrdmulh v<column_quotient_360>.4s, v<add_353>.4s, v<input_355>.s[3]
+    smaddl x<rounded_product_383>, w<quartic_pair_high_374>, w<column_word_368>, x13
+    mul w<mul_385>, w<quartic_pair_high_374>, w<column_word_367>
+    mls v<column_product_359>.4s, v<column_quotient_360>.4s, v28.4s
+    asr x<quotient_384>, x<rounded_product_383>, #31
+    msub w<msub_386>, w<quotient_384>, w14, w<mul_385>
+    add v<add_361>.4s, v<add_247>.4s, v<column_product_359>.4s
+    add w<add_387>, w<quartic_pair_high_370>, w<msub_386>
+    sub w<sub_388>, w<quartic_pair_high_370>, w<msub_386>
+    sub v<sub_362>.4s, v<add_247>.4s, v<column_product_359>.4s
+    stp w<add_381>, w<add_387>, [x5, #48] // @slothy:writes=[ntt_x5_48,ntt_x5_52]
+    str q<add_361>, [x5, #16] // @slothy:writes=[ntt_x5_16]
+    stp w<sub_382>, w<sub_388>, [x5, #112] // @slothy:writes=[ntt_x5_112,ntt_x5_116]
+    smaddl x<rounded_product_389>, w<quartic_pair_375>, w<column_word_368>, x13
+    str q<sub_362>, [x5, #80] // @slothy:writes=[ntt_x5_80]
+    mul w<mul_391>, w<quartic_pair_375>, w<column_word_367>
+    asr x<quotient_390>, x<rounded_product_389>, #31
+    mul v<column_product_363>.4s, v<sub_350>.4s, v<input_42>.s[0]
+    msub w<msub_392>, w<quotient_390>, w14, w<mul_391>
+    add w<add_393>, w<quartic_pair_371>, w<msub_392>
+    sqrdmulh v<column_quotient_364>.4s, v<sub_350>.4s, v<input_42>.s[1]
+    sub w<sub_394>, w<quartic_pair_371>, w<msub_392>
+    mls v<column_product_363>.4s, v<column_quotient_364>.4s, v28.4s
+    smaddl x<rounded_product_395>, w<quartic_pair_high_376>, w<column_word_368>, x13
+    mul w<mul_397>, w<quartic_pair_high_376>, w<column_word_367>
+    add v<add_365>.4s, v<sub_244>.4s, v<column_product_363>.4s
+    asr x<quotient_396>, x<rounded_product_395>, #31
+    msub w<msub_398>, w<quotient_396>, w14, w<mul_397>
+    sub v<sub_366>.4s, v<sub_244>.4s, v<column_product_363>.4s
+    add w<add_399>, w<quartic_pair_high_372>, w<msub_398>
+    sub w<sub_400>, w<quartic_pair_high_372>, w<msub_398>
+    str q<add_365>, [x5, #32] // @slothy:writes=[ntt_x5_32]
+    stp w<add_393>, w<add_399>, [x5, #56] // @slothy:writes=[ntt_x5_56,ntt_x5_60]
+    str q<sub_366>, [x5, #96] // @slothy:writes=[ntt_x5_96]
+    stp w<sub_394>, w<sub_400>, [x5, #120] // @slothy:writes=[ntt_x5_120,ntt_x5_124]
+slothy_zone21_end:
+    add x5, x5, #128
+    add x8, x8, #128
+    add x12, x12, #64
+    subs x9, x9, #1
+    b.ne .Lwntt_spectral_radix8_6
+    ret
+.Lwntt_spectral_radix8_7:
+
+    // Overlap the even transform with three rotations for the odd frequencies.
+slothy_zone22_begin:
+    ldr q<input_1>, [x5] // @slothy:reads=[ntt_x5_0]
+    ldr q<input_2>, [x5, #64] // @slothy:reads=[ntt_x5_64]
+    add v<add_3>.4s, v<input_1>.4s, v<input_2>.4s
+    sub v<sub_4>.4s, v<input_1>.4s, v<input_2>.4s
+    srshr v<reduce_quotient_5>.4s, v<add_3>.4s, #28
+    mls v<add_3>.4s, v<reduce_quotient_5>.4s, v28.4s
+    ldr q<input_6>, [x8] // @slothy:reads=[ntt_x8_0]
+    ldr q<input_7>, [x8, #64] // @slothy:reads=[ntt_x8_64]
+    add v<add_8>.4s, v<input_6>.4s, v<input_7>.4s
+    sub v<sub_9>.4s, v<input_6>.4s, v<input_7>.4s
+    srshr v<reduce_quotient_10>.4s, v<add_8>.4s, #28
+    mls v<add_8>.4s, v<reduce_quotient_10>.4s, v28.4s
+    ldr q<input_11>, [x5, #16] // @slothy:reads=[ntt_x5_16]
+    ldr q<input_12>, [x5, #80] // @slothy:reads=[ntt_x5_80]
+    add v<add_13>.4s, v<input_11>.4s, v<input_12>.4s
+    sub v<sub_14>.4s, v<input_11>.4s, v<input_12>.4s
+    srshr v<reduce_quotient_15>.4s, v<add_13>.4s, #28
+    mls v<add_13>.4s, v<reduce_quotient_15>.4s, v28.4s
+    ldr q<input_16>, [x8, #16] // @slothy:reads=[ntt_x8_16]
+    ldr q<input_17>, [x8, #80] // @slothy:reads=[ntt_x8_80]
+    add v<add_18>.4s, v<input_16>.4s, v<input_17>.4s
+    sub v<sub_19>.4s, v<input_16>.4s, v<input_17>.4s
+    srshr v<reduce_quotient_20>.4s, v<add_18>.4s, #28
+    mls v<add_18>.4s, v<reduce_quotient_20>.4s, v28.4s
+    ldr q<input_21>, [x5, #32] // @slothy:reads=[ntt_x5_32]
+    ldr q<input_22>, [x5, #96] // @slothy:reads=[ntt_x5_96]
+    add v<add_23>.4s, v<input_21>.4s, v<input_22>.4s
+    sub v<sub_24>.4s, v<input_21>.4s, v<input_22>.4s
+    srshr v<reduce_quotient_25>.4s, v<add_23>.4s, #28
+    mls v<add_23>.4s, v<reduce_quotient_25>.4s, v28.4s
+    ldr q<input_26>, [x8, #32] // @slothy:reads=[ntt_x8_32]
+    ldr q<input_27>, [x8, #96] // @slothy:reads=[ntt_x8_96]
+    add v<add_28>.4s, v<input_26>.4s, v<input_27>.4s
+    sub v<sub_29>.4s, v<input_26>.4s, v<input_27>.4s
+    srshr v<reduce_quotient_30>.4s, v<add_28>.4s, #28
+    mls v<add_28>.4s, v<reduce_quotient_30>.4s, v28.4s
+    ldr q<input_31>, [x5, #48] // @slothy:reads=[ntt_x5_48]
+    ldr q<input_32>, [x5, #112] // @slothy:reads=[ntt_x5_112]
+    add v<add_33>.4s, v<input_31>.4s, v<input_32>.4s
+    sub v<sub_34>.4s, v<input_31>.4s, v<input_32>.4s
+    srshr v<reduce_quotient_35>.4s, v<add_33>.4s, #28
+    mls v<add_33>.4s, v<reduce_quotient_35>.4s, v28.4s
+    ldr q<input_36>, [x8, #48] // @slothy:reads=[ntt_x8_48]
+    ldr q<input_37>, [x8, #112] // @slothy:reads=[ntt_x8_112]
+    add v<add_38>.4s, v<input_36>.4s, v<input_37>.4s
+    sub v<sub_39>.4s, v<input_36>.4s, v<input_37>.4s
+    srshr v<reduce_quotient_40>.4s, v<add_38>.4s, #28
+    mls v<add_38>.4s, v<reduce_quotient_40>.4s, v28.4s
+    ldr q<input_41>, [x7, #16] // @slothy:reads=[ntt_x7_16]
+    ldr q<input_42>, [x7, #48] // @slothy:reads=[ntt_x7_48]
+    ldr q<input_63>, [x7, #64] // @slothy:reads=[ntt_x7_64]
+    add v<add_64>.4s, v<sub_14>.4s, v<sub_34>.4s
+    sub v<sub_65>.4s, v<sub_14>.4s, v<sub_34>.4s
+    add v<add_43>.4s, v<add_3>.4s, v<add_23>.4s
+    add v<add_66>.4s, v<sub_19>.4s, v<sub_39>.4s
+    sub v<sub_67>.4s, v<sub_19>.4s, v<sub_39>.4s
+    ldp w<column_word_82>, w<column_word_83>, [x7, #72] // @slothy:reads=[ntt_x7_72,ntt_x7_76]
+    umov x<quartic_pair_84>, v<sub_65>.d[0]
+    sub v<sub_44>.4s, v<add_3>.4s, v<add_23>.4s
+    srshr v<reduce_quotient_68>.4s, v<sub_4>.4s, #28
+    lsr x<quartic_pair_high_85>, x<quartic_pair_84>, #32
+    umov x<quartic_pair_86>, v<sub_65>.d[1]
+    mls v<sub_4>.4s, v<reduce_quotient_68>.4s, v28.4s
+    add v<add_45>.4s, v<add_13>.4s, v<add_33>.4s
+    lsr x<quartic_pair_high_87>, x<quartic_pair_86>, #32
+    smaddl x<rounded_product_89>, w<quartic_pair_84>, w<column_word_83>, x13
+    mul w<mul_91>, w<quartic_pair_84>, w<column_word_82>
+    mul v<column_product_69>.4s, v<sub_24>.4s, v<input_41>.s[0]
+    sub v<sub_46>.4s, v<add_13>.4s, v<add_33>.4s
+    asr x<quotient_90>, x<rounded_product_89>, #31
+    msub w<msub_92>, w<quotient_90>, w14, w<mul_91>
+    sqrdmulh v<column_quotient_70>.4s, v<sub_24>.4s, v<input_41>.s[1]
+    smaddl x<rounded_product_93>, w<quartic_pair_high_85>, w<column_word_83>, x13
+    mul v<column_product_47>.4s, v<sub_46>.4s, v<input_41>.s[0]
+    mul w<mul_95>, w<quartic_pair_high_85>, w<column_word_82>
+    asr x<quotient_94>, x<rounded_product_93>, #31
+    mls v<column_product_69>.4s, v<column_quotient_70>.4s, v28.4s
+    msub w<msub_96>, w<quotient_94>, w14, w<mul_95>
+    sqrdmulh v<column_quotient_48>.4s, v<sub_46>.4s, v<input_41>.s[1]
+    orr x<orr_97>, x<msub_92>, x<msub_96>, lsl #32
+    add v<add_71>.4s, v<sub_4>.4s, v<column_product_69>.4s
+    dup v<odd8_scalar_root_88>.2d, x<orr_97>
+    smaddl x<rounded_product_98>, w<quartic_pair_86>, w<column_word_83>, x13
+    mls v<column_product_47>.4s, v<column_quotient_48>.4s, v28.4s
+    mul w<mul_100>, w<quartic_pair_86>, w<column_word_82>
+    sub v<sub_72>.4s, v<sub_4>.4s, v<column_product_69>.4s
+    asr x<quotient_99>, x<rounded_product_98>, #31
+    msub w<msub_101>, w<quotient_99>, w14, w<mul_100>
+    add v<add_49>.4s, v<add_43>.4s, v<add_45>.4s
+    mul v<column_product_73>.4s, v<add_64>.4s, v<input_63>.s[0]
+    smaddl x<rounded_product_102>, w<quartic_pair_high_87>, w<column_word_83>, x13
+    mul w<mul_104>, w<quartic_pair_high_87>, w<column_word_82>
+    asr x<quotient_103>, x<rounded_product_102>, #31
+    sub v<sub_50>.4s, v<add_43>.4s, v<add_45>.4s
+    sqrdmulh v<column_quotient_74>.4s, v<add_64>.4s, v<input_63>.s[1]
+    msub w<msub_105>, w<quotient_103>, w14, w<mul_104>
+    orr x<orr_106>, x<msub_101>, x<msub_105>, lsl #32
+    mls v<column_product_73>.4s, v<column_quotient_74>.4s, v28.4s
+    add v<add_51>.4s, v<sub_44>.4s, v<column_product_47>.4s
+    ins v<odd8_scalar_root_88>.d[1], x<orr_106>
+    umov x<quartic_pair_107>, v<sub_67>.d[0]
+    srshr v<reduce_quotient_75>.4s, v<sub_9>.4s, #28
+    sub v<sub_52>.4s, v<sub_44>.4s, v<column_product_47>.4s
+    lsr x<quartic_pair_high_108>, x<quartic_pair_107>, #32
+    umov x<quartic_pair_109>, v<sub_67>.d[1]
+    lsr x<quartic_pair_high_110>, x<quartic_pair_109>, #32
+    mls v<sub_9>.4s, v<reduce_quotient_75>.4s, v28.4s
+    add v<add_53>.4s, v<add_8>.4s, v<add_28>.4s
+    smaddl x<rounded_product_112>, w<quartic_pair_107>, w<column_word_83>, x13
+    mul w<mul_114>, w<quartic_pair_107>, w<column_word_82>
+    mul v<column_product_76>.4s, v<sub_29>.4s, v<input_41>.s[0]
+    asr x<quotient_113>, x<rounded_product_112>, #31
+    sub v<sub_54>.4s, v<add_8>.4s, v<add_28>.4s
+    msub w<msub_115>, w<quotient_113>, w14, w<mul_114>
+    smaddl x<rounded_product_116>, w<quartic_pair_high_108>, w<column_word_83>, x13
+    sqrdmulh v<column_quotient_77>.4s, v<sub_29>.4s, v<input_41>.s[1]
+    mul w<mul_118>, w<quartic_pair_high_108>, w<column_word_82>
+    add v<add_55>.4s, v<add_18>.4s, v<add_38>.4s
+    asr x<quotient_117>, x<rounded_product_116>, #31
+    mls v<column_product_76>.4s, v<column_quotient_77>.4s, v28.4s
+    msub w<msub_119>, w<quotient_117>, w14, w<mul_118>
+    orr x<orr_120>, x<msub_115>, x<msub_119>, lsl #32
+    sub v<sub_56>.4s, v<add_18>.4s, v<add_38>.4s
+    dup v<odd8_scalar_root_111>.2d, x<orr_120>
+    add v<add_78>.4s, v<sub_9>.4s, v<column_product_76>.4s
+    smaddl x<rounded_product_121>, w<quartic_pair_109>, w<column_word_83>, x13
+    mul w<mul_123>, w<quartic_pair_109>, w<column_word_82>
+    mul v<column_product_57>.4s, v<sub_56>.4s, v<input_41>.s[0]
+    sub v<sub_79>.4s, v<sub_9>.4s, v<column_product_76>.4s
+    asr x<quotient_122>, x<rounded_product_121>, #31
+    msub w<msub_124>, w<quotient_122>, w14, w<mul_123>
+    smaddl x<rounded_product_125>, w<quartic_pair_high_110>, w<column_word_83>, x13
+    sqrdmulh v<column_quotient_58>.4s, v<sub_56>.4s, v<input_41>.s[1]
+    mul v<column_product_80>.4s, v<add_66>.4s, v<input_63>.s[0]
+    mul w<mul_127>, w<quartic_pair_high_110>, w<column_word_82>
+    asr x<quotient_126>, x<rounded_product_125>, #31
+    sqrdmulh v<column_quotient_81>.4s, v<add_66>.4s, v<input_63>.s[1]
+    mls v<column_product_57>.4s, v<column_quotient_58>.4s, v28.4s
+    msub w<msub_128>, w<quotient_126>, w14, w<mul_127>
+    orr x<orr_129>, x<msub_124>, x<msub_128>, lsl #32
+    mls v<column_product_80>.4s, v<column_quotient_81>.4s, v28.4s
+    ins v<odd8_scalar_root_111>.d[1], x<orr_129>
+    add v<add_59>.4s, v<add_53>.4s, v<add_55>.4s
+    add v<add_130>.4s, v<column_product_73>.4s, v<odd8_scalar_root_88>.4s
+    sub v<sub_131>.4s, v<column_product_73>.4s, v<odd8_scalar_root_88>.4s
+    add v<add_132>.4s, v<add_71>.4s, v<add_130>.4s
+    sub v<sub_133>.4s, v<add_71>.4s, v<add_130>.4s
+    sub v<sub_60>.4s, v<add_53>.4s, v<add_55>.4s
+    add v<add_134>.4s, v<sub_72>.4s, v<sub_131>.4s
+    sub v<sub_135>.4s, v<sub_72>.4s, v<sub_131>.4s
+    add v<add_136>.4s, v<column_product_80>.4s, v<odd8_scalar_root_111>.4s
+    sub v<sub_137>.4s, v<column_product_80>.4s, v<odd8_scalar_root_111>.4s
+    add v<add_61>.4s, v<sub_54>.4s, v<column_product_57>.4s
+    add v<add_138>.4s, v<add_78>.4s, v<add_136>.4s
+    sub v<sub_139>.4s, v<add_78>.4s, v<add_136>.4s
+    add v<add_140>.4s, v<sub_79>.4s, v<sub_137>.4s
+    sub v<sub_62>.4s, v<sub_54>.4s, v<column_product_57>.4s
+    sub v<sub_141>.4s, v<sub_79>.4s, v<sub_137>.4s
+    ldr q<input_142>, [x12] // @slothy:reads=[ntt_x12_0]
+    ldr q<input_143>, [x12, #16] // @slothy:reads=[ntt_x12_16]
+    mul v<column_product_144>.4s, v<add_59>.4s, v<input_142>.s[0]
+    umov x<quartic_pair_174>, v<sub_52>.d[0]
+    sqrdmulh v<column_quotient_145>.4s, v<add_59>.4s, v<input_142>.s[1]
+    lsr x<quartic_pair_high_175>, x<quartic_pair_174>, #32
+    mls v<column_product_144>.4s, v<column_quotient_145>.4s, v28.4s
+    umov x<quartic_pair_176>, v<sub_52>.d[1]
+    smull v<quartic_accumulator_146>.2d, v<add_59>.2s, v<add_49>.s[0]
+    lsr x<quartic_pair_high_177>, x<quartic_pair_176>, #32
+    smull2 v<quartic_accumulator_147>.2d, v<add_59>.4s, v<add_49>.s[0]
+    umov x<quartic_pair_178>, v<sub_62>.d[0]
+    ext v<quartic_wrapped_148>.16b, v<column_product_144>.16b, v<add_59>.16b, #12
+    lsr x<quartic_pair_high_179>, x<quartic_pair_178>, #32
+    smlal v<quartic_accumulator_146>.2d, v<quartic_wrapped_148>.2s, v<add_49>.s[1]
+    umov x<quartic_pair_180>, v<sub_62>.d[1]
+    smlal2 v<quartic_accumulator_147>.2d, v<quartic_wrapped_148>.4s, v<add_49>.s[1]
+    lsr x<quartic_pair_high_181>, x<quartic_pair_180>, #32
+    ext v<quartic_wrapped_149>.16b, v<column_product_144>.16b, v<add_59>.16b, #8
+    umov w<quartic_lane_182>, v29.s[0]
+    smlal v<quartic_accumulator_146>.2d, v<quartic_wrapped_149>.2s, v<add_49>.s[2]
+    smull x<quartic_dot_184>, w<quartic_pair_174>, w<quartic_pair_high_181>
+    smlal2 v<quartic_accumulator_147>.2d, v<quartic_wrapped_149>.4s, v<add_49>.s[2]
+    ext v<quartic_wrapped_150>.16b, v<column_product_144>.16b, v<add_59>.16b, #4
+    smaddl x<quartic_dot_acc_185>, w<quartic_pair_high_175>, w<quartic_pair_180>, x<quartic_dot_184>
+    smlal v<quartic_accumulator_146>.2d, v<quartic_wrapped_150>.2s, v<add_49>.s[3]
+    smaddl x<quartic_dot_acc_186>, w<quartic_pair_176>, w<quartic_pair_high_179>, x<quartic_dot_acc_185>
+    smlal2 v<quartic_accumulator_147>.2d, v<quartic_wrapped_150>.4s, v<add_49>.s[3]
+    smaddl x<quartic_dot_acc_187>, w<quartic_pair_high_177>, w<quartic_pair_178>, x<quartic_dot_acc_186>
+    uzp1 v<uzp1_151>.4s, v<quartic_accumulator_146>.4s, v<quartic_accumulator_147>.4s
+    mul w<mul_188>, w<quartic_dot_acc_187>, w<quartic_lane_182>
+    mul v<mul_152>.4s, v<uzp1_151>.4s, v29.4s
+    smsubl x<quartic_corrected_189>, w<mul_188>, w14, x<quartic_dot_acc_187>
+    smlsl v<quartic_accumulator_146>.2d, v<mul_152>.2s, v28.2s
+    ldp w<column_word_190>, w<column_word_191>, [x12, #24] // @slothy:reads=[ntt_x12_24,ntt_x12_28]
+    smlsl2 v<quartic_accumulator_147>.2d, v<mul_152>.4s, v28.4s
+    smaddl x<twist_rounded_192>, w<quartic_pair_high_181>, w<column_word_191>, x13
+    uzp2 v<uzp2_153>.4s, v<quartic_accumulator_146>.4s, v<quartic_accumulator_147>.4s
+    asr x<twist_quotient_193>, x<twist_rounded_192>, #31
+    mul v<column_product_154>.4s, v<sub_60>.4s, v<input_142>.s[2]
+    mul w<mul_194>, w<quartic_pair_high_181>, w<column_word_190>
+    sqrdmulh v<column_quotient_155>.4s, v<sub_60>.4s, v<input_142>.s[3]
+    msub w<msub_195>, w<twist_quotient_193>, w14, w<mul_194>
+    mls v<column_product_154>.4s, v<column_quotient_155>.4s, v28.4s
+    smull v<quartic_accumulator_156>.2d, v<sub_60>.2s, v<sub_50>.s[0]
+    smull x<quartic_dot_196>, w<quartic_pair_174>, w<quartic_pair_180>
+    smull2 v<quartic_accumulator_157>.2d, v<sub_60>.4s, v<sub_50>.s[0]
+    smaddl x<quartic_dot_acc_197>, w<quartic_pair_high_175>, w<quartic_pair_high_179>, x<quartic_dot_196>
+    ext v<quartic_wrapped_158>.16b, v<column_product_154>.16b, v<sub_60>.16b, #12
+    smaddl x<quartic_dot_acc_198>, w<quartic_pair_176>, w<quartic_pair_178>, x<quartic_dot_acc_197>
+    smlal v<quartic_accumulator_156>.2d, v<quartic_wrapped_158>.2s, v<sub_50>.s[1]
+    smaddl x<quartic_dot_acc_199>, w<quartic_pair_high_177>, w<msub_195>, x<quartic_dot_acc_198>
+    smlal2 v<quartic_accumulator_157>.2d, v<quartic_wrapped_158>.4s, v<sub_50>.s[1]
+    mul w<mul_200>, w<quartic_dot_acc_199>, w<quartic_lane_182>
+    ext v<quartic_wrapped_159>.16b, v<column_product_154>.16b, v<sub_60>.16b, #8
+    smsubl x<quartic_corrected_201>, w<mul_200>, w14, x<quartic_dot_acc_199>
+    smlal v<quartic_accumulator_156>.2d, v<quartic_wrapped_159>.2s, v<sub_50>.s[2]
+    bfxil x<quartic_corrected_189>, x<quartic_corrected_201>, #32, #32
+    smlal2 v<quartic_accumulator_157>.2d, v<quartic_wrapped_159>.4s, v<sub_50>.s[2]
+    dup v<scalar_quartic_183>.2d, x<quartic_corrected_189>
+    ext v<quartic_wrapped_160>.16b, v<column_product_154>.16b, v<sub_60>.16b, #4
+    ldp w<column_word_202>, w<column_word_203>, [x12, #24] // @slothy:reads=[ntt_x12_24,ntt_x12_28]
+    smlal v<quartic_accumulator_156>.2d, v<quartic_wrapped_160>.2s, v<sub_50>.s[3]
+    smaddl x<twist_rounded_204>, w<quartic_pair_180>, w<column_word_203>, x13
+    smlal2 v<quartic_accumulator_157>.2d, v<quartic_wrapped_160>.4s, v<sub_50>.s[3]
+    asr x<twist_quotient_205>, x<twist_rounded_204>, #31
+    uzp1 v<uzp1_161>.4s, v<quartic_accumulator_156>.4s, v<quartic_accumulator_157>.4s
+    mul v<mul_162>.4s, v<uzp1_161>.4s, v29.4s
+    mul w<mul_206>, w<quartic_pair_180>, w<column_word_202>
+    smlsl v<quartic_accumulator_156>.2d, v<mul_162>.2s, v28.2s
+    msub w<msub_207>, w<twist_quotient_205>, w14, w<mul_206>
+    smlsl2 v<quartic_accumulator_157>.2d, v<mul_162>.4s, v28.4s
+    smull x<quartic_dot_208>, w<quartic_pair_174>, w<quartic_pair_high_179>
+    uzp2 v<uzp2_163>.4s, v<quartic_accumulator_156>.4s, v<quartic_accumulator_157>.4s
+    smaddl x<quartic_dot_acc_209>, w<quartic_pair_high_175>, w<quartic_pair_178>, x<quartic_dot_208>
+    mul v<column_product_164>.4s, v<add_61>.4s, v<input_143>.s[0]
+    smaddl x<quartic_dot_acc_210>, w<quartic_pair_176>, w<msub_195>, x<quartic_dot_acc_209>
+    sqrdmulh v<column_quotient_165>.4s, v<add_61>.4s, v<input_143>.s[1]
+    smaddl x<quartic_dot_acc_211>, w<quartic_pair_high_177>, w<msub_207>, x<quartic_dot_acc_210>
+    mls v<column_product_164>.4s, v<column_quotient_165>.4s, v28.4s
+    mul w<mul_212>, w<quartic_dot_acc_211>, w<quartic_lane_182>
+    smull v<quartic_accumulator_166>.2d, v<add_61>.2s, v<add_51>.s[0]
+    smsubl x<quartic_corrected_213>, w<mul_212>, w14, x<quartic_dot_acc_211>
+    smull2 v<quartic_accumulator_167>.2d, v<add_61>.4s, v<add_51>.s[0]
+    ldp w<column_word_214>, w<column_word_215>, [x12, #24] // @slothy:reads=[ntt_x12_24,ntt_x12_28]
+    ext v<quartic_wrapped_168>.16b, v<column_product_164>.16b, v<add_61>.16b, #12
+    smaddl x<twist_rounded_216>, w<quartic_pair_high_179>, w<column_word_215>, x13
+    smlal v<quartic_accumulator_166>.2d, v<quartic_wrapped_168>.2s, v<add_51>.s[1]
+    smlal2 v<quartic_accumulator_167>.2d, v<quartic_wrapped_168>.4s, v<add_51>.s[1]
+    asr x<twist_quotient_217>, x<twist_rounded_216>, #31
+    ext v<quartic_wrapped_169>.16b, v<column_product_164>.16b, v<add_61>.16b, #8
+    mul w<mul_218>, w<quartic_pair_high_179>, w<column_word_214>
+    smlal v<quartic_accumulator_166>.2d, v<quartic_wrapped_169>.2s, v<add_51>.s[2]
+    msub w<msub_219>, w<twist_quotient_217>, w14, w<mul_218>
+    smlal2 v<quartic_accumulator_167>.2d, v<quartic_wrapped_169>.4s, v<add_51>.s[2]
+    smull x<quartic_dot_220>, w<quartic_pair_174>, w<quartic_pair_178>
+    ext v<quartic_wrapped_170>.16b, v<column_product_164>.16b, v<add_61>.16b, #4
+    smaddl x<quartic_dot_acc_221>, w<quartic_pair_high_175>, w<msub_195>, x<quartic_dot_220>
+    smlal v<quartic_accumulator_166>.2d, v<quartic_wrapped_170>.2s, v<add_51>.s[3]
+    smaddl x<quartic_dot_acc_222>, w<quartic_pair_176>, w<msub_207>, x<quartic_dot_acc_221>
+    smlal2 v<quartic_accumulator_167>.2d, v<quartic_wrapped_170>.4s, v<add_51>.s[3]
+    smaddl x<quartic_dot_acc_223>, w<quartic_pair_high_177>, w<msub_219>, x<quartic_dot_acc_222>
+    uzp1 v<uzp1_171>.4s, v<quartic_accumulator_166>.4s, v<quartic_accumulator_167>.4s
+    mul w<mul_224>, w<quartic_dot_acc_223>, w<quartic_lane_182>
+    mul v<mul_172>.4s, v<uzp1_171>.4s, v29.4s
+    smsubl x<quartic_corrected_225>, w<mul_224>, w14, x<quartic_dot_acc_223>
+    smlsl v<quartic_accumulator_166>.2d, v<mul_172>.2s, v28.2s
+    bfxil x<quartic_corrected_213>, x<quartic_corrected_225>, #32, #32
+    smlsl2 v<quartic_accumulator_167>.2d, v<mul_172>.4s, v28.4s
+    uzp2 v<uzp2_173>.4s, v<quartic_accumulator_166>.4s, v<quartic_accumulator_167>.4s
+    ins v<scalar_quartic_183>.d[0], x<quartic_corrected_213>
+    add v<add_226>.4s, v<uzp2_153>.4s, v<uzp2_163>.4s
+    sub v<sub_227>.4s, v<uzp2_153>.4s, v<uzp2_163>.4s
+    add v<add_228>.4s, v<uzp2_173>.4s, v<scalar_quartic_183>.4s
+    sub v<sub_229>.4s, v<uzp2_173>.4s, v<scalar_quartic_183>.4s
+    add v<add_230>.4s, v<add_226>.4s, v<add_228>.4s
+    sub v<sub_231>.4s, v<add_226>.4s, v<add_228>.4s
+    mul v<column_product_232>.4s, v<sub_229>.4s, v<input_42>.s[0]
+    sqrdmulh v<column_quotient_233>.4s, v<sub_229>.4s, v<input_42>.s[1]
+    mls v<column_product_232>.4s, v<column_quotient_233>.4s, v28.4s
+    add v<add_234>.4s, v<sub_227>.4s, v<column_product_232>.4s
+    sub v<sub_235>.4s, v<sub_227>.4s, v<column_product_232>.4s
+    ldr q<input_236>, [x12, #32] // @slothy:reads=[ntt_x12_32]
+    ldr q<input_237>, [x12, #48] // @slothy:reads=[ntt_x12_48]
+    neg v<negative_slot_238>.4s, v<sub_139>.4s
+    umov x<quartic_pair_275>, v<sub_135>.d[0]
+    trn2 v<trn2_239>.2s, v<add_138>.2s, v<negative_slot_238>.2s
+    lsr x<quartic_pair_high_276>, x<quartic_pair_275>, #32
+    zip2 v<zip2_240>.2d, v<add_138>.2d, v<negative_slot_238>.2d
+    umov x<quartic_pair_277>, v<sub_135>.d[1]
+    mul v<twist_low_two_241>.2s, v<trn2_239>.2s, v<input_236>.s[0]
+    lsr x<quartic_pair_high_278>, x<quartic_pair_277>, #32
+    sqrdmulh v<twist_q_two_242>.2s, v<trn2_239>.2s, v<input_236>.s[1]
+    umov x<quartic_pair_279>, v<sub_141>.d[0]
+    mls v<twist_low_two_241>.2s, v<twist_q_two_242>.2s, v28.2s
+    lsr x<quartic_pair_high_280>, x<quartic_pair_279>, #32
+    mul v<column_product_243>.4s, v<zip2_240>.4s, v<input_236>.s[0]
+    umov x<quartic_pair_281>, v<sub_141>.d[1]
+    sqrdmulh v<column_quotient_244>.4s, v<zip2_240>.4s, v<input_236>.s[1]
+    mls v<column_product_243>.4s, v<column_quotient_244>.4s, v28.4s
+    lsr x<quartic_pair_high_282>, x<quartic_pair_281>, #32
+    zip1 v<zip1_245>.4s, v<twist_low_two_241>.4s, v<twist_low_two_241>.4s
+    umov w<quartic_lane_283>, v29.s[0]
+    zip1 v<zip1_246>.2d, v<zip1_245>.2d, v<column_product_243>.2d
+    neg x<negative_modulus_284>, x14
+    zip2 v<zip2_247>.2d, v<zip1_245>.2d, v<column_product_243>.2d
+    smull x<quartic_dot_286>, w<quartic_pair_275>, w<quartic_pair_high_282>
+    ext v<quartic_wrapped_248>.16b, v<zip1_246>.16b, v<add_138>.16b, #12
+    smaddl x<quartic_dot_acc_287>, w<quartic_pair_high_276>, w<quartic_pair_281>, x<quartic_dot_286>
+    ext v<quartic_wrapped_249>.16b, v<zip1_246>.16b, v<add_138>.16b, #8
+    smaddl x<quartic_dot_acc_288>, w<quartic_pair_277>, w<quartic_pair_high_280>, x<quartic_dot_acc_287>
+    ext v<quartic_wrapped_250>.16b, v<zip1_246>.16b, v<add_138>.16b, #4
+    smaddl x<quartic_dot_acc_289>, w<quartic_pair_high_278>, w<quartic_pair_279>, x<quartic_dot_acc_288>
+    smull v<quartic_partial_251>.2d, v<add_138>.2s, v<add_132>.s[0]
+    smull2 v<quartic_partial_252>.2d, v<add_138>.4s, v<add_132>.s[0]
+    mul w<mul_290>, w<quartic_dot_acc_289>, w<quartic_lane_283>
+    smlal v<quartic_partial_251>.2d, v<quartic_wrapped_248>.2s, v<add_132>.s[1]
+    smaddl x<quartic_corrected_291>, w<mul_290>, w<negative_modulus_284>, x<quartic_dot_acc_289>
+    smlal2 v<quartic_partial_252>.2d, v<quartic_wrapped_248>.4s, v<add_132>.s[1]
+    asr x<quartic_high_292>, x<quartic_corrected_291>, #32
+    smlal v<quartic_partial_251>.2d, v<quartic_wrapped_249>.2s, v<add_132>.s[2]
+    dup v<scalar_quartic_285>.4s, w<quartic_high_292>
+    smlal2 v<quartic_partial_252>.2d, v<quartic_wrapped_249>.4s, v<add_132>.s[2]
+    ldp w<column_word_293>, w<column_word_294>, [x12, #56] // @slothy:reads=[ntt_x12_56,ntt_x12_60]
+    smlal v<quartic_partial_251>.2d, v<quartic_wrapped_250>.2s, v<add_132>.s[3]
+    smaddl x<twist_rounded_295>, w<quartic_pair_high_282>, w<column_word_294>, x13
+    smlal2 v<quartic_partial_252>.2d, v<quartic_wrapped_250>.4s, v<add_132>.s[3]
+    asr x<twist_quotient_296>, x<twist_rounded_295>, #31
+    uzp1 v<uzp1_253>.4s, v<quartic_partial_251>.4s, v<quartic_partial_252>.4s
+    mul v<mul_254>.4s, v<uzp1_253>.4s, v29.4s
+    mul w<mul_297>, w<quartic_pair_high_282>, w<column_word_293>
+    smlsl v<quartic_partial_251>.2d, v<mul_254>.2s, v28.2s
+    msub w<msub_298>, w<twist_quotient_296>, w14, w<mul_297>
+    smlsl2 v<quartic_partial_252>.2d, v<mul_254>.4s, v28.4s
+    smull x<quartic_dot_299>, w<quartic_pair_275>, w<quartic_pair_281>
+    uzp2 v<uzp2_255>.4s, v<quartic_partial_251>.4s, v<quartic_partial_252>.4s
+    smaddl x<quartic_dot_acc_300>, w<quartic_pair_high_276>, w<quartic_pair_high_280>, x<quartic_dot_299>
+    srshr v<reduce_quotient_256>.4s, v<uzp2_255>.4s, #28
+    smaddl x<quartic_dot_acc_301>, w<quartic_pair_277>, w<quartic_pair_279>, x<quartic_dot_acc_300>
+    mls v<uzp2_255>.4s, v<reduce_quotient_256>.4s, v28.4s
+    smaddl x<quartic_dot_acc_302>, w<quartic_pair_high_278>, w<msub_298>, x<quartic_dot_acc_301>
+    ext v<quartic_wrapped_257>.16b, v<zip2_247>.16b, v<sub_139>.16b, #12
+    mul w<mul_303>, w<quartic_dot_acc_302>, w<quartic_lane_283>
+    ext v<quartic_wrapped_258>.16b, v<zip2_247>.16b, v<sub_139>.16b, #8
+    ext v<quartic_wrapped_259>.16b, v<zip2_247>.16b, v<sub_139>.16b, #4
+    smaddl x<quartic_corrected_304>, w<mul_303>, w<negative_modulus_284>, x<quartic_dot_acc_302>
+    smull v<quartic_partial_260>.2d, v<sub_139>.2s, v<sub_133>.s[0]
+    asr x<quartic_high_305>, x<quartic_corrected_304>, #32
+    smull2 v<quartic_partial_261>.2d, v<sub_139>.4s, v<sub_133>.s[0]
+    ins v<scalar_quartic_285>.s[2], w<quartic_high_305>
+    smlal v<quartic_partial_260>.2d, v<quartic_wrapped_257>.2s, v<sub_133>.s[1]
+    ldp w<column_word_306>, w<column_word_307>, [x12, #56] // @slothy:reads=[ntt_x12_56,ntt_x12_60]
+    smlal2 v<quartic_partial_261>.2d, v<quartic_wrapped_257>.4s, v<sub_133>.s[1]
+    smaddl x<twist_rounded_308>, w<quartic_pair_281>, w<column_word_307>, x13
+    smlal v<quartic_partial_260>.2d, v<quartic_wrapped_258>.2s, v<sub_133>.s[2]
+    asr x<twist_quotient_309>, x<twist_rounded_308>, #31
+    smlal2 v<quartic_partial_261>.2d, v<quartic_wrapped_258>.4s, v<sub_133>.s[2]
+    mul w<mul_310>, w<quartic_pair_281>, w<column_word_306>
+    smlal v<quartic_partial_260>.2d, v<quartic_wrapped_259>.2s, v<sub_133>.s[3]
+    smlal2 v<quartic_partial_261>.2d, v<quartic_wrapped_259>.4s, v<sub_133>.s[3]
+    msub w<msub_311>, w<twist_quotient_309>, w14, w<mul_310>
+    uzp1 v<uzp1_262>.4s, v<quartic_partial_260>.4s, v<quartic_partial_261>.4s
+    smull x<quartic_dot_312>, w<quartic_pair_275>, w<quartic_pair_high_280>
+    mul v<mul_263>.4s, v<uzp1_262>.4s, v29.4s
+    smaddl x<quartic_dot_acc_313>, w<quartic_pair_high_276>, w<quartic_pair_279>, x<quartic_dot_312>
+    smlsl v<quartic_partial_260>.2d, v<mul_263>.2s, v28.2s
+    smaddl x<quartic_dot_acc_314>, w<quartic_pair_277>, w<msub_298>, x<quartic_dot_acc_313>
+    smlsl2 v<quartic_partial_261>.2d, v<mul_263>.4s, v28.4s
+    smaddl x<quartic_dot_acc_315>, w<quartic_pair_high_278>, w<msub_311>, x<quartic_dot_acc_314>
+    uzp2 v<uzp2_264>.4s, v<quartic_partial_260>.4s, v<quartic_partial_261>.4s
+    mul w<mul_316>, w<quartic_dot_acc_315>, w<quartic_lane_283>
+    mul v<column_product_265>.4s, v<add_140>.4s, v<input_237>.s[0]
+    smaddl x<quartic_corrected_317>, w<mul_316>, w<negative_modulus_284>, x<quartic_dot_acc_315>
+    sqrdmulh v<column_quotient_266>.4s, v<add_140>.4s, v<input_237>.s[1]
+    mls v<column_product_265>.4s, v<column_quotient_266>.4s, v28.4s
+    asr x<quartic_high_318>, x<quartic_corrected_317>, #32
+    smull v<quartic_accumulator_267>.2d, v<add_140>.2s, v<add_134>.s[0]
+    ins v<scalar_quartic_285>.s[1], w<quartic_high_318>
+    smull2 v<quartic_accumulator_268>.2d, v<add_140>.4s, v<add_134>.s[0]
+    ldp w<column_word_319>, w<column_word_320>, [x12, #56] // @slothy:reads=[ntt_x12_56,ntt_x12_60]
+    ext v<quartic_wrapped_269>.16b, v<column_product_265>.16b, v<add_140>.16b, #12
+    smaddl x<twist_rounded_321>, w<quartic_pair_high_280>, w<column_word_320>, x13
+    smlal v<quartic_accumulator_267>.2d, v<quartic_wrapped_269>.2s, v<add_134>.s[1]
+    asr x<twist_quotient_322>, x<twist_rounded_321>, #31
+    smlal2 v<quartic_accumulator_268>.2d, v<quartic_wrapped_269>.4s, v<add_134>.s[1]
+    mul w<mul_323>, w<quartic_pair_high_280>, w<column_word_319>
+    ext v<quartic_wrapped_270>.16b, v<column_product_265>.16b, v<add_140>.16b, #8
+    msub w<msub_324>, w<twist_quotient_322>, w14, w<mul_323>
+    smlal v<quartic_accumulator_267>.2d, v<quartic_wrapped_270>.2s, v<add_134>.s[2]
+    smlal2 v<quartic_accumulator_268>.2d, v<quartic_wrapped_270>.4s, v<add_134>.s[2]
+    smull x<quartic_dot_325>, w<quartic_pair_275>, w<quartic_pair_279>
+    ext v<quartic_wrapped_271>.16b, v<column_product_265>.16b, v<add_140>.16b, #4
+    smaddl x<quartic_dot_acc_326>, w<quartic_pair_high_276>, w<msub_298>, x<quartic_dot_325>
+    smlal v<quartic_accumulator_267>.2d, v<quartic_wrapped_271>.2s, v<add_134>.s[3]
+    smaddl x<quartic_dot_acc_327>, w<quartic_pair_277>, w<msub_311>, x<quartic_dot_acc_326>
+    smlal2 v<quartic_accumulator_268>.2d, v<quartic_wrapped_271>.4s, v<add_134>.s[3]
+    smaddl x<quartic_dot_acc_328>, w<quartic_pair_high_278>, w<msub_324>, x<quartic_dot_acc_327>
+    uzp1 v<uzp1_272>.4s, v<quartic_accumulator_267>.4s, v<quartic_accumulator_268>.4s
+    mul w<mul_329>, w<quartic_dot_acc_328>, w<quartic_lane_283>
+    mul v<mul_273>.4s, v<uzp1_272>.4s, v29.4s
+    smaddl x<quartic_corrected_330>, w<mul_329>, w<negative_modulus_284>, x<quartic_dot_acc_328>
+    smlsl v<quartic_accumulator_267>.2d, v<mul_273>.2s, v28.2s
+    asr x<quartic_high_331>, x<quartic_corrected_330>, #32
+    smlsl2 v<quartic_accumulator_268>.2d, v<mul_273>.4s, v28.4s
+    uzp2 v<uzp2_274>.4s, v<quartic_accumulator_267>.4s, v<quartic_accumulator_268>.4s
+    ins v<scalar_quartic_285>.s[0], w<quartic_high_331>
+    add v<add_332>.4s, v<uzp2_255>.4s, v<uzp2_264>.4s
+    sub v<sub_333>.4s, v<uzp2_255>.4s, v<uzp2_264>.4s
+    add v<add_334>.4s, v<uzp2_274>.4s, v<scalar_quartic_285>.4s
+    sub v<sub_335>.4s, v<uzp2_274>.4s, v<scalar_quartic_285>.4s
+    add v<add_336>.4s, v<add_332>.4s, v<add_334>.4s
+    sub v<sub_337>.4s, v<add_332>.4s, v<add_334>.4s
+    mul v<column_product_338>.4s, v<sub_335>.4s, v<input_42>.s[0]
+    sqrdmulh v<column_quotient_339>.4s, v<sub_335>.4s, v<input_42>.s[1]
+    mls v<column_product_338>.4s, v<column_quotient_339>.4s, v28.4s
+    add v<add_340>.4s, v<sub_333>.4s, v<column_product_338>.4s
+    sub v<sub_341>.4s, v<sub_333>.4s, v<column_product_338>.4s
+    ldp w<column_word_354>, w<column_word_355>, [x7, #56] // @slothy:reads=[ntt_x7_56,ntt_x7_60]
+    ldr q<input_342>, [x7, #32] // @slothy:reads=[ntt_x7_32]
+    umov x<quartic_pair_356>, v<sub_235>.d[0]
+    lsr x<quartic_pair_high_357>, x<quartic_pair_356>, #32
+    srshr v<reduce_quotient_343>.4s, v<add_336>.4s, #28
+    umov x<quartic_pair_358>, v<sub_235>.d[1]
+    lsr x<quartic_pair_high_359>, x<quartic_pair_358>, #32
+    mls v<add_336>.4s, v<reduce_quotient_343>.4s, v28.4s
+    umov x<quartic_pair_360>, v<sub_341>.d[0]
+    lsr x<quartic_pair_high_361>, x<quartic_pair_360>, #32
+    add v<add_344>.4s, v<add_230>.4s, v<add_336>.4s
+    umov x<quartic_pair_362>, v<sub_341>.d[1]
+    sub v<sub_345>.4s, v<add_230>.4s, v<add_336>.4s
+    lsr x<quartic_pair_high_363>, x<quartic_pair_362>, #32
+    smaddl x<rounded_product_364>, w<quartic_pair_360>, w<column_word_355>, x13
+    str q<add_344>, [x5] // @slothy:writes=[ntt_x5_0]
+    mul w<mul_366>, w<quartic_pair_360>, w<column_word_354>
+    asr x<quotient_365>, x<rounded_product_364>, #31
+    str q<sub_345>, [x5, #64] // @slothy:writes=[ntt_x5_64]
+    msub w<msub_367>, w<quotient_365>, w14, w<mul_366>
+    add w<add_368>, w<quartic_pair_356>, w<msub_367>
+    mul v<column_product_346>.4s, v<add_340>.4s, v<input_342>.s[2]
+    sub w<sub_369>, w<quartic_pair_356>, w<msub_367>
+    sqrdmulh v<column_quotient_347>.4s, v<add_340>.4s, v<input_342>.s[3]
+    smaddl x<rounded_product_370>, w<quartic_pair_high_361>, w<column_word_355>, x13
+    mul w<mul_372>, w<quartic_pair_high_361>, w<column_word_354>
+    mls v<column_product_346>.4s, v<column_quotient_347>.4s, v28.4s
+    asr x<quotient_371>, x<rounded_product_370>, #31
+    msub w<msub_373>, w<quotient_371>, w14, w<mul_372>
+    add v<add_348>.4s, v<add_234>.4s, v<column_product_346>.4s
+    add w<add_374>, w<quartic_pair_high_357>, w<msub_373>
+    sub w<sub_375>, w<quartic_pair_high_357>, w<msub_373>
+    sub v<sub_349>.4s, v<add_234>.4s, v<column_product_346>.4s
+    stp w<add_368>, w<add_374>, [x5, #48] // @slothy:writes=[ntt_x5_48,ntt_x5_52]
+    str q<add_348>, [x5, #16] // @slothy:writes=[ntt_x5_16]
+    stp w<sub_369>, w<sub_375>, [x5, #112] // @slothy:writes=[ntt_x5_112,ntt_x5_116]
+    smaddl x<rounded_product_376>, w<quartic_pair_362>, w<column_word_355>, x13
+    str q<sub_349>, [x5, #80] // @slothy:writes=[ntt_x5_80]
+    mul w<mul_378>, w<quartic_pair_362>, w<column_word_354>
+    asr x<quotient_377>, x<rounded_product_376>, #31
+    mul v<column_product_350>.4s, v<sub_337>.4s, v<input_42>.s[0]
+    msub w<msub_379>, w<quotient_377>, w14, w<mul_378>
+    add w<add_380>, w<quartic_pair_358>, w<msub_379>
+    sqrdmulh v<column_quotient_351>.4s, v<sub_337>.4s, v<input_42>.s[1]
+    sub w<sub_381>, w<quartic_pair_358>, w<msub_379>
+    mls v<column_product_350>.4s, v<column_quotient_351>.4s, v28.4s
+    smaddl x<rounded_product_382>, w<quartic_pair_high_363>, w<column_word_355>, x13
+    mul w<mul_384>, w<quartic_pair_high_363>, w<column_word_354>
+    add v<add_352>.4s, v<sub_231>.4s, v<column_product_350>.4s
+    asr x<quotient_383>, x<rounded_product_382>, #31
+    msub w<msub_385>, w<quotient_383>, w14, w<mul_384>
+    sub v<sub_353>.4s, v<sub_231>.4s, v<column_product_350>.4s
+    add w<add_386>, w<quartic_pair_high_359>, w<msub_385>
+    sub w<sub_387>, w<quartic_pair_high_359>, w<msub_385>
+    str q<add_352>, [x5, #32] // @slothy:writes=[ntt_x5_32]
+    stp w<add_380>, w<add_386>, [x5, #56] // @slothy:writes=[ntt_x5_56,ntt_x5_60]
+    str q<sub_353>, [x5, #96] // @slothy:writes=[ntt_x5_96]
+    stp w<sub_381>, w<sub_387>, [x5, #120] // @slothy:writes=[ntt_x5_120,ntt_x5_124]
+slothy_zone22_end:
+    add x5, x5, #128
+    add x8, x8, #128
+    add x12, x12, #64
+    subs x9, x9, #1
+    b.ne .Lwntt_spectral_radix8_7
+    ret
+.Lwntt_inverse_prefold:
+    mov x12, x7
+.Lwntt_inverse_prefold_group:
+    add x8, x5, x6
+    mov x10, x6
+    mov x7, x12
+
+    // Reduce each left operand before the DIT sum and difference.
+slothy_zone25_begin:
+    ldp w<column_word_23>, w<column_word_24>, [x7, #24] // @slothy:reads=[ntt_x7_24,ntt_x7_28]
+    ldr q<input_1>, [x7] // @slothy:reads=[ntt_x7_0]
+    ldp w<column_word_25>, w<column_word_26>, [x5, #48] // @slothy:reads=[ntt_x5_48,ntt_x5_52]
+    ldr q<input_2>, [x5] // @slothy:reads=[ntt_x5_0]
+    ldp w<column_word_27>, w<column_word_28>, [x8, #48] // @slothy:reads=[ntt_x8_48,ntt_x8_52]
+    ldr q<input_3>, [x8] // @slothy:reads=[ntt_x8_0]
+    add w<add_29>, w<column_word_25>, w15
+    asr w<asr_30>, w<add_29>, #28
+    srshr v<reduce_quotient_4>.4s, v<input_2>.4s, #28
+    msub w<msub_31>, w<asr_30>, w14, w<column_word_25>
+    mls v<input_2>.4s, v<reduce_quotient_4>.4s, v28.4s
+    smaddl x<rounded_product_32>, w<column_word_27>, w<column_word_24>, x13
+    srshr v<reduce_quotient_5>.4s, v<input_3>.4s, #28
+    mul w<mul_34>, w<column_word_27>, w<column_word_23>
+    asr x<quotient_33>, x<rounded_product_32>, #31
+    mls v<input_3>.4s, v<reduce_quotient_5>.4s, v28.4s
+    msub w<msub_35>, w<quotient_33>, w14, w<mul_34>
+    add v<add_6>.4s, v<input_2>.4s, v<input_3>.4s
+    add w<add_36>, w<msub_31>, w<msub_35>
+    sub v<sub_7>.4s, v<input_2>.4s, v<input_3>.4s
+    sub w<sub_37>, w<msub_31>, w<msub_35>
+    add w<add_38>, w<column_word_26>, w15
+    str q<add_6>, [x5] // @slothy:writes=[ntt_x5_0]
+    asr w<asr_39>, w<add_38>, #28
+    str q<sub_7>, [x8] // @slothy:writes=[ntt_x8_0]
+    msub w<msub_40>, w<asr_39>, w14, w<column_word_26>
+    ldr q<input_8>, [x5, #16] // @slothy:reads=[ntt_x5_16]
+    smaddl x<rounded_product_41>, w<column_word_28>, w<column_word_24>, x13
+    mul w<mul_43>, w<column_word_28>, w<column_word_23>
+    ldr q<input_9>, [x8, #16] // @slothy:reads=[ntt_x8_16]
+    asr x<quotient_42>, x<rounded_product_41>, #31
+    srshr v<reduce_quotient_10>.4s, v<input_8>.4s, #28
+    msub w<msub_44>, w<quotient_42>, w14, w<mul_43>
+    mls v<input_8>.4s, v<reduce_quotient_10>.4s, v28.4s
+    add w<add_45>, w<msub_40>, w<msub_44>
+    sub w<sub_46>, w<msub_40>, w<msub_44>
+    mul v<column_product_11>.4s, v<input_9>.4s, v<input_1>.s[2]
+    stp w<add_36>, w<add_45>, [x5, #48] // @slothy:writes=[ntt_x5_48,ntt_x5_52]
+    sqrdmulh v<column_quotient_12>.4s, v<input_9>.4s, v<input_1>.s[3]
+    stp w<sub_37>, w<sub_46>, [x8, #48] // @slothy:writes=[ntt_x8_48,ntt_x8_52]
+    mls v<column_product_11>.4s, v<column_quotient_12>.4s, v28.4s
+    ldp w<column_word_47>, w<column_word_48>, [x5, #56] // @slothy:reads=[ntt_x5_56,ntt_x5_60]
+    ldp w<column_word_49>, w<column_word_50>, [x8, #56] // @slothy:reads=[ntt_x8_56,ntt_x8_60]
+    add v<add_13>.4s, v<input_8>.4s, v<column_product_11>.4s
+    add w<add_51>, w<column_word_47>, w15
+    sub v<sub_14>.4s, v<input_8>.4s, v<column_product_11>.4s
+    asr w<asr_52>, w<add_51>, #28
+    str q<add_13>, [x5, #16] // @slothy:writes=[ntt_x5_16]
+    msub w<msub_53>, w<asr_52>, w14, w<column_word_47>
+    smaddl x<rounded_product_54>, w<column_word_49>, w<column_word_24>, x13
+    str q<sub_14>, [x8, #16] // @slothy:writes=[ntt_x8_16]
+    mul w<mul_56>, w<column_word_49>, w<column_word_23>
+    ldr q<input_15>, [x7, #16] // @slothy:reads=[ntt_x7_16]
+    asr x<quotient_55>, x<rounded_product_54>, #31
+    ldr q<input_16>, [x5, #32] // @slothy:reads=[ntt_x5_32]
+    msub w<msub_57>, w<quotient_55>, w14, w<mul_56>
+    add w<add_58>, w<msub_53>, w<msub_57>
+    ldr q<input_17>, [x8, #32] // @slothy:reads=[ntt_x8_32]
+    sub w<sub_59>, w<msub_53>, w<msub_57>
+    srshr v<reduce_quotient_18>.4s, v<input_16>.4s, #28
+    add w<add_60>, w<column_word_48>, w15
+    mls v<input_16>.4s, v<reduce_quotient_18>.4s, v28.4s
+    asr w<asr_61>, w<add_60>, #28
+    msub w<msub_62>, w<asr_61>, w14, w<column_word_48>
+    mul v<column_product_19>.4s, v<input_17>.4s, v<input_15>.s[0]
+    smaddl x<rounded_product_63>, w<column_word_50>, w<column_word_24>, x13
+    sqrdmulh v<column_quotient_20>.4s, v<input_17>.4s, v<input_15>.s[1]
+    mul w<mul_65>, w<column_word_50>, w<column_word_23>
+    mls v<column_product_19>.4s, v<column_quotient_20>.4s, v28.4s
+    asr x<quotient_64>, x<rounded_product_63>, #31
+    msub w<msub_66>, w<quotient_64>, w14, w<mul_65>
+    add v<add_21>.4s, v<input_16>.4s, v<column_product_19>.4s
+    add w<add_67>, w<msub_62>, w<msub_66>
+    sub v<sub_22>.4s, v<input_16>.4s, v<column_product_19>.4s
+    sub w<sub_68>, w<msub_62>, w<msub_66>
+    str q<add_21>, [x5, #32] // @slothy:writes=[ntt_x5_32]
+    stp w<add_58>, w<add_67>, [x5, #56] // @slothy:writes=[ntt_x5_56,ntt_x5_60]
+    str q<sub_22>, [x8, #32] // @slothy:writes=[ntt_x8_32]
+    stp w<sub_59>, w<sub_68>, [x8, #56] // @slothy:writes=[ntt_x8_56,ntt_x8_60]
+slothy_zone25_end:
+    add x5, x5, #64
+    add x8, x8, #64
+    add x7, x7, #32
+    subs x10, x10, #64
+    cbz x10, .Lwntt_inverse_prefold_next
+.Lwntt_inverse_prefold_loop:
+
+    // Reduce each left operand before the DIT sum and difference.
+slothy_zone26_begin:
+    ldp w<column_word_24>, w<column_word_25>, [x7, #24] // @slothy:reads=[ntt_x7_24,ntt_x7_28]
+    ldr q<input_1>, [x7] // @slothy:reads=[ntt_x7_0]
+    ldp w<column_word_26>, w<column_word_27>, [x5, #48] // @slothy:reads=[ntt_x5_48,ntt_x5_52]
+    ldr q<input_2>, [x5] // @slothy:reads=[ntt_x5_0]
+    ldp w<column_word_28>, w<column_word_29>, [x8, #48] // @slothy:reads=[ntt_x8_48,ntt_x8_52]
+    ldr q<input_3>, [x8] // @slothy:reads=[ntt_x8_0]
+    add w<add_30>, w<column_word_26>, w15
+    asr w<asr_31>, w<add_30>, #28
+    srshr v<reduce_quotient_4>.4s, v<input_2>.4s, #28
+    msub w<msub_32>, w<asr_31>, w14, w<column_word_26>
+    mls v<input_2>.4s, v<reduce_quotient_4>.4s, v28.4s
+    smaddl x<rounded_product_33>, w<column_word_28>, w<column_word_25>, x13
+    mul v<column_product_5>.4s, v<input_3>.4s, v<input_1>.s[0]
+    mul w<mul_35>, w<column_word_28>, w<column_word_24>
+    sqrdmulh v<column_quotient_6>.4s, v<input_3>.4s, v<input_1>.s[1]
+    asr x<quotient_34>, x<rounded_product_33>, #31
+    msub w<msub_36>, w<quotient_34>, w14, w<mul_35>
+    mls v<column_product_5>.4s, v<column_quotient_6>.4s, v28.4s
+    add w<add_37>, w<msub_32>, w<msub_36>
+    add v<add_7>.4s, v<input_2>.4s, v<column_product_5>.4s
+    sub w<sub_38>, w<msub_32>, w<msub_36>
+    sub v<sub_8>.4s, v<input_2>.4s, v<column_product_5>.4s
+    add w<add_39>, w<column_word_27>, w15
+    asr w<asr_40>, w<add_39>, #28
+    str q<add_7>, [x5] // @slothy:writes=[ntt_x5_0]
+    msub w<msub_41>, w<asr_40>, w14, w<column_word_27>
+    str q<sub_8>, [x8] // @slothy:writes=[ntt_x8_0]
+    smaddl x<rounded_product_42>, w<column_word_29>, w<column_word_25>, x13
+    ldr q<input_9>, [x5, #16] // @slothy:reads=[ntt_x5_16]
+    mul w<mul_44>, w<column_word_29>, w<column_word_24>
+    ldr q<input_10>, [x8, #16] // @slothy:reads=[ntt_x8_16]
+    asr x<quotient_43>, x<rounded_product_42>, #31
+    msub w<msub_45>, w<quotient_43>, w14, w<mul_44>
+    srshr v<reduce_quotient_11>.4s, v<input_9>.4s, #28
+    add w<add_46>, w<msub_41>, w<msub_45>
+    mls v<input_9>.4s, v<reduce_quotient_11>.4s, v28.4s
+    sub w<sub_47>, w<msub_41>, w<msub_45>
+    mul v<column_product_12>.4s, v<input_10>.4s, v<input_1>.s[2]
+    stp w<add_37>, w<add_46>, [x5, #48] // @slothy:writes=[ntt_x5_48,ntt_x5_52]
+    stp w<sub_38>, w<sub_47>, [x8, #48] // @slothy:writes=[ntt_x8_48,ntt_x8_52]
+    sqrdmulh v<column_quotient_13>.4s, v<input_10>.4s, v<input_1>.s[3]
+    ldp w<column_word_48>, w<column_word_49>, [x5, #56] // @slothy:reads=[ntt_x5_56,ntt_x5_60]
+    mls v<column_product_12>.4s, v<column_quotient_13>.4s, v28.4s
+    ldp w<column_word_50>, w<column_word_51>, [x8, #56] // @slothy:reads=[ntt_x8_56,ntt_x8_60]
+    add v<add_14>.4s, v<input_9>.4s, v<column_product_12>.4s
+    add w<add_52>, w<column_word_48>, w15
+    sub v<sub_15>.4s, v<input_9>.4s, v<column_product_12>.4s
+    asr w<asr_53>, w<add_52>, #28
+    msub w<msub_54>, w<asr_53>, w14, w<column_word_48>
+    str q<add_14>, [x5, #16] // @slothy:writes=[ntt_x5_16]
+    smaddl x<rounded_product_55>, w<column_word_50>, w<column_word_25>, x13
+    str q<sub_15>, [x8, #16] // @slothy:writes=[ntt_x8_16]
+    mul w<mul_57>, w<column_word_50>, w<column_word_24>
+    ldr q<input_16>, [x7, #16] // @slothy:reads=[ntt_x7_16]
+    asr x<quotient_56>, x<rounded_product_55>, #31
+    msub w<msub_58>, w<quotient_56>, w14, w<mul_57>
+    ldr q<input_17>, [x5, #32] // @slothy:reads=[ntt_x5_32]
+    add w<add_59>, w<msub_54>, w<msub_58>
+    ldr q<input_18>, [x8, #32] // @slothy:reads=[ntt_x8_32]
+    sub w<sub_60>, w<msub_54>, w<msub_58>
+    srshr v<reduce_quotient_19>.4s, v<input_17>.4s, #28
+    add w<add_61>, w<column_word_49>, w15
+    mls v<input_17>.4s, v<reduce_quotient_19>.4s, v28.4s
+    asr w<asr_62>, w<add_61>, #28
+    msub w<msub_63>, w<asr_62>, w14, w<column_word_49>
+    mul v<column_product_20>.4s, v<input_18>.4s, v<input_16>.s[0]
+    smaddl x<rounded_product_64>, w<column_word_51>, w<column_word_25>, x13
+    sqrdmulh v<column_quotient_21>.4s, v<input_18>.4s, v<input_16>.s[1]
+    mul w<mul_66>, w<column_word_51>, w<column_word_24>
+    mls v<column_product_20>.4s, v<column_quotient_21>.4s, v28.4s
+    asr x<quotient_65>, x<rounded_product_64>, #31
+    msub w<msub_67>, w<quotient_65>, w14, w<mul_66>
+    add v<add_22>.4s, v<input_17>.4s, v<column_product_20>.4s
+    add w<add_68>, w<msub_63>, w<msub_67>
+    sub v<sub_23>.4s, v<input_17>.4s, v<column_product_20>.4s
+    sub w<sub_69>, w<msub_63>, w<msub_67>
+    str q<add_22>, [x5, #32] // @slothy:writes=[ntt_x5_32]
+    stp w<add_59>, w<add_68>, [x5, #56] // @slothy:writes=[ntt_x5_56,ntt_x5_60]
+    str q<sub_23>, [x8, #32] // @slothy:writes=[ntt_x8_32]
+    stp w<sub_60>, w<sub_69>, [x8, #56] // @slothy:writes=[ntt_x8_56,ntt_x8_60]
+slothy_zone26_end:
+    add x5, x5, #64
+    add x8, x8, #64
+    add x7, x7, #32
+    subs x10, x10, #64
+    b.ne .Lwntt_inverse_prefold_loop
+.Lwntt_inverse_prefold_next:
+    mov x5, x8
+    subs x9, x9, #1
+    b.ne .Lwntt_inverse_prefold_group
+    ret
+.Lwntt_restore_gprs:
+    add sp, sp, #6, lsl #12
+    ldr x30, [sp, #80]
+    ldp x27, x28, [sp, #64]
+    ldp x25, x26, [sp, #48]
+    ldp x23, x24, [sp, #32]
+    ldp x21, x22, [sp, #16]
+    ldp x19, x20, [sp], #96
+    ldp d10, d11, [sp, #16]
+    ldp d12, d13, [sp, #32]
+    ldp d14, d15, [sp, #48]
+    ldp d8, d9, [sp], #64
+    ret
+.size mul32768, .-mul32768
+
+.section .rodata
+.p2align 4
+.Lwntt_constants0:
+    .word 268369921, 268369921, 268369921, 268369921
+    .word 4026597377, 4026597377, 4026597377, 4026597377
+    .word 15311810, 15311810, 15311810, 15311810
+    .word 245048786, 245048786, 245048786, 245048786
+    .word 8, 8, 8, 8
+    .word 2147483648, 2147483648, 2147483648, 2147483648
+    .word 1048560, 1048560, 1048560, 1048560
+    .word 8390528, 8390528, 8390528, 8390528
+    .word 117438592, 117438592, 117438592, 117438592
+    .word 120969775, 120969775, 120969775, 120969775
+    .word 1935989047, 1935989047, 1935989047, 1935989047
+    .word -24903556, -24903556, -24903556, -24903556
+.Lwntt_f0_256:
+    .word 1, 8
+    .word 39593842, 316828085
+    .word -102773617, -822389712
+    .word 49823188, 398682837
+    .word -47600907, -380900248
+    .word 122985686, 984125749
+    .word -51997749, -416083573
+    .word 66112528, 529029380
+    .word -90670588, -725541836
+    .word 111284191, 890490930
+    .word -73825164, -590745535
+    .word -34809444, -278543555
+    .word -133035932, -1064547351
+    .word 115504656, 924262895
+    .word 62061822, 496615818
+    .word 128164980, 1025570220
+    .word -69574326, -556730526
+    .word 119224607, 954029770
+    .word -102579498, -820836380
+    .word 120670867, 965602675
+    .word -7802111, -62432130
+    .word -33165861, -265391680
+    .word -47713731, -381803060
+    .word 4690923, 37536548
+    .word 87759933, 702250909
+    .word 91114882, 729097055
+    .word 83571649, 668736455
+    .word -95727610, -766007891
+    .word -46265048, -370210766
+    .word -41084242, -328754197
+    .word -39264098, -314189489
+    .word 6323336, 50599041
+    .word -84873119, -679150758
+    .word -124918999, -999596030
+    .word -84893967, -679317582
+    .word -71460019, -571819754
+    .word -125976015, -1008054223
+    .word 74680748, 597591878
+    .word 94135184, 753265372
+    .word 75324254, 602741183
+    .word -71274504, -570335272
+    .word 109254766, 874251565
+    .word 99790517, 798519084
+    .word 114407843, 915486248
+    .word 105312654, 842706968
+    .word -118939950, -951751958
+    .word 35289455, 282384580
+    .word -76707105, -613806693
+    .word -18186460, -145527209
+    .word 99093252, 792939602
+    .word -72061017, -576628912
+    .word -121675103, -973638525
+    .word 133782759, 1070523426
+    .word 100099056, 800987999
+    .word -108349160, -867004948
+    .word -47317233, -378630302
+    .word 48587502, 388794935
+    .word 111341228, 890947337
+    .word -92744225, -742134983
+    .word 70582130, 564794927
+    .word 131414476, 1051572536
+    .word -67307067, -538588025
+    .word -124730815, -998090191
+    .word 88552238, 708590897
+    .word -75074761, -600744752
+    .word 29274521, 234253358
+    .word -3179002, -25438226
+    .word 78852289, 630972356
+    .word -33383981, -267137066
+    .word -112472991, -900003652
+    .word 46529833, 372329563
+    .word 25574347, 204644737
+    .word 105446074, 843774589
+    .word -102065274, -816721584
+    .word 72052889, 576563873
+    .word 78462606, 627854130
+    .word 42982065, 343940489
+    .word -92760331, -742263862
+    .word 19095174, 152798696
+    .word 97617150, 781127902
+    .word -93509205, -748256317
+    .word 70982951, 568002278
+    .word 119480423, 956076798
+    .word 86517113, 692305921
+    .word 112745081, 902180904
+    .word -131798756, -1054647526
+    .word -89995519, -720139965
+    .word 115957373, 927885515
+    .word -96332896, -770851361
+    .word 57801361, 462523807
+    .word 47877183, 383110996
+    .word -52673254, -421488933
+    .word -25800822, -206456980
+    .word -76642651, -613290935
+    .word 33727019, 269882040
+    .word 103143177, 825346914
+    .word -82776351, -662372518
+    .word 82771912, 662336997
+    .word -57538295, -460418765
+    .word 40758458, 326147289
+    .word -69075086, -552735631
+    .word -105996489, -848178984
+    .word 36955649, 295717388
+    .word -17079898, -136672551
+    .word -128108241, -1025116197
+    .word 59966873, 479852134
+    .word 18533839, 148306919
+    .word 11695616, 93587776
+    .word -73648196, -589329445
+    .word -62045777, -496487427
+    .word -76573097, -612734367
+    .word -68315815, -546659980
+    .word 88202115, 705789229
+    .word 126821849, 1014822548
+    .word 129001811, 1032266502
+    .word 66003795, 528159303
+    .word -57620092, -461073301
+    .word 71471012, 571907720
+    .word 85069259, 680720261
+    .word -27685019, -221534237
+    .word -130838261, -1046961690
+    .word -30748955, -246051710
+    .word 5258704, 42079905
+    .word -92577793, -740803201
+    .word -70516281, -564268007
+    .word -130295133, -1042615605
+    .word 11699091, 93615583
+    .word 109553202, 876639636
+.Lwntt_f0_128:
+    .word 1, 8
+    .word -102773617, -822389712
+    .word -47600907, -380900248
+    .word -51997749, -416083573
+    .word -90670588, -725541836
+    .word -73825164, -590745535
+    .word -133035932, -1064547351
+    .word 62061822, 496615818
+    .word -69574326, -556730526
+    .word -102579498, -820836380
+    .word -7802111, -62432130
+    .word -47713731, -381803060
+    .word 87759933, 702250909
+    .word 83571649, 668736455
+    .word -46265048, -370210766
+    .word -39264098, -314189489
+    .word -84873119, -679150758
+    .word -84893967, -679317582
+    .word -125976015, -1008054223
+    .word 94135184, 753265372
+    .word -71274504, -570335272
+    .word 99790517, 798519084
+    .word 105312654, 842706968
+    .word 35289455, 282384580
+    .word -18186460, -145527209
+    .word -72061017, -576628912
+    .word 133782759, 1070523426
+    .word -108349160, -867004948
+    .word 48587502, 388794935
+    .word -92744225, -742134983
+    .word 131414476, 1051572536
+    .word -124730815, -998090191
+    .word -75074761, -600744752
+    .word -3179002, -25438226
+    .word -33383981, -267137066
+    .word 46529833, 372329563
+    .word 105446074, 843774589
+    .word 72052889, 576563873
+    .word 42982065, 343940489
+    .word 19095174, 152798696
+    .word -93509205, -748256317
+    .word 119480423, 956076798
+    .word 112745081, 902180904
+    .word -89995519, -720139965
+    .word -96332896, -770851361
+    .word 47877183, 383110996
+    .word -25800822, -206456980
+    .word 33727019, 269882040
+    .word -82776351, -662372518
+    .word -57538295, -460418765
+    .word -69075086, -552735631
+    .word 36955649, 295717388
+    .word -128108241, -1025116197
+    .word 18533839, 148306919
+    .word -73648196, -589329445
+    .word -76573097, -612734367
+    .word 88202115, 705789229
+    .word 129001811, 1032266502
+    .word -57620092, -461073301
+    .word 85069259, 680720261
+    .word -130838261, -1046961690
+    .word 5258704, 42079905
+    .word -70516281, -564268007
+    .word 11699091, 93615583
+.Lwntt_f0_64:
+    .word 1, 8
+    .word -47600907, -380900248
+    .word -90670588, -725541836
+    .word -133035932, -1064547351
+    .word -69574326, -556730526
+    .word -7802111, -62432130
+    .word 87759933, 702250909
+    .word -46265048, -370210766
+    .word -84873119, -679150758
+    .word -125976015, -1008054223
+    .word -71274504, -570335272
+    .word 105312654, 842706968
+    .word -18186460, -145527209
+    .word 133782759, 1070523426
+    .word 48587502, 388794935
+    .word 131414476, 1051572536
+    .word -75074761, -600744752
+    .word -33383981, -267137066
+    .word 105446074, 843774589
+    .word 42982065, 343940489
+    .word -93509205, -748256317
+    .word 112745081, 902180904
+    .word -96332896, -770851361
+    .word -25800822, -206456980
+    .word -82776351, -662372518
+    .word -69075086, -552735631
+    .word -128108241, -1025116197
+    .word -73648196, -589329445
+    .word 88202115, 705789229
+    .word -57620092, -461073301
+    .word -130838261, -1046961690
+    .word -70516281, -564268007
+.Lwntt_f0_32:
+    .word 1, 8
+    .word -90670588, -725541836
+    .word -69574326, -556730526
+    .word 87759933, 702250909
+    .word -84873119, -679150758
+    .word -71274504, -570335272
+    .word -18186460, -145527209
+    .word 48587502, 388794935
+    .word -75074761, -600744752
+    .word 105446074, 843774589
+    .word -93509205, -748256317
+    .word -96332896, -770851361
+    .word -82776351, -662372518
+    .word -128108241, -1025116197
+    .word 88202115, 705789229
+    .word -130838261, -1046961690
+.Lwntt_f0_16:
+    .word 1, 8
+    .word -69574326, -556730526
+    .word -84873119, -679150758
+    .word -18186460, -145527209
+    .word -75074761, -600744752
+    .word -93509205, -748256317
+    .word -82776351, -662372518
+    .word 88202115, 705789229
+.Lwntt_f0_8:
+    .word 1, 8
+    .word -84873119, -679150758
+    .word -75074761, -600744752
+    .word -82776351, -662372518
+.Lwntt_i0_256:
+    .word 1, 8
+    .word -109553202, -876639636
+    .word -11699091, -93615583
+    .word 130295133, 1042615605
+    .word 70516281, 564268007
+    .word 92577793, 740803201
+    .word -5258704, -42079905
+    .word 30748955, 246051710
+    .word 130838261, 1046961690
+    .word 27685019, 221534237
+    .word -85069259, -680720261
+    .word -71471012, -571907720
+    .word 57620092, 461073301
+    .word -66003795, -528159303
+    .word -129001811, -1032266502
+    .word -126821849, -1014822548
+    .word -88202115, -705789229
+    .word 68315815, 546659980
+    .word 76573097, 612734367
+    .word 62045777, 496487427
+    .word 73648196, 589329445
+    .word -11695616, -93587776
+    .word -18533839, -148306919
+    .word -59966873, -479852134
+    .word 128108241, 1025116197
+    .word 17079898, 136672551
+    .word -36955649, -295717388
+    .word 105996489, 848178984
+    .word 69075086, 552735631
+    .word -40758458, -326147289
+    .word 57538295, 460418765
+    .word -82771912, -662336997
+    .word 82776351, 662372518
+    .word -103143177, -825346914
+    .word -33727019, -269882040
+    .word 76642651, 613290935
+    .word 25800822, 206456980
+    .word 52673254, 421488933
+    .word -47877183, -383110996
+    .word -57801361, -462523807
+    .word 96332896, 770851361
+    .word -115957373, -927885515
+    .word 89995519, 720139965
+    .word 131798756, 1054647526
+    .word -112745081, -902180904
+    .word -86517113, -692305921
+    .word -119480423, -956076798
+    .word -70982951, -568002278
+    .word 93509205, 748256317
+    .word -97617150, -781127902
+    .word -19095174, -152798696
+    .word 92760331, 742263862
+    .word -42982065, -343940489
+    .word -78462606, -627854130
+    .word -72052889, -576563873
+    .word 102065274, 816721584
+    .word -105446074, -843774589
+    .word -25574347, -204644737
+    .word -46529833, -372329563
+    .word 112472991, 900003652
+    .word 33383981, 267137066
+    .word -78852289, -630972356
+    .word 3179002, 25438226
+    .word -29274521, -234253358
+    .word 75074761, 600744752
+    .word -88552238, -708590897
+    .word 124730815, 998090191
+    .word 67307067, 538588025
+    .word -131414476, -1051572536
+    .word -70582130, -564794927
+    .word 92744225, 742134983
+    .word -111341228, -890947337
+    .word -48587502, -388794935
+    .word 47317233, 378630302
+    .word 108349160, 867004948
+    .word -100099056, -800987999
+    .word -133782759, -1070523426
+    .word 121675103, 973638525
+    .word 72061017, 576628912
+    .word -99093252, -792939602
+    .word 18186460, 145527209
+    .word 76707105, 613806693
+    .word -35289455, -282384580
+    .word 118939950, 951751958
+    .word -105312654, -842706968
+    .word -114407843, -915486248
+    .word -99790517, -798519084
+    .word -109254766, -874251565
+    .word 71274504, 570335272
+    .word -75324254, -602741183
+    .word -94135184, -753265372
+    .word -74680748, -597591878
+    .word 125976015, 1008054223
+    .word 71460019, 571819754
+    .word 84893967, 679317582
+    .word 124918999, 999596030
+    .word 84873119, 679150758
+    .word -6323336, -50599041
+    .word 39264098, 314189489
+    .word 41084242, 328754197
+    .word 46265048, 370210766
+    .word 95727610, 766007891
+    .word -83571649, -668736455
+    .word -91114882, -729097055
+    .word -87759933, -702250909
+    .word -4690923, -37536548
+    .word 47713731, 381803060
+    .word 33165861, 265391680
+    .word 7802111, 62432130
+    .word -120670867, -965602675
+    .word 102579498, 820836380
+    .word -119224607, -954029770
+    .word 69574326, 556730526
+    .word -128164980, -1025570220
+    .word -62061822, -496615818
+    .word -115504656, -924262895
+    .word 133035932, 1064547351
+    .word 34809444, 278543555
+    .word 73825164, 590745535
+    .word -111284191, -890490930
+    .word 90670588, 725541836
+    .word -66112528, -529029380
+    .word 51997749, 416083573
+    .word -122985686, -984125749
+    .word 47600907, 380900248
+    .word -49823188, -398682837
+    .word 102773617, 822389712
+    .word -39593842, -316828085
+.Lwntt_i0_128:
+    .word 1, 8
+    .word -11699091, -93615583
+    .word 70516281, 564268007
+    .word -5258704, -42079905
+    .word 130838261, 1046961690
+    .word -85069259, -680720261
+    .word 57620092, 461073301
+    .word -129001811, -1032266502
+    .word -88202115, -705789229
+    .word 76573097, 612734367
+    .word 73648196, 589329445
+    .word -18533839, -148306919
+    .word 128108241, 1025116197
+    .word -36955649, -295717388
+    .word 69075086, 552735631
+    .word 57538295, 460418765
+    .word 82776351, 662372518
+    .word -33727019, -269882040
+    .word 25800822, 206456980
+    .word -47877183, -383110996
+    .word 96332896, 770851361
+    .word 89995519, 720139965
+    .word -112745081, -902180904
+    .word -119480423, -956076798
+    .word 93509205, 748256317
+    .word -19095174, -152798696
+    .word -42982065, -343940489
+    .word -72052889, -576563873
+    .word -105446074, -843774589
+    .word -46529833, -372329563
+    .word 33383981, 267137066
+    .word 3179002, 25438226
+    .word 75074761, 600744752
+    .word 124730815, 998090191
+    .word -131414476, -1051572536
+    .word 92744225, 742134983
+    .word -48587502, -388794935
+    .word 108349160, 867004948
+    .word -133782759, -1070523426
+    .word 72061017, 576628912
+    .word 18186460, 145527209
+    .word -35289455, -282384580
+    .word -105312654, -842706968
+    .word -99790517, -798519084
+    .word 71274504, 570335272
+    .word -94135184, -753265372
+    .word 125976015, 1008054223
+    .word 84893967, 679317582
+    .word 84873119, 679150758
+    .word 39264098, 314189489
+    .word 46265048, 370210766
+    .word -83571649, -668736455
+    .word -87759933, -702250909
+    .word 47713731, 381803060
+    .word 7802111, 62432130
+    .word 102579498, 820836380
+    .word 69574326, 556730526
+    .word -62061822, -496615818
+    .word 133035932, 1064547351
+    .word 73825164, 590745535
+    .word 90670588, 725541836
+    .word 51997749, 416083573
+    .word 47600907, 380900248
+    .word 102773617, 822389712
+.Lwntt_i0_64:
+    .word 1, 8
+    .word 70516281, 564268007
+    .word 130838261, 1046961690
+    .word 57620092, 461073301
+    .word -88202115, -705789229
+    .word 73648196, 589329445
+    .word 128108241, 1025116197
+    .word 69075086, 552735631
+    .word 82776351, 662372518
+    .word 25800822, 206456980
+    .word 96332896, 770851361
+    .word -112745081, -902180904
+    .word 93509205, 748256317
+    .word -42982065, -343940489
+    .word -105446074, -843774589
+    .word 33383981, 267137066
+    .word 75074761, 600744752
+    .word -131414476, -1051572536
+    .word -48587502, -388794935
+    .word -133782759, -1070523426
+    .word 18186460, 145527209
+    .word -105312654, -842706968
+    .word 71274504, 570335272
+    .word 125976015, 1008054223
+    .word 84873119, 679150758
+    .word 46265048, 370210766
+    .word -87759933, -702250909
+    .word 7802111, 62432130
+    .word 69574326, 556730526
+    .word 133035932, 1064547351
+    .word 90670588, 725541836
+    .word 47600907, 380900248
+.Lwntt_i0_32:
+    .word 1, 8
+    .word 130838261, 1046961690
+    .word -88202115, -705789229
+    .word 128108241, 1025116197
+    .word 82776351, 662372518
+    .word 96332896, 770851361
+    .word 93509205, 748256317
+    .word -105446074, -843774589
+    .word 75074761, 600744752
+    .word -48587502, -388794935
+    .word 18186460, 145527209
+    .word 71274504, 570335272
+    .word 84873119, 679150758
+    .word -87759933, -702250909
+    .word 69574326, 556730526
+    .word 90670588, 725541836
+.Lwntt_i0_16:
+    .word 1, 8
+    .word -88202115, -705789229
+    .word 82776351, 662372518
+    .word 93509205, 748256317
+    .word 75074761, 600744752
+    .word 18186460, 145527209
+    .word 84873119, 679150758
+    .word 69574326, 556730526
+.Lwntt_i0_8:
+    .word 1, 8
+    .word 82776351, 662372518
+    .word 75074761, 600744752
+    .word 84873119, 679150758
+.Lwntt_bottom0:
+    .word -75074761, -600744752
+    .word 75074761, 600744752
+.Lwntt_quartic_twists0:
+    .word 1, 8
+    .word -1, -8
+    .word -75074761, -600744752
+    .word 75074761, 600744752
+    .word -84873119, -679150758
+    .word 84873119, 679150758
+    .word -82776351, -662372518
+    .word 82776351, 662372518
+    .word -69574326, -556730526
+    .word 69574326, 556730526
+    .word -93509205, -748256317
+    .word 93509205, 748256317
+    .word -18186460, -145527209
+    .word 18186460, 145527209
+    .word 88202115, 705789229
+    .word -88202115, -705789229
+    .word -90670588, -725541836
+    .word 90670588, 725541836
+    .word 105446074, 843774589
+    .word -105446074, -843774589
+    .word -71274504, -570335272
+    .word 71274504, 570335272
+    .word -128108241, -1025116197
+    .word 128108241, 1025116197
+    .word 87759933, 702250909
+    .word -87759933, -702250909
+    .word -96332896, -770851361
+    .word 96332896, 770851361
+    .word 48587502, 388794935
+    .word -48587502, -388794935
+    .word -130838261, -1046961690
+    .word 130838261, 1046961690
+    .word -47600907, -380900248
+    .word 47600907, 380900248
+    .word -33383981, -267137066
+    .word 33383981, 267137066
+    .word -125976015, -1008054223
+    .word 125976015, 1008054223
+    .word -69075086, -552735631
+    .word 69075086, 552735631
+    .word -7802111, -62432130
+    .word 7802111, 62432130
+    .word 112745081, 902180904
+    .word -112745081, -902180904
+    .word 133782759, 1070523426
+    .word -133782759, -1070523426
+    .word -57620092, -461073301
+    .word 57620092, 461073301
+    .word -133035932, -1064547351
+    .word 133035932, 1064547351
+    .word 42982065, 343940489
+    .word -42982065, -343940489
+    .word 105312654, 842706968
+    .word -105312654, -842706968
+    .word -73648196, -589329445
+    .word 73648196, 589329445
+    .word -46265048, -370210766
+    .word 46265048, 370210766
+    .word -25800822, -206456980
+    .word 25800822, 206456980
+    .word 131414476, 1051572536
+    .word -131414476, -1051572536
+    .word -70516281, -564268007
+    .word 70516281, 564268007
+    .word -102773617, -822389712
+    .word 102773617, 822389712
+    .word -3179002, -25438226
+    .word 3179002, 25438226
+    .word -84893967, -679317582
+    .word 84893967, 679317582
+    .word -57538295, -460418765
+    .word 57538295, 460418765
+    .word -102579498, -820836380
+    .word 102579498, 820836380
+    .word 119480423, 956076798
+    .word -119480423, -956076798
+    .word -72061017, -576628912
+    .word 72061017, 576628912
+    .word 129001811, 1032266502
+    .word -129001811, -1032266502
+    .word -73825164, -590745535
+    .word 73825164, 590745535
+    .word 72052889, 576563873
+    .word -72052889, -576563873
+    .word 99790517, 798519084
+    .word -99790517, -798519084
+    .word 18533839, 148306919
+    .word -18533839, -148306919
+    .word 83571649, 668736455
+    .word -83571649, -668736455
+    .word 47877183, 383110996
+    .word -47877183, -383110996
+    .word -92744225, -742134983
+    .word 92744225, 742134983
+    .word 5258704, 42079905
+    .word -5258704, -42079905
+    .word -51997749, -416083573
+    .word 51997749, 416083573
+    .word 46529833, 372329563
+    .word -46529833, -372329563
+    .word 94135184, 753265372
+    .word -94135184, -753265372
+    .word 36955649, 295717388
+    .word -36955649, -295717388
+    .word -47713731, -381803060
+    .word 47713731, 381803060
+    .word -89995519, -720139965
+    .word 89995519, 720139965
+    .word -108349160, -867004948
+    .word 108349160, 867004948
+    .word 85069259, 680720261
+    .word -85069259, -680720261
+    .word 62061822, 496615818
+    .word -62061822, -496615818
+    .word 19095174, 152798696
+    .word -19095174, -152798696
+    .word 35289455, 282384580
+    .word -35289455, -282384580
+    .word -76573097, -612734367
+    .word 76573097, 612734367
+    .word -39264098, -314189489
+    .word 39264098, 314189489
+    .word 33727019, 269882040
+    .word -33727019, -269882040
+    .word -124730815, -998090191
+    .word 124730815, 998090191
+    .word 11699091, 93615583
+    .word -11699091, -93615583
+    .word 39593842, 316828085
+    .word -39593842, -316828085
+    .word 29274521, 234253358
+    .word -29274521, -234253358
+    .word -124918999, -999596030
+    .word 124918999, 999596030
+    .word 82771912, 662336997
+    .word -82771912, -662336997
+    .word 119224607, 954029770
+    .word -119224607, -954029770
+    .word 70982951, 568002278
+    .word -70982951, -568002278
+    .word 99093252, 792939602
+    .word -99093252, -792939602
+    .word 126821849, 1014822548
+    .word -126821849, -1014822548
+    .word 111284191, 890490930
+    .word -111284191, -890490930
+    .word -102065274, -816721584
+    .word 102065274, 816721584
+    .word 109254766, 874251565
+    .word -109254766, -874251565
+    .word 59966873, 479852134
+    .word -59966873, -479852134
+    .word 91114882, 729097055
+    .word -91114882, -729097055
+    .word 57801361, 462523807
+    .word -57801361, -462523807
+    .word 111341228, 890947337
+    .word -111341228, -890947337
+    .word -30748955, -246051710
+    .word 30748955, 246051710
+    .word 122985686, 984125749
+    .word -122985686, -984125749
+    .word -112472991, -900003652
+    .word 112472991, 900003652
+    .word 74680748, 597591878
+    .word -74680748, -597591878
+    .word -105996489, -848178984
+    .word 105996489, 848178984
+    .word -33165861, -265391680
+    .word 33165861, 265391680
+    .word -131798756, -1054647526
+    .word 131798756, 1054647526
+    .word 100099056, 800987999
+    .word -100099056, -800987999
+    .word 71471012, 571907720
+    .word -71471012, -571907720
+    .word 115504656, 924262895
+    .word -115504656, -924262895
+    .word -92760331, -742263862
+    .word 92760331, 742263862
+    .word -118939950, -951751958
+    .word 118939950, 951751958
+    .word -62045777, -496487427
+    .word 62045777, 496487427
+    .word -41084242, -328754197
+    .word 41084242, 328754197
+    .word -76642651, -613290935
+    .word 76642651, 613290935
+    .word -67307067, -538588025
+    .word 67307067, 538588025
+    .word -130295133, -1042615605
+    .word 130295133, 1042615605
+    .word 49823188, 398682837
+    .word -49823188, -398682837
+    .word 78852289, 630972356
+    .word -78852289, -630972356
+    .word -71460019, -571819754
+    .word 71460019, 571819754
+    .word 40758458, 326147289
+    .word -40758458, -326147289
+    .word 120670867, 965602675
+    .word -120670867, -965602675
+    .word 86517113, 692305921
+    .word -86517113, -692305921
+    .word -121675103, -973638525
+    .word 121675103, 973638525
+    .word 66003795, 528159303
+    .word -66003795, -528159303
+    .word -34809444, -278543555
+    .word 34809444, 278543555
+    .word 78462606, 627854130
+    .word -78462606, -627854130
+    .word 114407843, 915486248
+    .word -114407843, -915486248
+    .word 11695616, 93587776
+    .word -11695616, -93587776
+    .word -95727610, -766007891
+    .word 95727610, 766007891
+    .word -52673254, -421488933
+    .word 52673254, 421488933
+    .word 70582130, 564794927
+    .word -70582130, -564794927
+    .word -92577793, -740803201
+    .word 92577793, 740803201
+    .word 66112528, 529029380
+    .word -66112528, -529029380
+    .word 25574347, 204644737
+    .word -25574347, -204644737
+    .word 75324254, 602741183
+    .word -75324254, -602741183
+    .word -17079898, -136672551
+    .word 17079898, 136672551
+    .word 4690923, 37536548
+    .word -4690923, -37536548
+    .word 115957373, 927885515
+    .word -115957373, -927885515
+    .word -47317233, -378630302
+    .word 47317233, 378630302
+    .word -27685019, -221534237
+    .word 27685019, 221534237
+    .word 128164980, 1025570220
+    .word -128164980, -1025570220
+    .word 97617150, 781127902
+    .word -97617150, -781127902
+    .word -76707105, -613806693
+    .word 76707105, 613806693
+    .word -68315815, -546659980
+    .word 68315815, 546659980
+    .word 6323336, 50599041
+    .word -6323336, -50599041
+    .word 103143177, 825346914
+    .word -103143177, -825346914
+    .word 88552238, 708590897
+    .word -88552238, -708590897
+    .word 109553202, 876639636
+    .word -109553202, -876639636
+.Lwntt_radix8_0:
+    .word 1, 8, -84873119, -679150758, -75074761, -600744752, -82776351, -662372518
+    .word 1, 8, 82776351, 662372518, 75074761, 600744752, 84873119, 679150758
+    .word -83824735, -670761638, -1048384, -8389120
+    .word 100720451, 805960373, -2096768, -16778240
+    .word 134184961, 134184961, 134184961, 134184961
+.Lwntt_constants1:
+    .word 268361729, 268361729, 268361729, 268361729
+    .word 872488961, 872488961, 872488961, 872488961
+    .word 158480595, 158480595, 158480595, 158480595
+    .word 2536386150, 2536386150, 2536386150, 2536386150
+    .word 8, 8, 8, 8
+    .word 2147483648, 2147483648, 2147483648, 2147483648
+    .word 1179632, 1179632, 1179632, 1179632
+    .word 9439649, 9439649, 9439649, 9439649
+    .word -96135585, -96135585, -96135585, -96135585
+    .word 218329499, 218329499, 218329499, 218329499
+    .word 3494231691, 3494231691, 3494231691, 3494231691
+    .word 26020232, 26020232, 26020232, 26020232
+.Lwntt_f1_256:
+    .word 1, 8
+    .word 38966950, 311821243
+    .word 57851291, 462937476
+    .word -75049144, -600558098
+    .word 7876743, 63031256
+    .word 95419867, 763568654
+    .word -74587161, -596861219
+    .word 103195544, 825791159
+    .word -4562919, -36513381
+    .word 27021900, 216234590
+    .word 39511673, 316180224
+    .word -87560843, -700679189
+    .word -59013034, -472233973
+    .word -103003154, -824251616
+    .word -97187925, -777717003
+    .word -51494956, -412072826
+    .word -78220446, -625935484
+    .word 55462950, 443825499
+    .word 66429461, 531581689
+    .word 117471452, 940029799
+    .word -49536793, -396403218
+    .word 2724105, 21798827
+    .word 118147258, 945437733
+    .word -19030134, -152282897
+    .word -26199714, -209655295
+    .word -55413909, -443433063
+    .word -92106720, -737056196
+    .word 115853220, 927080387
+    .word -122782605, -982530696
+    .word 108101327, 865048205
+    .word -55918284, -447469171
+    .word -39566197, -316616536
+    .word 73387536, 587261582
+    .word 98985216, 792099282
+    .word 102886818, 823320673
+    .word 4418993, 35361656
+    .word 107506771, 860290451
+    .word 114945544, 919816984
+    .word 51067937, 408655735
+    .word -49156688, -393361543
+    .word 114706887, 917907203
+    .word 123038553, 984578843
+    .word 9520717, 76186661
+    .word 119749577, 958259806
+    .word -111265682, -890370000
+    .word 29921580, 239438403
+    .word -102375674, -819230397
+    .word -89254573, -714232751
+    .word -9414919, -75340044
+    .word -67254375, -538182814
+    .word -132164132, -1057603532
+    .word -60782569, -486394142
+    .word -85498686, -684177400
+    .word 88821917, 710770552
+    .word 13596686, 108803371
+    .word -79164149, -633487182
+    .word -101151488, -809434219
+    .word 66259732, 530223484
+    .word 70826107, 566764520
+    .word -4004551, -32045209
+    .word -38942633, -311626654
+    .word -83793240, -670530084
+    .word 92708973, 741875543
+    .word -118154191, -945493212
+    .word 101426887, 811638016
+    .word -124377663, -995294666
+    .word 17736730, 141932822
+    .word -39921512, -319459837
+    .word 118232583, 946120520
+    .word 102518035, 820369598
+    .word -110438365, -883749646
+    .word 23951689, 191666154
+    .word 13220339, 105791768
+    .word -10491136, -83952146
+    .word -73891695, -591295962
+    .word 51202908, 409735800
+    .word 5886820, 47107498
+    .word 108437464, 867738040
+    .word -21515166, -172168615
+    .word -107770128, -862397885
+    .word 86881995, 695246913
+    .word 106928693, 855664556
+    .word -74767754, -598306360
+    .word -73947968, -591746270
+    .word 47713217, 381810602
+    .word 36322876, 290662840
+    .word -127973226, -1024067073
+    .word 64102303, 512959311
+    .word -20110258, -160926263
+    .word -115610341, -925136821
+    .word 63535012, 508419736
+    .word -127801520, -1022693047
+    .word 128591575, 1029015224
+    .word -15736747, -125928563
+    .word -42065154, -336613684
+    .word 4454410, 35645070
+    .word 15602674, 124855684
+    .word 92317976, 738746708
+    .word -109901095, -879450305
+    .word 93613712, 749115444
+    .word 120883129, 967330714
+    .word -45944037, -367653274
+    .word 67715314, 541871339
+    .word 68608212, 549016486
+    .word -54558996, -436591880
+    .word -91572514, -732781374
+    .word -56611881, -453019472
+    .word 115627430, 925273571
+    .word 37223889, 297872924
+    .word 103903783, 831458628
+    .word 125651229, 1005485993
+    .word -96190084, -769732082
+    .word 106306913, 850688950
+    .word 93764011, 750318166
+    .word 88127483, 705213554
+    .word 25222372, 201834411
+    .word 36614586, 292997161
+    .word -76743979, -614120503
+    .word -63128252, -505164762
+    .word 75583593, 604834865
+    .word -104033509, -832496721
+    .word -22317756, -178591099
+    .word 15365303, 122956194
+    .word 92142969, 737346267
+    .word 9337603, 74721347
+    .word -72682071, -581616312
+    .word 86686419, 693681875
+    .word 43095635, 344859797
+.Lwntt_f1_128:
+    .word 1, 8
+    .word 57851291, 462937476
+    .word 7876743, 63031256
+    .word -74587161, -596861219
+    .word -4562919, -36513381
+    .word 39511673, 316180224
+    .word -59013034, -472233973
+    .word -97187925, -777717003
+    .word -78220446, -625935484
+    .word 66429461, 531581689
+    .word -49536793, -396403218
+    .word 118147258, 945437733
+    .word -26199714, -209655295
+    .word -92106720, -737056196
+    .word -122782605, -982530696
+    .word -55918284, -447469171
+    .word 73387536, 587261582
+    .word 102886818, 823320673
+    .word 107506771, 860290451
+    .word 51067937, 408655735
+    .word 114706887, 917907203
+    .word 9520717, 76186661
+    .word -111265682, -890370000
+    .word -102375674, -819230397
+    .word -9414919, -75340044
+    .word -132164132, -1057603532
+    .word -85498686, -684177400
+    .word 13596686, 108803371
+    .word -101151488, -809434219
+    .word 70826107, 566764520
+    .word -38942633, -311626654
+    .word 92708973, 741875543
+    .word 101426887, 811638016
+    .word 17736730, 141932822
+    .word 118232583, 946120520
+    .word -110438365, -883749646
+    .word 13220339, 105791768
+    .word -73891695, -591295962
+    .word 5886820, 47107498
+    .word -21515166, -172168615
+    .word 86881995, 695246913
+    .word -74767754, -598306360
+    .word 47713217, 381810602
+    .word -127973226, -1024067073
+    .word -20110258, -160926263
+    .word 63535012, 508419736
+    .word 128591575, 1029015224
+    .word -42065154, -336613684
+    .word 15602674, 124855684
+    .word -109901095, -879450305
+    .word 120883129, 967330714
+    .word 67715314, 541871339
+    .word -54558996, -436591880
+    .word -56611881, -453019472
+    .word 37223889, 297872924
+    .word 125651229, 1005485993
+    .word 106306913, 850688950
+    .word 88127483, 705213554
+    .word 36614586, 292997161
+    .word -63128252, -505164762
+    .word -104033509, -832496721
+    .word 15365303, 122956194
+    .word 9337603, 74721347
+    .word 86686419, 693681875
+.Lwntt_f1_64:
+    .word 1, 8
+    .word 7876743, 63031256
+    .word -4562919, -36513381
+    .word -59013034, -472233973
+    .word -78220446, -625935484
+    .word -49536793, -396403218
+    .word -26199714, -209655295
+    .word -122782605, -982530696
+    .word 73387536, 587261582
+    .word 107506771, 860290451
+    .word 114706887, 917907203
+    .word -111265682, -890370000
+    .word -9414919, -75340044
+    .word -85498686, -684177400
+    .word -101151488, -809434219
+    .word -38942633, -311626654
+    .word 101426887, 811638016
+    .word 118232583, 946120520
+    .word 13220339, 105791768
+    .word 5886820, 47107498
+    .word 86881995, 695246913
+    .word 47713217, 381810602
+    .word -20110258, -160926263
+    .word 128591575, 1029015224
+    .word 15602674, 124855684
+    .word 120883129, 967330714
+    .word -54558996, -436591880
+    .word 37223889, 297872924
+    .word 106306913, 850688950
+    .word 36614586, 292997161
+    .word -104033509, -832496721
+    .word 9337603, 74721347
+.Lwntt_f1_32:
+    .word 1, 8
+    .word -4562919, -36513381
+    .word -78220446, -625935484
+    .word -26199714, -209655295
+    .word 73387536, 587261582
+    .word 114706887, 917907203
+    .word -9414919, -75340044
+    .word -101151488, -809434219
+    .word 101426887, 811638016
+    .word 13220339, 105791768
+    .word 86881995, 695246913
+    .word -20110258, -160926263
+    .word 15602674, 124855684
+    .word -54558996, -436591880
+    .word 106306913, 850688950
+    .word -104033509, -832496721
+.Lwntt_f1_16:
+    .word 1, 8
+    .word -78220446, -625935484
+    .word 73387536, 587261582
+    .word -9414919, -75340044
+    .word 101426887, 811638016
+    .word 86881995, 695246913
+    .word 15602674, 124855684
+    .word 106306913, 850688950
+.Lwntt_f1_8:
+    .word 1, 8
+    .word 73387536, 587261582
+    .word 101426887, 811638016
+    .word 15602674, 124855684
+.Lwntt_i1_256:
+    .word 1, 8
+    .word -43095635, -344859797
+    .word -86686419, -693681875
+    .word 72682071, 581616312
+    .word -9337603, -74721347
+    .word -92142969, -737346267
+    .word -15365303, -122956194
+    .word 22317756, 178591099
+    .word 104033509, 832496721
+    .word -75583593, -604834865
+    .word 63128252, 505164762
+    .word 76743979, 614120503
+    .word -36614586, -292997161
+    .word -25222372, -201834411
+    .word -88127483, -705213554
+    .word -93764011, -750318166
+    .word -106306913, -850688950
+    .word 96190084, 769732082
+    .word -125651229, -1005485993
+    .word -103903783, -831458628
+    .word -37223889, -297872924
+    .word -115627430, -925273571
+    .word 56611881, 453019472
+    .word 91572514, 732781374
+    .word 54558996, 436591880
+    .word -68608212, -549016486
+    .word -67715314, -541871339
+    .word 45944037, 367653274
+    .word -120883129, -967330714
+    .word -93613712, -749115444
+    .word 109901095, 879450305
+    .word -92317976, -738746708
+    .word -15602674, -124855684
+    .word -4454410, -35645070
+    .word 42065154, 336613684
+    .word 15736747, 125928563
+    .word -128591575, -1029015224
+    .word 127801520, 1022693047
+    .word -63535012, -508419736
+    .word 115610341, 925136821
+    .word 20110258, 160926263
+    .word -64102303, -512959311
+    .word 127973226, 1024067073
+    .word -36322876, -290662840
+    .word -47713217, -381810602
+    .word 73947968, 591746270
+    .word 74767754, 598306360
+    .word -106928693, -855664556
+    .word -86881995, -695246913
+    .word 107770128, 862397885
+    .word 21515166, 172168615
+    .word -108437464, -867738040
+    .word -5886820, -47107498
+    .word -51202908, -409735800
+    .word 73891695, 591295962
+    .word 10491136, 83952146
+    .word -13220339, -105791768
+    .word -23951689, -191666154
+    .word 110438365, 883749646
+    .word -102518035, -820369598
+    .word -118232583, -946120520
+    .word 39921512, 319459837
+    .word -17736730, -141932822
+    .word 124377663, 995294666
+    .word -101426887, -811638016
+    .word 118154191, 945493212
+    .word -92708973, -741875543
+    .word 83793240, 670530084
+    .word 38942633, 311626654
+    .word 4004551, 32045209
+    .word -70826107, -566764520
+    .word -66259732, -530223484
+    .word 101151488, 809434219
+    .word 79164149, 633487182
+    .word -13596686, -108803371
+    .word -88821917, -710770552
+    .word 85498686, 684177400
+    .word 60782569, 486394142
+    .word 132164132, 1057603532
+    .word 67254375, 538182814
+    .word 9414919, 75340044
+    .word 89254573, 714232751
+    .word 102375674, 819230397
+    .word -29921580, -239438403
+    .word 111265682, 890370000
+    .word -119749577, -958259806
+    .word -9520717, -76186661
+    .word -123038553, -984578843
+    .word -114706887, -917907203
+    .word 49156688, 393361543
+    .word -51067937, -408655735
+    .word -114945544, -919816984
+    .word -107506771, -860290451
+    .word -4418993, -35361656
+    .word -102886818, -823320673
+    .word -98985216, -792099282
+    .word -73387536, -587261582
+    .word 39566197, 316616536
+    .word 55918284, 447469171
+    .word -108101327, -865048205
+    .word 122782605, 982530696
+    .word -115853220, -927080387
+    .word 92106720, 737056196
+    .word 55413909, 443433063
+    .word 26199714, 209655295
+    .word 19030134, 152282897
+    .word -118147258, -945437733
+    .word -2724105, -21798827
+    .word 49536793, 396403218
+    .word -117471452, -940029799
+    .word -66429461, -531581689
+    .word -55462950, -443825499
+    .word 78220446, 625935484
+    .word 51494956, 412072826
+    .word 97187925, 777717003
+    .word 103003154, 824251616
+    .word 59013034, 472233973
+    .word 87560843, 700679189
+    .word -39511673, -316180224
+    .word -27021900, -216234590
+    .word 4562919, 36513381
+    .word -103195544, -825791159
+    .word 74587161, 596861219
+    .word -95419867, -763568654
+    .word -7876743, -63031256
+    .word 75049144, 600558098
+    .word -57851291, -462937476
+    .word -38966950, -311821243
+.Lwntt_i1_128:
+    .word 1, 8
+    .word -86686419, -693681875
+    .word -9337603, -74721347
+    .word -15365303, -122956194
+    .word 104033509, 832496721
+    .word 63128252, 505164762
+    .word -36614586, -292997161
+    .word -88127483, -705213554
+    .word -106306913, -850688950
+    .word -125651229, -1005485993
+    .word -37223889, -297872924
+    .word 56611881, 453019472
+    .word 54558996, 436591880
+    .word -67715314, -541871339
+    .word -120883129, -967330714
+    .word 109901095, 879450305
+    .word -15602674, -124855684
+    .word 42065154, 336613684
+    .word -128591575, -1029015224
+    .word -63535012, -508419736
+    .word 20110258, 160926263
+    .word 127973226, 1024067073
+    .word -47713217, -381810602
+    .word 74767754, 598306360
+    .word -86881995, -695246913
+    .word 21515166, 172168615
+    .word -5886820, -47107498
+    .word 73891695, 591295962
+    .word -13220339, -105791768
+    .word 110438365, 883749646
+    .word -118232583, -946120520
+    .word -17736730, -141932822
+    .word -101426887, -811638016
+    .word -92708973, -741875543
+    .word 38942633, 311626654
+    .word -70826107, -566764520
+    .word 101151488, 809434219
+    .word -13596686, -108803371
+    .word 85498686, 684177400
+    .word 132164132, 1057603532
+    .word 9414919, 75340044
+    .word 102375674, 819230397
+    .word 111265682, 890370000
+    .word -9520717, -76186661
+    .word -114706887, -917907203
+    .word -51067937, -408655735
+    .word -107506771, -860290451
+    .word -102886818, -823320673
+    .word -73387536, -587261582
+    .word 55918284, 447469171
+    .word 122782605, 982530696
+    .word 92106720, 737056196
+    .word 26199714, 209655295
+    .word -118147258, -945437733
+    .word 49536793, 396403218
+    .word -66429461, -531581689
+    .word 78220446, 625935484
+    .word 97187925, 777717003
+    .word 59013034, 472233973
+    .word -39511673, -316180224
+    .word 4562919, 36513381
+    .word 74587161, 596861219
+    .word -7876743, -63031256
+    .word -57851291, -462937476
+.Lwntt_i1_64:
+    .word 1, 8
+    .word -9337603, -74721347
+    .word 104033509, 832496721
+    .word -36614586, -292997161
+    .word -106306913, -850688950
+    .word -37223889, -297872924
+    .word 54558996, 436591880
+    .word -120883129, -967330714
+    .word -15602674, -124855684
+    .word -128591575, -1029015224
+    .word 20110258, 160926263
+    .word -47713217, -381810602
+    .word -86881995, -695246913
+    .word -5886820, -47107498
+    .word -13220339, -105791768
+    .word -118232583, -946120520
+    .word -101426887, -811638016
+    .word 38942633, 311626654
+    .word 101151488, 809434219
+    .word 85498686, 684177400
+    .word 9414919, 75340044
+    .word 111265682, 890370000
+    .word -114706887, -917907203
+    .word -107506771, -860290451
+    .word -73387536, -587261582
+    .word 122782605, 982530696
+    .word 26199714, 209655295
+    .word 49536793, 396403218
+    .word 78220446, 625935484
+    .word 59013034, 472233973
+    .word 4562919, 36513381
+    .word -7876743, -63031256
+.Lwntt_i1_32:
+    .word 1, 8
+    .word 104033509, 832496721
+    .word -106306913, -850688950
+    .word 54558996, 436591880
+    .word -15602674, -124855684
+    .word 20110258, 160926263
+    .word -86881995, -695246913
+    .word -13220339, -105791768
+    .word -101426887, -811638016
+    .word 101151488, 809434219
+    .word 9414919, 75340044
+    .word -114706887, -917907203
+    .word -73387536, -587261582
+    .word 26199714, 209655295
+    .word 78220446, 625935484
+    .word 4562919, 36513381
+.Lwntt_i1_16:
+    .word 1, 8
+    .word -106306913, -850688950
+    .word -15602674, -124855684
+    .word -86881995, -695246913
+    .word -101426887, -811638016
+    .word 9414919, 75340044
+    .word -73387536, -587261582
+    .word 78220446, 625935484
+.Lwntt_i1_8:
+    .word 1, 8
+    .word -15602674, -124855684
+    .word -101426887, -811638016
+    .word -73387536, -587261582
+.Lwntt_bottom1:
+    .word 101426887, 811638016
+    .word -101426887, -811638016
+.Lwntt_quartic_twists1:
+    .word 1, 8
+    .word -1, -8
+    .word 101426887, 811638016
+    .word -101426887, -811638016
+    .word 73387536, 587261582
+    .word -73387536, -587261582
+    .word 15602674, 124855684
+    .word -15602674, -124855684
+    .word -78220446, -625935484
+    .word 78220446, 625935484
+    .word 86881995, 695246913
+    .word -86881995, -695246913
+    .word -9414919, -75340044
+    .word 9414919, 75340044
+    .word 106306913, 850688950
+    .word -106306913, -850688950
+    .word -4562919, -36513381
+    .word 4562919, 36513381
+    .word 13220339, 105791768
+    .word -13220339, -105791768
+    .word 114706887, 917907203
+    .word -114706887, -917907203
+    .word -54558996, -436591880
+    .word 54558996, 436591880
+    .word -26199714, -209655295
+    .word 26199714, 209655295
+    .word -20110258, -160926263
+    .word 20110258, 160926263
+    .word -101151488, -809434219
+    .word 101151488, 809434219
+    .word -104033509, -832496721
+    .word 104033509, 832496721
+    .word 7876743, 63031256
+    .word -7876743, -63031256
+    .word 118232583, 946120520
+    .word -118232583, -946120520
+    .word 107506771, 860290451
+    .word -107506771, -860290451
+    .word 120883129, 967330714
+    .word -120883129, -967330714
+    .word -49536793, -396403218
+    .word 49536793, 396403218
+    .word 47713217, 381810602
+    .word -47713217, -381810602
+    .word -85498686, -684177400
+    .word 85498686, 684177400
+    .word 36614586, 292997161
+    .word -36614586, -292997161
+    .word -59013034, -472233973
+    .word 59013034, 472233973
+    .word 5886820, 47107498
+    .word -5886820, -47107498
+    .word -111265682, -890370000
+    .word 111265682, 890370000
+    .word 37223889, 297872924
+    .word -37223889, -297872924
+    .word -122782605, -982530696
+    .word 122782605, 982530696
+    .word 128591575, 1029015224
+    .word -128591575, -1029015224
+    .word -38942633, -311626654
+    .word 38942633, 311626654
+    .word 9337603, 74721347
+    .word -9337603, -74721347
+    .word 57851291, 462937476
+    .word -57851291, -462937476
+    .word 17736730, 141932822
+    .word -17736730, -141932822
+    .word 102886818, 823320673
+    .word -102886818, -823320673
+    .word -109901095, -879450305
+    .word 109901095, 879450305
+    .word 66429461, 531581689
+    .word -66429461, -531581689
+    .word -74767754, -598306360
+    .word 74767754, 598306360
+    .word -132164132, -1057603532
+    .word 132164132, 1057603532
+    .word 88127483, 705213554
+    .word -88127483, -705213554
+    .word 39511673, 316180224
+    .word -39511673, -316180224
+    .word -73891695, -591295962
+    .word 73891695, 591295962
+    .word 9520717, 76186661
+    .word -9520717, -76186661
+    .word -56611881, -453019472
+    .word 56611881, 453019472
+    .word -92106720, -737056196
+    .word 92106720, 737056196
+    .word 63535012, 508419736
+    .word -63535012, -508419736
+    .word 70826107, 566764520
+    .word -70826107, -566764520
+    .word 15365303, 122956194
+    .word -15365303, -122956194
+    .word -74587161, -596861219
+    .word 74587161, 596861219
+    .word -110438365, -883749646
+    .word 110438365, 883749646
+    .word 51067937, 408655735
+    .word -51067937, -408655735
+    .word 67715314, 541871339
+    .word -67715314, -541871339
+    .word 118147258, 945437733
+    .word -118147258, -945437733
+    .word -127973226, -1024067073
+    .word 127973226, 1024067073
+    .word 13596686, 108803371
+    .word -13596686, -108803371
+    .word -63128252, -505164762
+    .word 63128252, 505164762
+    .word -97187925, -777717003
+    .word 97187925, 777717003
+    .word -21515166, -172168615
+    .word 21515166, 172168615
+    .word -102375674, -819230397
+    .word 102375674, 819230397
+    .word 125651229, 1005485993
+    .word -125651229, -1005485993
+    .word -55918284, -447469171
+    .word 55918284, 447469171
+    .word -42065154, -336613684
+    .word 42065154, 336613684
+    .word 92708973, 741875543
+    .word -92708973, -741875543
+    .word 86686419, 693681875
+    .word -86686419, -693681875
+    .word 38966950, 311821243
+    .word -38966950, -311821243
+    .word -124377663, -995294666
+    .word 124377663, 995294666
+    .word 98985216, 792099282
+    .word -98985216, -792099282
+    .word 92317976, 738746708
+    .word -92317976, -738746708
+    .word 55462950, 443825499
+    .word -55462950, -443825499
+    .word 106928693, 855664556
+    .word -106928693, -855664556
+    .word -67254375, -538182814
+    .word 67254375, 538182814
+    .word 93764011, 750318166
+    .word -93764011, -750318166
+    .word 27021900, 216234590
+    .word -27021900, -216234590
+    .word -10491136, -83952146
+    .word 10491136, 83952146
+    .word 123038553, 984578843
+    .word -123038553, -984578843
+    .word -91572514, -732781374
+    .word 91572514, 732781374
+    .word -55413909, -443433063
+    .word 55413909, 443433063
+    .word -115610341, -925136821
+    .word 115610341, 925136821
+    .word 66259732, 530223484
+    .word -66259732, -530223484
+    .word -22317756, -178591099
+    .word 22317756, 178591099
+    .word 95419867, 763568654
+    .word -95419867, -763568654
+    .word 102518035, 820369598
+    .word -102518035, -820369598
+    .word 114945544, 919816984
+    .word -114945544, -919816984
+    .word -45944037, -367653274
+    .word 45944037, 367653274
+    .word 2724105, 21798827
+    .word -2724105, -21798827
+    .word 36322876, 290662840
+    .word -36322876, -290662840
+    .word 88821917, 710770552
+    .word -88821917, -710770552
+    .word -76743979, -614120503
+    .word 76743979, 614120503
+    .word -103003154, -824251616
+    .word 103003154, 824251616
+    .word 108437464, 867738040
+    .word -108437464, -867738040
+    .word 29921580, 239438403
+    .word -29921580, -239438403
+    .word 103903783, 831458628
+    .word -103903783, -831458628
+    .word 108101327, 865048205
+    .word -108101327, -865048205
+    .word -15736747, -125928563
+    .word 15736747, 125928563
+    .word -83793240, -670530084
+    .word 83793240, 670530084
+    .word -72682071, -581616312
+    .word 72682071, 581616312
+    .word -75049144, -600558098
+    .word 75049144, 600558098
+    .word -39921512, -319459837
+    .word 39921512, 319459837
+    .word 4418993, 35361656
+    .word -4418993, -35361656
+    .word 93613712, 749115444
+    .word -93613712, -749115444
+    .word 117471452, 940029799
+    .word -117471452, -940029799
+    .word -73947968, -591746270
+    .word 73947968, 591746270
+    .word -60782569, -486394142
+    .word 60782569, 486394142
+    .word 25222372, 201834411
+    .word -25222372, -201834411
+    .word -87560843, -700679189
+    .word 87560843, 700679189
+    .word 51202908, 409735800
+    .word -51202908, -409735800
+    .word 119749577, 958259806
+    .word -119749577, -958259806
+    .word 115627430, 925273571
+    .word -115627430, -925273571
+    .word 115853220, 927080387
+    .word -115853220, -927080387
+    .word -127801520, -1022693047
+    .word 127801520, 1022693047
+    .word -4004551, -32045209
+    .word 4004551, 32045209
+    .word 92142969, 737346267
+    .word -92142969, -737346267
+    .word 103195544, 825791159
+    .word -103195544, -825791159
+    .word 23951689, 191666154
+    .word -23951689, -191666154
+    .word -49156688, -393361543
+    .word 49156688, 393361543
+    .word 68608212, 549016486
+    .word -68608212, -549016486
+    .word -19030134, -152282897
+    .word 19030134, 152282897
+    .word 64102303, 512959311
+    .word -64102303, -512959311
+    .word -79164149, -633487182
+    .word 79164149, 633487182
+    .word 75583593, 604834865
+    .word -75583593, -604834865
+    .word -51494956, -412072826
+    .word 51494956, 412072826
+    .word -107770128, -862397885
+    .word 107770128, 862397885
+    .word -89254573, -714232751
+    .word 89254573, 714232751
+    .word -96190084, -769732082
+    .word 96190084, 769732082
+    .word -39566197, -316616536
+    .word 39566197, 316616536
+    .word 4454410, 35645070
+    .word -4454410, -35645070
+    .word -118154191, -945493212
+    .word 118154191, 945493212
+    .word 43095635, 344859797
+    .word -43095635, -344859797
+.Lwntt_radix8_1:
+    .word 1, 8, 73387536, 587261582, 101426887, 811638016, 15602674, 124855684
+    .word 1, 8, -15602674, -124855684, -101426887, -811638016, -73387536, -587261582
+    .word 44495105, 356058633, 28892431, 231202949
+    .word 88990210, 712117266, 57784862, 462405898
+    .word 134180865, 134180865, 134180865, 134180865
+.Lwntt_constants2:
+    .word 268271617, 268271617, 268271617, 268271617
+    .word 805470209, 805470209, 805470209, 805470209
+    .word 232349610, 232349610, 232349610, 232349610
+    .word 3719864171, 3719864171, 3719864171, 3719864171
+    .word 8, 8, 8, 8
+    .word 2147483648, 2147483648, 2147483648, 2147483648
+    .word 2621424, 2621424, 2621424, 2621424
+    .word 20984200, 20984200, 20984200, 20984200
+    .word -90976648, -90976648, -90976648, -90976648
+    .word 13820053, 13820053, 13820053, 13820053
+    .word 221255892, 221255892, 221255892, 221255892
+    .word 14230497, 14230497, 14230497, 14230497
+.Lwntt_f2_256:
+    .word 1, 8
+    .word -99861677, -799381317
+    .word -49928339, -399670650
+    .word 131649596, 1053839977
+    .word -117892436, -943715483
+    .word 98216542, 786212199
+    .word -60800045, -486697415
+    .word 127452960, 1020246385
+    .word 69885033, 559421706
+    .word 31070849, 248718597
+    .word 48352741, 387058168
+    .word -113005484, -904595990
+    .word -55190071, -441790214
+    .word -128925401, -1032033107
+    .word -120434027, -964060628
+    .word -115044796, -920920450
+    .word 52517198, 420394171
+    .word 58964421, 472003454
+    .word -22737910, -182014372
+    .word -45052207, -360637770
+    .word -116485153, -932450343
+    .word 7845167, 62799666
+    .word -76012895, -608474541
+    .word -12839572, -102779307
+    .word 69789806, 558659425
+    .word -133292888, -1066994342
+    .word -3577397, -28636654
+    .word -108149749, -865726386
+    .word 125456302, 1004263366
+    .word 26084653, 208804667
+    .word 115684711, 926042896
+    .word 66429598, 531761343
+    .word 124482626, 996469201
+    .word 42890591, 343334281
+    .word 104829071, 839144738
+    .word -51200060, -409850631
+    .word 27428934, 219565483
+    .word 4725806, 37829537
+    .word -116550516, -932973566
+    .word -50074309, -400839123
+    .word 134059974, 1073134777
+    .word 55003972, 440300512
+    .word 39157366, 313450242
+    .word -121332824, -971255396
+    .word -105970300, -848280146
+    .word 90820089, 727004438
+    .word 90866982, 727379811
+    .word -41677844, -333626380
+    .word -124877012, -999626216
+    .word 121449429, 972188805
+    .word 64659600, 517592712
+    .word 45842950, 366967578
+    .word -128193376, -1026173331
+    .word -31623622, -253143482
+    .word -118844425, -951336046
+    .word -96674195, -773865887
+    .word -123297366, -986981330
+    .word -120207977, -962251124
+    .word -131918181, -1055989969
+    .word -61586562, -492993393
+    .word 79666411, 637720519
+    .word -42006164, -336254544
+    .word -86484410, -692297822
+    .word 124824741, 999207792
+    .word -12582931, -100724925
+    .word -6741907, -53968195
+    .word -66627799, -533347920
+    .word 16401425, 131291534
+    .word 68691269, 549865761
+    .word -15849979, -126877271
+    .word -7933004, -63502791
+    .word -50925505, -407652850
+    .word 132229216, 1058479769
+    .word 72697127, 581932197
+    .word -101493997, -812447852
+    .word 35837229, 286872924
+    .word 118622795, 949561923
+    .word 31745205, 254116740
+    .word 73411920, 587654033
+    .word 109583034, 877199669
+    .word 50099529, 401041007
+    .word -111613518, -893453461
+    .word 19256646, 154147251
+    .word 34121762, 273140807
+    .word 128428115, 1028052390
+    .word -92951838, -744068845
+    .word -27392217, -219271568
+    .word 110540941, 884867605
+    .word -2313586, -18519992
+    .word 110295535, 882903158
+    .word 40179326, 321630915
+    .word 54692928, 437810641
+    .word 121987043, 976492344
+    .word 81578196, 653024140
+    .word 56710356, 453959921
+    .word 46627160, 373245089
+    .word 123434626, 988080081
+    .word -91849662, -735246052
+    .word -33436694, -267656916
+    .word 45555636, 364667662
+    .word -119765948, -958712732
+    .word 59263600, 474398348
+    .word 65769346, 526476102
+    .word 76320289, 610935195
+    .word 112275059, 898749022
+    .word 77580198, 621020623
+    .word -75947121, -607948028
+    .word 47488058, 380136479
+    .word -3915883, -31346196
+    .word -15747493, -126056883
+    .word 130426524, 1044049425
+    .word 6146399, 49201222
+    .word -79980526, -640234974
+    .word -102683940, -821973210
+    .word -100312042, -802986437
+    .word 27273418, 218320596
+    .word 117649625, 941771808
+    .word -46393423, -371374051
+    .word 16348744, 130869828
+    .word 75287936, 602671327
+    .word 124043812, 992956545
+    .word -82457196, -660060434
+    .word -115709756, -926243379
+    .word -127014424, -1016735955
+    .word -83239208, -666320351
+    .word 119422136, 955960556
+    .word -86186153, -689910309
+    .word 361943, 2897312
+.Lwntt_f2_128:
+    .word 1, 8
+    .word -49928339, -399670650
+    .word -117892436, -943715483
+    .word -60800045, -486697415
+    .word 69885033, 559421706
+    .word 48352741, 387058168
+    .word -55190071, -441790214
+    .word -120434027, -964060628
+    .word 52517198, 420394171
+    .word -22737910, -182014372
+    .word -116485153, -932450343
+    .word -76012895, -608474541
+    .word 69789806, 558659425
+    .word -3577397, -28636654
+    .word 125456302, 1004263366
+    .word 115684711, 926042896
+    .word 124482626, 996469201
+    .word 104829071, 839144738
+    .word 27428934, 219565483
+    .word -116550516, -932973566
+    .word 134059974, 1073134777
+    .word 39157366, 313450242
+    .word -105970300, -848280146
+    .word 90866982, 727379811
+    .word -124877012, -999626216
+    .word 64659600, 517592712
+    .word -128193376, -1026173331
+    .word -118844425, -951336046
+    .word -123297366, -986981330
+    .word -131918181, -1055989969
+    .word 79666411, 637720519
+    .word -86484410, -692297822
+    .word -12582931, -100724925
+    .word -66627799, -533347920
+    .word 68691269, 549865761
+    .word -7933004, -63502791
+    .word 132229216, 1058479769
+    .word -101493997, -812447852
+    .word 118622795, 949561923
+    .word 73411920, 587654033
+    .word 50099529, 401041007
+    .word 19256646, 154147251
+    .word 128428115, 1028052390
+    .word -27392217, -219271568
+    .word -2313586, -18519992
+    .word 40179326, 321630915
+    .word 121987043, 976492344
+    .word 56710356, 453959921
+    .word 123434626, 988080081
+    .word -33436694, -267656916
+    .word -119765948, -958712732
+    .word 65769346, 526476102
+    .word 112275059, 898749022
+    .word -75947121, -607948028
+    .word -3915883, -31346196
+    .word 130426524, 1044049425
+    .word -79980526, -640234974
+    .word -100312042, -802986437
+    .word 117649625, 941771808
+    .word 16348744, 130869828
+    .word 124043812, 992956545
+    .word -115709756, -926243379
+    .word -83239208, -666320351
+    .word -86186153, -689910309
+.Lwntt_f2_64:
+    .word 1, 8
+    .word -117892436, -943715483
+    .word 69885033, 559421706
+    .word -55190071, -441790214
+    .word 52517198, 420394171
+    .word -116485153, -932450343
+    .word 69789806, 558659425
+    .word 125456302, 1004263366
+    .word 124482626, 996469201
+    .word 27428934, 219565483
+    .word 134059974, 1073134777
+    .word -105970300, -848280146
+    .word -124877012, -999626216
+    .word -128193376, -1026173331
+    .word -123297366, -986981330
+    .word 79666411, 637720519
+    .word -12582931, -100724925
+    .word 68691269, 549865761
+    .word 132229216, 1058479769
+    .word 118622795, 949561923
+    .word 50099529, 401041007
+    .word 128428115, 1028052390
+    .word -2313586, -18519992
+    .word 121987043, 976492344
+    .word 123434626, 988080081
+    .word -119765948, -958712732
+    .word 112275059, 898749022
+    .word -3915883, -31346196
+    .word -79980526, -640234974
+    .word 117649625, 941771808
+    .word 124043812, 992956545
+    .word -83239208, -666320351
+.Lwntt_f2_32:
+    .word 1, 8
+    .word 69885033, 559421706
+    .word 52517198, 420394171
+    .word 69789806, 558659425
+    .word 124482626, 996469201
+    .word 134059974, 1073134777
+    .word -124877012, -999626216
+    .word -123297366, -986981330
+    .word -12582931, -100724925
+    .word 132229216, 1058479769
+    .word 50099529, 401041007
+    .word -2313586, -18519992
+    .word 123434626, 988080081
+    .word 112275059, 898749022
+    .word -79980526, -640234974
+    .word 124043812, 992956545
+.Lwntt_f2_16:
+    .word 1, 8
+    .word 52517198, 420394171
+    .word 124482626, 996469201
+    .word -124877012, -999626216
+    .word -12582931, -100724925
+    .word 50099529, 401041007
+    .word 123434626, 988080081
+    .word -79980526, -640234974
+.Lwntt_f2_8:
+    .word 1, 8
+    .word 124482626, 996469201
+    .word -12582931, -100724925
+    .word 123434626, 988080081
+.Lwntt_i2_256:
+    .word 1, 8
+    .word -361943, -2897312
+    .word 86186153, 689910309
+    .word -119422136, -955960556
+    .word 83239208, 666320351
+    .word 127014424, 1016735955
+    .word 115709756, 926243379
+    .word 82457196, 660060434
+    .word -124043812, -992956545
+    .word -75287936, -602671327
+    .word -16348744, -130869828
+    .word 46393423, 371374051
+    .word -117649625, -941771808
+    .word -27273418, -218320596
+    .word 100312042, 802986437
+    .word 102683940, 821973210
+    .word 79980526, 640234974
+    .word -6146399, -49201222
+    .word -130426524, -1044049425
+    .word 15747493, 126056883
+    .word 3915883, 31346196
+    .word -47488058, -380136479
+    .word 75947121, 607948028
+    .word -77580198, -621020623
+    .word -112275059, -898749022
+    .word -76320289, -610935195
+    .word -65769346, -526476102
+    .word -59263600, -474398348
+    .word 119765948, 958712732
+    .word -45555636, -364667662
+    .word 33436694, 267656916
+    .word 91849662, 735246052
+    .word -123434626, -988080081
+    .word -46627160, -373245089
+    .word -56710356, -453959921
+    .word -81578196, -653024140
+    .word -121987043, -976492344
+    .word -54692928, -437810641
+    .word -40179326, -321630915
+    .word -110295535, -882903158
+    .word 2313586, 18519992
+    .word -110540941, -884867605
+    .word 27392217, 219271568
+    .word 92951838, 744068845
+    .word -128428115, -1028052390
+    .word -34121762, -273140807
+    .word -19256646, -154147251
+    .word 111613518, 893453461
+    .word -50099529, -401041007
+    .word -109583034, -877199669
+    .word -73411920, -587654033
+    .word -31745205, -254116740
+    .word -118622795, -949561923
+    .word -35837229, -286872924
+    .word 101493997, 812447852
+    .word -72697127, -581932197
+    .word -132229216, -1058479769
+    .word 50925505, 407652850
+    .word 7933004, 63502791
+    .word 15849979, 126877271
+    .word -68691269, -549865761
+    .word -16401425, -131291534
+    .word 66627799, 533347920
+    .word 6741907, 53968195
+    .word 12582931, 100724925
+    .word -124824741, -999207792
+    .word 86484410, 692297822
+    .word 42006164, 336254544
+    .word -79666411, -637720519
+    .word 61586562, 492993393
+    .word 131918181, 1055989969
+    .word 120207977, 962251124
+    .word 123297366, 986981330
+    .word 96674195, 773865887
+    .word 118844425, 951336046
+    .word 31623622, 253143482
+    .word 128193376, 1026173331
+    .word -45842950, -366967578
+    .word -64659600, -517592712
+    .word -121449429, -972188805
+    .word 124877012, 999626216
+    .word 41677844, 333626380
+    .word -90866982, -727379811
+    .word -90820089, -727004438
+    .word 105970300, 848280146
+    .word 121332824, 971255396
+    .word -39157366, -313450242
+    .word -55003972, -440300512
+    .word -134059974, -1073134777
+    .word 50074309, 400839123
+    .word 116550516, 932973566
+    .word -4725806, -37829537
+    .word -27428934, -219565483
+    .word 51200060, 409850631
+    .word -104829071, -839144738
+    .word -42890591, -343334281
+    .word -124482626, -996469201
+    .word -66429598, -531761343
+    .word -115684711, -926042896
+    .word -26084653, -208804667
+    .word -125456302, -1004263366
+    .word 108149749, 865726386
+    .word 3577397, 28636654
+    .word 133292888, 1066994342
+    .word -69789806, -558659425
+    .word 12839572, 102779307
+    .word 76012895, 608474541
+    .word -7845167, -62799666
+    .word 116485153, 932450343
+    .word 45052207, 360637770
+    .word 22737910, 182014372
+    .word -58964421, -472003454
+    .word -52517198, -420394171
+    .word 115044796, 920920450
+    .word 120434027, 964060628
+    .word 128925401, 1032033107
+    .word 55190071, 441790214
+    .word 113005484, 904595990
+    .word -48352741, -387058168
+    .word -31070849, -248718597
+    .word -69885033, -559421706
+    .word -127452960, -1020246385
+    .word 60800045, 486697415
+    .word -98216542, -786212199
+    .word 117892436, 943715483
+    .word -131649596, -1053839977
+    .word 49928339, 399670650
+    .word 99861677, 799381317
+.Lwntt_i2_128:
+    .word 1, 8
+    .word 86186153, 689910309
+    .word 83239208, 666320351
+    .word 115709756, 926243379
+    .word -124043812, -992956545
+    .word -16348744, -130869828
+    .word -117649625, -941771808
+    .word 100312042, 802986437
+    .word 79980526, 640234974
+    .word -130426524, -1044049425
+    .word 3915883, 31346196
+    .word 75947121, 607948028
+    .word -112275059, -898749022
+    .word -65769346, -526476102
+    .word 119765948, 958712732
+    .word 33436694, 267656916
+    .word -123434626, -988080081
+    .word -56710356, -453959921
+    .word -121987043, -976492344
+    .word -40179326, -321630915
+    .word 2313586, 18519992
+    .word 27392217, 219271568
+    .word -128428115, -1028052390
+    .word -19256646, -154147251
+    .word -50099529, -401041007
+    .word -73411920, -587654033
+    .word -118622795, -949561923
+    .word 101493997, 812447852
+    .word -132229216, -1058479769
+    .word 7933004, 63502791
+    .word -68691269, -549865761
+    .word 66627799, 533347920
+    .word 12582931, 100724925
+    .word 86484410, 692297822
+    .word -79666411, -637720519
+    .word 131918181, 1055989969
+    .word 123297366, 986981330
+    .word 118844425, 951336046
+    .word 128193376, 1026173331
+    .word -64659600, -517592712
+    .word 124877012, 999626216
+    .word -90866982, -727379811
+    .word 105970300, 848280146
+    .word -39157366, -313450242
+    .word -134059974, -1073134777
+    .word 116550516, 932973566
+    .word -27428934, -219565483
+    .word -104829071, -839144738
+    .word -124482626, -996469201
+    .word -115684711, -926042896
+    .word -125456302, -1004263366
+    .word 3577397, 28636654
+    .word -69789806, -558659425
+    .word 76012895, 608474541
+    .word 116485153, 932450343
+    .word 22737910, 182014372
+    .word -52517198, -420394171
+    .word 120434027, 964060628
+    .word 55190071, 441790214
+    .word -48352741, -387058168
+    .word -69885033, -559421706
+    .word 60800045, 486697415
+    .word 117892436, 943715483
+    .word 49928339, 399670650
+.Lwntt_i2_64:
+    .word 1, 8
+    .word 83239208, 666320351
+    .word -124043812, -992956545
+    .word -117649625, -941771808
+    .word 79980526, 640234974
+    .word 3915883, 31346196
+    .word -112275059, -898749022
+    .word 119765948, 958712732
+    .word -123434626, -988080081
+    .word -121987043, -976492344
+    .word 2313586, 18519992
+    .word -128428115, -1028052390
+    .word -50099529, -401041007
+    .word -118622795, -949561923
+    .word -132229216, -1058479769
+    .word -68691269, -549865761
+    .word 12582931, 100724925
+    .word -79666411, -637720519
+    .word 123297366, 986981330
+    .word 128193376, 1026173331
+    .word 124877012, 999626216
+    .word 105970300, 848280146
+    .word -134059974, -1073134777
+    .word -27428934, -219565483
+    .word -124482626, -996469201
+    .word -125456302, -1004263366
+    .word -69789806, -558659425
+    .word 116485153, 932450343
+    .word -52517198, -420394171
+    .word 55190071, 441790214
+    .word -69885033, -559421706
+    .word 117892436, 943715483
+.Lwntt_i2_32:
+    .word 1, 8
+    .word -124043812, -992956545
+    .word 79980526, 640234974
+    .word -112275059, -898749022
+    .word -123434626, -988080081
+    .word 2313586, 18519992
+    .word -50099529, -401041007
+    .word -132229216, -1058479769
+    .word 12582931, 100724925
+    .word 123297366, 986981330
+    .word 124877012, 999626216
+    .word -134059974, -1073134777
+    .word -124482626, -996469201
+    .word -69789806, -558659425
+    .word -52517198, -420394171
+    .word -69885033, -559421706
+.Lwntt_i2_16:
+    .word 1, 8
+    .word 79980526, 640234974
+    .word -123434626, -988080081
+    .word -50099529, -401041007
+    .word 12582931, 100724925
+    .word 124877012, 999626216
+    .word -124482626, -996469201
+    .word -52517198, -420394171
+.Lwntt_i2_8:
+    .word 1, 8
+    .word -123434626, -988080081
+    .word 12582931, 100724925
+    .word -124482626, -996469201
+.Lwntt_bottom2:
+    .word -12582931, -100724925
+    .word 12582931, 100724925
+.Lwntt_quartic_twists2:
+    .word 1, 8
+    .word -1, -8
+    .word -12582931, -100724925
+    .word 12582931, 100724925
+    .word 124482626, 996469201
+    .word -124482626, -996469201
+    .word 123434626, 988080081
+    .word -123434626, -988080081
+    .word 52517198, 420394171
+    .word -52517198, -420394171
+    .word 50099529, 401041007
+    .word -50099529, -401041007
+    .word -124877012, -999626216
+    .word 124877012, 999626216
+    .word -79980526, -640234974
+    .word 79980526, 640234974
+    .word 69885033, 559421706
+    .word -69885033, -559421706
+    .word 132229216, 1058479769
+    .word -132229216, -1058479769
+    .word 134059974, 1073134777
+    .word -134059974, -1073134777
+    .word 112275059, 898749022
+    .word -112275059, -898749022
+    .word 69789806, 558659425
+    .word -69789806, -558659425
+    .word -2313586, -18519992
+    .word 2313586, 18519992
+    .word -123297366, -986981330
+    .word 123297366, 986981330
+    .word 124043812, 992956545
+    .word -124043812, -992956545
+    .word -117892436, -943715483
+    .word 117892436, 943715483
+    .word 68691269, 549865761
+    .word -68691269, -549865761
+    .word 27428934, 219565483
+    .word -27428934, -219565483
+    .word -119765948, -958712732
+    .word 119765948, 958712732
+    .word -116485153, -932450343
+    .word 116485153, 932450343
+    .word 128428115, 1028052390
+    .word -128428115, -1028052390
+    .word -128193376, -1026173331
+    .word 128193376, 1026173331
+    .word 117649625, 941771808
+    .word -117649625, -941771808
+    .word -55190071, -441790214
+    .word 55190071, 441790214
+    .word 118622795, 949561923
+    .word -118622795, -949561923
+    .word -105970300, -848280146
+    .word 105970300, 848280146
+    .word -3915883, -31346196
+    .word 3915883, 31346196
+    .word 125456302, 1004263366
+    .word -125456302, -1004263366
+    .word 121987043, 976492344
+    .word -121987043, -976492344
+    .word 79666411, 637720519
+    .word -79666411, -637720519
+    .word -83239208, -666320351
+    .word 83239208, 666320351
+    .word -49928339, -399670650
+    .word 49928339, 399670650
+    .word -66627799, -533347920
+    .word 66627799, 533347920
+    .word 104829071, 839144738
+    .word -104829071, -839144738
+    .word -33436694, -267656916
+    .word 33436694, 267656916
+    .word -22737910, -182014372
+    .word 22737910, 182014372
+    .word 19256646, 154147251
+    .word -19256646, -154147251
+    .word 64659600, 517592712
+    .word -64659600, -517592712
+    .word -100312042, -802986437
+    .word 100312042, 802986437
+    .word 48352741, 387058168
+    .word -48352741, -387058168
+    .word -101493997, -812447852
+    .word 101493997, 812447852
+    .word 39157366, 313450242
+    .word -39157366, -313450242
+    .word -75947121, -607948028
+    .word 75947121, 607948028
+    .word -3577397, -28636654
+    .word 3577397, 28636654
+    .word 40179326, 321630915
+    .word -40179326, -321630915
+    .word -131918181, -1055989969
+    .word 131918181, 1055989969
+    .word -115709756, -926243379
+    .word 115709756, 926243379
+    .word -60800045, -486697415
+    .word 60800045, 486697415
+    .word -7933004, -63502791
+    .word 7933004, 63502791
+    .word -116550516, -932973566
+    .word 116550516, 932973566
+    .word 65769346, 526476102
+    .word -65769346, -526476102
+    .word -76012895, -608474541
+    .word 76012895, 608474541
+    .word -27392217, -219271568
+    .word 27392217, 219271568
+    .word -118844425, -951336046
+    .word 118844425, 951336046
+    .word 16348744, 130869828
+    .word -16348744, -130869828
+    .word -120434027, -964060628
+    .word 120434027, 964060628
+    .word 73411920, 587654033
+    .word -73411920, -587654033
+    .word 90866982, 727379811
+    .word -90866982, -727379811
+    .word 130426524, 1044049425
+    .word -130426524, -1044049425
+    .word 115684711, 926042896
+    .word -115684711, -926042896
+    .word 56710356, 453959921
+    .word -56710356, -453959921
+    .word -86484410, -692297822
+    .word 86484410, 692297822
+    .word -86186153, -689910309
+    .word 86186153, 689910309
+    .word -99861677, -799381317
+    .word 99861677, 799381317
+    .word -6741907, -53968195
+    .word 6741907, 53968195
+    .word 42890591, 343334281
+    .word -42890591, -343334281
+    .word -91849662, -735246052
+    .word 91849662, 735246052
+    .word 58964421, 472003454
+    .word -58964421, -472003454
+    .word -111613518, -893453461
+    .word 111613518, 893453461
+    .word 121449429, 972188805
+    .word -121449429, -972188805
+    .word -102683940, -821973210
+    .word 102683940, 821973210
+    .word 31070849, 248718597
+    .word -31070849, -248718597
+    .word 72697127, 581932197
+    .word -72697127, -581932197
+    .word 55003972, 440300512
+    .word -55003972, -440300512
+    .word 77580198, 621020623
+    .word -77580198, -621020623
+    .word -133292888, -1066994342
+    .word 133292888, 1066994342
+    .word 110295535, 882903158
+    .word -110295535, -882903158
+    .word -120207977, -962251124
+    .word 120207977, 962251124
+    .word -82457196, -660060434
+    .word 82457196, 660060434
+    .word 98216542, 786212199
+    .word -98216542, -786212199
+    .word -15849979, -126877271
+    .word 15849979, 126877271
+    .word 4725806, 37829537
+    .word -4725806, -37829537
+    .word 59263600, 474398348
+    .word -59263600, -474398348
+    .word 7845167, 62799666
+    .word -7845167, -62799666
+    .word -92951838, -744068845
+    .word 92951838, 744068845
+    .word -31623622, -253143482
+    .word 31623622, 253143482
+    .word -46393423, -371374051
+    .word 46393423, 371374051
+    .word -128925401, -1032033107
+    .word 128925401, 1032033107
+    .word 31745205, 254116740
+    .word -31745205, -254116740
+    .word 90820089, 727004438
+    .word -90820089, -727004438
+    .word -15747493, -126056883
+    .word 15747493, 126056883
+    .word 26084653, 208804667
+    .word -26084653, -208804667
+    .word 81578196, 653024140
+    .word -81578196, -653024140
+    .word -42006164, -336254544
+    .word 42006164, 336254544
+    .word 119422136, 955960556
+    .word -119422136, -955960556
+    .word 131649596, 1053839977
+    .word -131649596, -1053839977
+    .word 16401425, 131291534
+    .word -16401425, -131291534
+    .word -51200060, -409850631
+    .word 51200060, 409850631
+    .word 45555636, 364667662
+    .word -45555636, -364667662
+    .word -45052207, -360637770
+    .word 45052207, 360637770
+    .word 34121762, 273140807
+    .word -34121762, -273140807
+    .word 45842950, 366967578
+    .word -45842950, -366967578
+    .word 27273418, 218320596
+    .word -27273418, -218320596
+    .word -113005484, -904595990
+    .word 113005484, 904595990
+    .word 35837229, 286872924
+    .word -35837229, -286872924
+    .word -121332824, -971255396
+    .word 121332824, 971255396
+    .word 47488058, 380136479
+    .word -47488058, -380136479
+    .word -108149749, -865726386
+    .word 108149749, 865726386
+    .word 54692928, 437810641
+    .word -54692928, -437810641
+    .word -61586562, -492993393
+    .word 61586562, 492993393
+    .word -127014424, -1016735955
+    .word 127014424, 1016735955
+    .word 127452960, 1020246385
+    .word -127452960, -1020246385
+    .word -50925505, -407652850
+    .word 50925505, 407652850
+    .word -50074309, -400839123
+    .word 50074309, 400839123
+    .word 76320289, 610935195
+    .word -76320289, -610935195
+    .word -12839572, -102779307
+    .word 12839572, 102779307
+    .word 110540941, 884867605
+    .word -110540941, -884867605
+    .word -96674195, -773865887
+    .word 96674195, 773865887
+    .word 75287936, 602671327
+    .word -75287936, -602671327
+    .word -115044796, -920920450
+    .word 115044796, 920920450
+    .word 109583034, 877199669
+    .word -109583034, -877199669
+    .word -41677844, -333626380
+    .word 41677844, 333626380
+    .word 6146399, 49201222
+    .word -6146399, -49201222
+    .word 66429598, 531761343
+    .word -66429598, -531761343
+    .word 46627160, 373245089
+    .word -46627160, -373245089
+    .word 124824741, 999207792
+    .word -124824741, -999207792
+    .word 361943, 2897312
+    .word -361943, -2897312
+.Lwntt_radix8_2:
+    .word 1, 8, 124482626, 996469201, -12582931, -100724925, 123434626, 988080081
+    .word 1, 8, -123434626, -988080081, 12582931, 100724925, -124482626, -996469201
+    .word 123958626, 992274641, 524000, 4194560
+    .word -20354365, -162934367, 1048000, 8389120
+    .word 134135809, 134135809, 134135809, 134135809
+.Lwntt_constants3:
+    .word 268238849, 268238849, 268238849, 268238849
+    .word 4026728449, 4026728449, 4026728449, 4026728449
+    .word 119915839, 119915839, 119915839, 119915839
+    .word 1920059711, 1920059711, 1920059711, 1920059711
+    .word 8, 8, 8, 8
+    .word 2147483648, 2147483648, 2147483648, 2147483648
+    .word 3145712, 3145712, 3145712, 3145712
+    .word 25184141, 25184141, 25184141, 25184141
+    .word 86423667, 86423667, 86423667, 86423667
+    .word 155727554, 155727554, 155727554, 155727554
+    .word 2493467125, 2493467125, 2493467125, 2493467125
+    .word -112888218, -112888218, -112888218, -112888218
+.Lwntt_f3_256:
+    .word 1, 8
+    .word -81339244, -651190896
+    .word 30300792, 242584009
+    .word -55467790, -444067563
+    .word -129606198, -1037609548
+    .word -131129081, -1049801542
+    .word 2711661, 21709188
+    .word 34404097, 275434509
+    .word -107095923, -857395356
+    .word -4860571, -38913069
+    .word 76918016, 615795148
+    .word 71559708, 572897264
+    .word -126188716, -1010249653
+    .word 117587162, 941386785
+    .word -120743649, -966657189
+    .word -36733967, -294087131
+    .word 29412250, 235470463
+    .word 76555294, 612891245
+    .word 13820366, 110643966
+    .word -71465614, -572143961
+    .word -17796552, -142476769
+    .word -105590735, -845345026
+    .word 57796382, 462709953
+    .word 82170291, 657844145
+    .word -38583562, -308894736
+    .word -20670559, -165485677
+    .word 98853020, 791403799
+    .word -83472765, -668271574
+    .word 14466423, 115816210
+    .word 8764521, 70167560
+    .word -50219428, -402049893
+    .word -90562610, -725031907
+    .word -31038762, -248492096
+    .word 24210948, 193829548
+    .word -18935704, -151596664
+    .word -88719717, -710277956
+    .word 93316167, 747076508
+    .word -17186069, -137589325
+    .word 44441293, 355790932
+    .word -111305820, -891099217
+    .word -124852217, -999549824
+    .word -5867666, -46975734
+    .word 33713482, 269905540
+    .word -48380745, -387329647
+    .word -69000614, -552409507
+    .word 42922025, 343627879
+    .word -29053634, -232599432
+    .word 2752907, 22039398
+    .word -20769484, -166277657
+    .word -45426582, -363679021
+    .word -20183790, -161588670
+    .word 71697029, 573996638
+    .word 21397169, 171302817
+    .word 131619706, 1053729419
+    .word -102778035, -822826933
+    .word -41818375, -334792208
+    .word 126813619, 1015252541
+    .word 129033063, 1033021107
+    .word -72022934, -576605789
+    .word -127572623, -1021329024
+    .word -98010531, -784658946
+    .word -87872672, -703496630
+    .word 46464384, 371987522
+    .word -48854145, -391119623
+    .word -25903813, -207382395
+    .word -11321651, -90639594
+    .word -14673942, -117477579
+    .word -36239908, -290131762
+    .word 115262638, 922776963
+    .word 45387332, 363364791
+    .word 6729992, 53879398
+    .word -6726563, -53851946
+    .word 62861847, 503263375
+    .word 30119358, 241131473
+    .word -47827327, -382899058
+    .word 99947178, 800163478
+    .word 94983846, 760427719
+    .word 83180857, 665934599
+    .word 131613045, 1053676091
+    .word 123690118, 990246218
+    .word 108459410, 868311247
+    .word -35371113, -283176307
+    .word -24936990, -199642142
+    .word -6906737, -55294395
+    .word 50295188, 402656417
+    .word 80515247, 644594088
+    .word 30970940, 247949122
+    .word -34172914, -273583690
+    .word -63557131, -508829724
+    .word -24684128, -197617763
+    .word -128837141, -1031452583
+    .word -5320944, -42598752
+    .word 57136779, 457429261
+    .word -101852312, -815415721
+    .word -55250148, -442325151
+    .word -6031393, -48286510
+    .word -58259282, -466415867
+    .word -28640274, -229290128
+    .word 11380972, 91114510
+    .word -30203570, -241805663
+    .word 40994991, 328200308
+    .word -34072545, -272780149
+    .word 115469997, 924437050
+    .word -56561842, -452826394
+    .word -78140656, -625583437
+    .word 61413098, 491664888
+    .word -98467925, -788320780
+    .word 70657711, 565675999
+    .word 10858468, 86931414
+    .word 18668997, 149461444
+    .word 17556350, 140553744
+    .word -26605439, -212999517
+    .word 24292400, 194481642
+    .word -31706541, -253838244
+    .word -94259382, -754627759
+    .word 77818794, 623006653
+    .word 106915679, 855952347
+    .word 53025163, 424512224
+    .word -1666775, -13343973
+    .word -133598876, -1069574384
+    .word -55618382, -445273182
+    .word 51025514, 408503307
+    .word 91301243, 730945302
+    .word 50385481, 403379290
+    .word 95842375, 767300985
+    .word -55876804, -447342073
+    .word -99785705, -798870747
+    .word 128511027, 1028841758
+.Lwntt_f3_128:
+    .word 1, 8
+    .word 30300792, 242584009
+    .word -129606198, -1037609548
+    .word 2711661, 21709188
+    .word -107095923, -857395356
+    .word 76918016, 615795148
+    .word -126188716, -1010249653
+    .word -120743649, -966657189
+    .word 29412250, 235470463
+    .word 13820366, 110643966
+    .word -17796552, -142476769
+    .word 57796382, 462709953
+    .word -38583562, -308894736
+    .word 98853020, 791403799
+    .word 14466423, 115816210
+    .word -50219428, -402049893
+    .word -31038762, -248492096
+    .word -18935704, -151596664
+    .word 93316167, 747076508
+    .word 44441293, 355790932
+    .word -124852217, -999549824
+    .word 33713482, 269905540
+    .word -69000614, -552409507
+    .word -29053634, -232599432
+    .word -20769484, -166277657
+    .word -20183790, -161588670
+    .word 21397169, 171302817
+    .word -102778035, -822826933
+    .word 126813619, 1015252541
+    .word -72022934, -576605789
+    .word -98010531, -784658946
+    .word 46464384, 371987522
+    .word -25903813, -207382395
+    .word -14673942, -117477579
+    .word 115262638, 922776963
+    .word 6729992, 53879398
+    .word 62861847, 503263375
+    .word -47827327, -382899058
+    .word 94983846, 760427719
+    .word 131613045, 1053676091
+    .word 108459410, 868311247
+    .word -24936990, -199642142
+    .word 50295188, 402656417
+    .word 30970940, 247949122
+    .word -63557131, -508829724
+    .word -128837141, -1031452583
+    .word 57136779, 457429261
+    .word -55250148, -442325151
+    .word -58259282, -466415867
+    .word 11380972, 91114510
+    .word 40994991, 328200308
+    .word 115469997, 924437050
+    .word -78140656, -625583437
+    .word -98467925, -788320780
+    .word 10858468, 86931414
+    .word 17556350, 140553744
+    .word 24292400, 194481642
+    .word -94259382, -754627759
+    .word 106915679, 855952347
+    .word -1666775, -13343973
+    .word -55618382, -445273182
+    .word 91301243, 730945302
+    .word 95842375, 767300985
+    .word -99785705, -798870747
+.Lwntt_f3_64:
+    .word 1, 8
+    .word -129606198, -1037609548
+    .word -107095923, -857395356
+    .word -126188716, -1010249653
+    .word 29412250, 235470463
+    .word -17796552, -142476769
+    .word -38583562, -308894736
+    .word 14466423, 115816210
+    .word -31038762, -248492096
+    .word 93316167, 747076508
+    .word -124852217, -999549824
+    .word -69000614, -552409507
+    .word -20769484, -166277657
+    .word 21397169, 171302817
+    .word 126813619, 1015252541
+    .word -98010531, -784658946
+    .word -25903813, -207382395
+    .word 115262638, 922776963
+    .word 62861847, 503263375
+    .word 94983846, 760427719
+    .word 108459410, 868311247
+    .word 50295188, 402656417
+    .word -63557131, -508829724
+    .word 57136779, 457429261
+    .word -58259282, -466415867
+    .word 40994991, 328200308
+    .word -78140656, -625583437
+    .word 10858468, 86931414
+    .word 24292400, 194481642
+    .word 106915679, 855952347
+    .word -55618382, -445273182
+    .word 95842375, 767300985
+.Lwntt_f3_32:
+    .word 1, 8
+    .word -107095923, -857395356
+    .word 29412250, 235470463
+    .word -38583562, -308894736
+    .word -31038762, -248492096
+    .word -124852217, -999549824
+    .word -20769484, -166277657
+    .word 126813619, 1015252541
+    .word -25903813, -207382395
+    .word 62861847, 503263375
+    .word 108459410, 868311247
+    .word -63557131, -508829724
+    .word -58259282, -466415867
+    .word -78140656, -625583437
+    .word 24292400, 194481642
+    .word -55618382, -445273182
+.Lwntt_f3_16:
+    .word 1, 8
+    .word 29412250, 235470463
+    .word -31038762, -248492096
+    .word -20769484, -166277657
+    .word -25903813, -207382395
+    .word 108459410, 868311247
+    .word -58259282, -466415867
+    .word 24292400, 194481642
+.Lwntt_f3_8:
+    .word 1, 8
+    .word -31038762, -248492096
+    .word -25903813, -207382395
+    .word -58259282, -466415867
+.Lwntt_i3_256:
+    .word 1, 8
+    .word -128511027, -1028841758
+    .word 99785705, 798870747
+    .word 55876804, 447342073
+    .word -95842375, -767300985
+    .word -50385481, -403379290
+    .word -91301243, -730945302
+    .word -51025514, -408503307
+    .word 55618382, 445273182
+    .word 133598876, 1069574384
+    .word 1666775, 13343973
+    .word -53025163, -424512224
+    .word -106915679, -855952347
+    .word -77818794, -623006653
+    .word 94259382, 754627759
+    .word 31706541, 253838244
+    .word -24292400, -194481642
+    .word 26605439, 212999517
+    .word -17556350, -140553744
+    .word -18668997, -149461444
+    .word -10858468, -86931414
+    .word -70657711, -565675999
+    .word 98467925, 788320780
+    .word -61413098, -491664888
+    .word 78140656, 625583437
+    .word 56561842, 452826394
+    .word -115469997, -924437050
+    .word 34072545, 272780149
+    .word -40994991, -328200308
+    .word 30203570, 241805663
+    .word -11380972, -91114510
+    .word 28640274, 229290128
+    .word 58259282, 466415867
+    .word 6031393, 48286510
+    .word 55250148, 442325151
+    .word 101852312, 815415721
+    .word -57136779, -457429261
+    .word 5320944, 42598752
+    .word 128837141, 1031452583
+    .word 24684128, 197617763
+    .word 63557131, 508829724
+    .word 34172914, 273583690
+    .word -30970940, -247949122
+    .word -80515247, -644594088
+    .word -50295188, -402656417
+    .word 6906737, 55294395
+    .word 24936990, 199642142
+    .word 35371113, 283176307
+    .word -108459410, -868311247
+    .word -123690118, -990246218
+    .word -131613045, -1053676091
+    .word -83180857, -665934599
+    .word -94983846, -760427719
+    .word -99947178, -800163478
+    .word 47827327, 382899058
+    .word -30119358, -241131473
+    .word -62861847, -503263375
+    .word 6726563, 53851946
+    .word -6729992, -53879398
+    .word -45387332, -363364791
+    .word -115262638, -922776963
+    .word 36239908, 290131762
+    .word 14673942, 117477579
+    .word 11321651, 90639594
+    .word 25903813, 207382395
+    .word 48854145, 391119623
+    .word -46464384, -371987522
+    .word 87872672, 703496630
+    .word 98010531, 784658946
+    .word 127572623, 1021329024
+    .word 72022934, 576605789
+    .word -129033063, -1033021107
+    .word -126813619, -1015252541
+    .word 41818375, 334792208
+    .word 102778035, 822826933
+    .word -131619706, -1053729419
+    .word -21397169, -171302817
+    .word -71697029, -573996638
+    .word 20183790, 161588670
+    .word 45426582, 363679021
+    .word 20769484, 166277657
+    .word -2752907, -22039398
+    .word 29053634, 232599432
+    .word -42922025, -343627879
+    .word 69000614, 552409507
+    .word 48380745, 387329647
+    .word -33713482, -269905540
+    .word 5867666, 46975734
+    .word 124852217, 999549824
+    .word 111305820, 891099217
+    .word -44441293, -355790932
+    .word 17186069, 137589325
+    .word -93316167, -747076508
+    .word 88719717, 710277956
+    .word 18935704, 151596664
+    .word -24210948, -193829548
+    .word 31038762, 248492096
+    .word 90562610, 725031907
+    .word 50219428, 402049893
+    .word -8764521, -70167560
+    .word -14466423, -115816210
+    .word 83472765, 668271574
+    .word -98853020, -791403799
+    .word 20670559, 165485677
+    .word 38583562, 308894736
+    .word -82170291, -657844145
+    .word -57796382, -462709953
+    .word 105590735, 845345026
+    .word 17796552, 142476769
+    .word 71465614, 572143961
+    .word -13820366, -110643966
+    .word -76555294, -612891245
+    .word -29412250, -235470463
+    .word 36733967, 294087131
+    .word 120743649, 966657189
+    .word -117587162, -941386785
+    .word 126188716, 1010249653
+    .word -71559708, -572897264
+    .word -76918016, -615795148
+    .word 4860571, 38913069
+    .word 107095923, 857395356
+    .word -34404097, -275434509
+    .word -2711661, -21709188
+    .word 131129081, 1049801542
+    .word 129606198, 1037609548
+    .word 55467790, 444067563
+    .word -30300792, -242584009
+    .word 81339244, 651190896
+.Lwntt_i3_128:
+    .word 1, 8
+    .word 99785705, 798870747
+    .word -95842375, -767300985
+    .word -91301243, -730945302
+    .word 55618382, 445273182
+    .word 1666775, 13343973
+    .word -106915679, -855952347
+    .word 94259382, 754627759
+    .word -24292400, -194481642
+    .word -17556350, -140553744
+    .word -10858468, -86931414
+    .word 98467925, 788320780
+    .word 78140656, 625583437
+    .word -115469997, -924437050
+    .word -40994991, -328200308
+    .word -11380972, -91114510
+    .word 58259282, 466415867
+    .word 55250148, 442325151
+    .word -57136779, -457429261
+    .word 128837141, 1031452583
+    .word 63557131, 508829724
+    .word -30970940, -247949122
+    .word -50295188, -402656417
+    .word 24936990, 199642142
+    .word -108459410, -868311247
+    .word -131613045, -1053676091
+    .word -94983846, -760427719
+    .word 47827327, 382899058
+    .word -62861847, -503263375
+    .word -6729992, -53879398
+    .word -115262638, -922776963
+    .word 14673942, 117477579
+    .word 25903813, 207382395
+    .word -46464384, -371987522
+    .word 98010531, 784658946
+    .word 72022934, 576605789
+    .word -126813619, -1015252541
+    .word 102778035, 822826933
+    .word -21397169, -171302817
+    .word 20183790, 161588670
+    .word 20769484, 166277657
+    .word 29053634, 232599432
+    .word 69000614, 552409507
+    .word -33713482, -269905540
+    .word 124852217, 999549824
+    .word -44441293, -355790932
+    .word -93316167, -747076508
+    .word 18935704, 151596664
+    .word 31038762, 248492096
+    .word 50219428, 402049893
+    .word -14466423, -115816210
+    .word -98853020, -791403799
+    .word 38583562, 308894736
+    .word -57796382, -462709953
+    .word 17796552, 142476769
+    .word -13820366, -110643966
+    .word -29412250, -235470463
+    .word 120743649, 966657189
+    .word 126188716, 1010249653
+    .word -76918016, -615795148
+    .word 107095923, 857395356
+    .word -2711661, -21709188
+    .word 129606198, 1037609548
+    .word -30300792, -242584009
+.Lwntt_i3_64:
+    .word 1, 8
+    .word -95842375, -767300985
+    .word 55618382, 445273182
+    .word -106915679, -855952347
+    .word -24292400, -194481642
+    .word -10858468, -86931414
+    .word 78140656, 625583437
+    .word -40994991, -328200308
+    .word 58259282, 466415867
+    .word -57136779, -457429261
+    .word 63557131, 508829724
+    .word -50295188, -402656417
+    .word -108459410, -868311247
+    .word -94983846, -760427719
+    .word -62861847, -503263375
+    .word -115262638, -922776963
+    .word 25903813, 207382395
+    .word 98010531, 784658946
+    .word -126813619, -1015252541
+    .word -21397169, -171302817
+    .word 20769484, 166277657
+    .word 69000614, 552409507
+    .word 124852217, 999549824
+    .word -93316167, -747076508
+    .word 31038762, 248492096
+    .word -14466423, -115816210
+    .word 38583562, 308894736
+    .word 17796552, 142476769
+    .word -29412250, -235470463
+    .word 126188716, 1010249653
+    .word 107095923, 857395356
+    .word 129606198, 1037609548
+.Lwntt_i3_32:
+    .word 1, 8
+    .word 55618382, 445273182
+    .word -24292400, -194481642
+    .word 78140656, 625583437
+    .word 58259282, 466415867
+    .word 63557131, 508829724
+    .word -108459410, -868311247
+    .word -62861847, -503263375
+    .word 25903813, 207382395
+    .word -126813619, -1015252541
+    .word 20769484, 166277657
+    .word 124852217, 999549824
+    .word 31038762, 248492096
+    .word 38583562, 308894736
+    .word -29412250, -235470463
+    .word 107095923, 857395356
+.Lwntt_i3_16:
+    .word 1, 8
+    .word -24292400, -194481642
+    .word 58259282, 466415867
+    .word -108459410, -868311247
+    .word 25903813, 207382395
+    .word 20769484, 166277657
+    .word 31038762, 248492096
+    .word -29412250, -235470463
+.Lwntt_i3_8:
+    .word 1, 8
+    .word 58259282, 466415867
+    .word 25903813, 207382395
+    .word 31038762, 248492096
+.Lwntt_bottom3:
+    .word -25903813, -207382395
+    .word 25903813, 207382395
+.Lwntt_quartic_twists3:
+    .word 1, 8
+    .word -1, -8
+    .word -25903813, -207382395
+    .word 25903813, 207382395
+    .word -31038762, -248492096
+    .word 31038762, 248492096
+    .word -58259282, -466415867
+    .word 58259282, 466415867
+    .word 29412250, 235470463
+    .word -29412250, -235470463
+    .word 108459410, 868311247
+    .word -108459410, -868311247
+    .word -20769484, -166277657
+    .word 20769484, 166277657
+    .word 24292400, 194481642
+    .word -24292400, -194481642
+    .word -107095923, -857395356
+    .word 107095923, 857395356
+    .word 62861847, 503263375
+    .word -62861847, -503263375
+    .word -124852217, -999549824
+    .word 124852217, 999549824
+    .word -78140656, -625583437
+    .word 78140656, 625583437
+    .word -38583562, -308894736
+    .word 38583562, 308894736
+    .word -63557131, -508829724
+    .word 63557131, 508829724
+    .word 126813619, 1015252541
+    .word -126813619, -1015252541
+    .word -55618382, -445273182
+    .word 55618382, 445273182
+    .word -129606198, -1037609548
+    .word 129606198, 1037609548
+    .word 115262638, 922776963
+    .word -115262638, -922776963
+    .word 93316167, 747076508
+    .word -93316167, -747076508
+    .word 40994991, 328200308
+    .word -40994991, -328200308
+    .word -17796552, -142476769
+    .word 17796552, 142476769
+    .word 50295188, 402656417
+    .word -50295188, -402656417
+    .word 21397169, 171302817
+    .word -21397169, -171302817
+    .word 106915679, 855952347
+    .word -106915679, -855952347
+    .word -126188716, -1010249653
+    .word 126188716, 1010249653
+    .word 94983846, 760427719
+    .word -94983846, -760427719
+    .word -69000614, -552409507
+    .word 69000614, 552409507
+    .word 10858468, 86931414
+    .word -10858468, -86931414
+    .word 14466423, 115816210
+    .word -14466423, -115816210
+    .word 57136779, 457429261
+    .word -57136779, -457429261
+    .word -98010531, -784658946
+    .word 98010531, 784658946
+    .word 95842375, 767300985
+    .word -95842375, -767300985
+    .word 30300792, 242584009
+    .word -30300792, -242584009
+    .word -14673942, -117477579
+    .word 14673942, 117477579
+    .word -18935704, -151596664
+    .word 18935704, 151596664
+    .word 11380972, 91114510
+    .word -11380972, -91114510
+    .word 13820366, 110643966
+    .word -13820366, -110643966
+    .word -24936990, -199642142
+    .word 24936990, 199642142
+    .word -20183790, -161588670
+    .word 20183790, 161588670
+    .word -94259382, -754627759
+    .word 94259382, 754627759
+    .word 76918016, 615795148
+    .word -76918016, -615795148
+    .word -47827327, -382899058
+    .word 47827327, 382899058
+    .word 33713482, 269905540
+    .word -33713482, -269905540
+    .word -98467925, -788320780
+    .word 98467925, 788320780
+    .word 98853020, 791403799
+    .word -98853020, -791403799
+    .word -128837141, -1031452583
+    .word 128837141, 1031452583
+    .word -72022934, -576605789
+    .word 72022934, 576605789
+    .word 91301243, 730945302
+    .word -91301243, -730945302
+    .word 2711661, 21709188
+    .word -2711661, -21709188
+    .word 6729992, 53879398
+    .word -6729992, -53879398
+    .word 44441293, 355790932
+    .word -44441293, -355790932
+    .word 115469997, 924437050
+    .word -115469997, -924437050
+    .word 57796382, 462709953
+    .word -57796382, -462709953
+    .word 30970940, 247949122
+    .word -30970940, -247949122
+    .word -102778035, -822826933
+    .word 102778035, 822826933
+    .word -1666775, -13343973
+    .word 1666775, 13343973
+    .word -120743649, -966657189
+    .word 120743649, 966657189
+    .word 131613045, 1053676091
+    .word -131613045, -1053676091
+    .word -29053634, -232599432
+    .word 29053634, 232599432
+    .word 17556350, 140553744
+    .word -17556350, -140553744
+    .word -50219428, -402049893
+    .word 50219428, 402049893
+    .word -55250148, -442325151
+    .word 55250148, 442325151
+    .word 46464384, 371987522
+    .word -46464384, -371987522
+    .word -99785705, -798870747
+    .word 99785705, 798870747
+    .word -81339244, -651190896
+    .word 81339244, 651190896
+    .word -11321651, -90639594
+    .word 11321651, 90639594
+    .word 24210948, 193829548
+    .word -24210948, -193829548
+    .word -28640274, -229290128
+    .word 28640274, 229290128
+    .word 76555294, 612891245
+    .word -76555294, -612891245
+    .word -35371113, -283176307
+    .word 35371113, 283176307
+    .word -45426582, -363679021
+    .word 45426582, 363679021
+    .word -31706541, -253838244
+    .word 31706541, 253838244
+    .word -4860571, -38913069
+    .word 4860571, 38913069
+    .word 30119358, 241131473
+    .word -30119358, -241131473
+    .word -5867666, -46975734
+    .word 5867666, 46975734
+    .word 61413098, 491664888
+    .word -61413098, -491664888
+    .word -20670559, -165485677
+    .word 20670559, 165485677
+    .word -24684128, -197617763
+    .word 24684128, 197617763
+    .word 129033063, 1033021107
+    .word -129033063, -1033021107
+    .word 51025514, 408503307
+    .word -51025514, -408503307
+    .word -131129081, -1049801542
+    .word 131129081, 1049801542
+    .word 45387332, 363364791
+    .word -45387332, -363364791
+    .word -17186069, -137589325
+    .word 17186069, 137589325
+    .word -34072545, -272780149
+    .word 34072545, 272780149
+    .word -105590735, -845345026
+    .word 105590735, 845345026
+    .word 80515247, 644594088
+    .word -80515247, -644594088
+    .word 131619706, 1053729419
+    .word -131619706, -1053729419
+    .word 53025163, 424512224
+    .word -53025163, -424512224
+    .word 117587162, 941386785
+    .word -117587162, -941386785
+    .word 83180857, 665934599
+    .word -83180857, -665934599
+    .word 42922025, 343627879
+    .word -42922025, -343627879
+    .word 18668997, 149461444
+    .word -18668997, -149461444
+    .word 8764521, 70167560
+    .word -8764521, -70167560
+    .word -101852312, -815415721
+    .word 101852312, 815415721
+    .word -87872672, -703496630
+    .word 87872672, 703496630
+    .word -55876804, -447342073
+    .word 55876804, 447342073
+    .word -55467790, -444067563
+    .word 55467790, 444067563
+    .word -36239908, -290131762
+    .word 36239908, 290131762
+    .word -88719717, -710277956
+    .word 88719717, 710277956
+    .word -30203570, -241805663
+    .word 30203570, 241805663
+    .word -71465614, -572143961
+    .word 71465614, 572143961
+    .word -6906737, -55294395
+    .word 6906737, 55294395
+    .word 71697029, 573996638
+    .word -71697029, -573996638
+    .word 77818794, 623006653
+    .word -77818794, -623006653
+    .word 71559708, 572897264
+    .word -71559708, -572897264
+    .word 99947178, 800163478
+    .word -99947178, -800163478
+    .word -48380745, -387329647
+    .word 48380745, 387329647
+    .word 70657711, 565675999
+    .word -70657711, -565675999
+    .word -83472765, -668271574
+    .word 83472765, 668271574
+    .word -5320944, -42598752
+    .word 5320944, 42598752
+    .word -127572623, -1021329024
+    .word 127572623, 1021329024
+    .word 50385481, 403379290
+    .word -50385481, -403379290
+    .word 34404097, 275434509
+    .word -34404097, -275434509
+    .word -6726563, -53851946
+    .word 6726563, 53851946
+    .word -111305820, -891099217
+    .word 111305820, 891099217
+    .word -56561842, -452826394
+    .word 56561842, 452826394
+    .word 82170291, 657844145
+    .word -82170291, -657844145
+    .word -34172914, -273583690
+    .word 34172914, 273583690
+    .word -41818375, -334792208
+    .word 41818375, 334792208
+    .word -133598876, -1069574384
+    .word 133598876, 1069574384
+    .word -36733967, -294087131
+    .word 36733967, 294087131
+    .word 123690118, 990246218
+    .word -123690118, -990246218
+    .word 2752907, 22039398
+    .word -2752907, -22039398
+    .word -26605439, -212999517
+    .word 26605439, 212999517
+    .word -90562610, -725031907
+    .word 90562610, 725031907
+    .word -6031393, -48286510
+    .word 6031393, 48286510
+    .word -48854145, -391119623
+    .word 48854145, 391119623
+    .word 128511027, 1028841758
+    .word -128511027, -1028841758
+.Lwntt_radix8_3:
+    .word 1, 8, -31038762, -248492096, -25903813, -207382395, -58259282, -466415867
+    .word 1, 8, 58259282, 466415867, 25903813, 207382395, 31038762, 248492096
+    .word -44649022, -357453982, 13610260, 108961886
+    .word -89298044, -714907964, 27220520, 217923771
+    .word 134119425, 134119425, 134119425, 134119425
+.Lwntt_constants4:
+    .word 268189697, 268189697, 268189697, 268189697
+    .word 245761, 245761, 245761, 245761
+    .word 10526340, 10526340, 10526340, 10526340
+    .word 168575775, 168575775, 168575775, 168575775
+    .word 8, 8, 8, 8
+    .word 2147483648, 2147483648, 2147483648, 2147483648
+    .word 3932144, 3932144, 3932144, 3932144
+    .word 31485978, 31485978, 31485978, 31485978
+    .word 42012646, 42012646, 42012646, 42012646
+    .word 27786465, 27786465, 27786465, 27786465
+    .word 444990840, 444990840, 444990840, 444990840
+    .word 97524661, 97524661, 97524661, 97524661
+.Lwntt_f4_256:
+    .word 1, 8
+    .word 131751217, 1054975591
+    .word 16565808, 132647906
+    .word 63844756, 511226088
+    .word 82668523, 661954219
+    .word 107681526, 862241611
+    .word -115993760, -928800419
+    .word -101968852, -816498340
+    .word 11122066, 89058063
+    .word -131191855, -1050496594
+    .word -43729975, -350160380
+    .word -2571307, -20589306
+    .word 107684629, 862266457
+    .word -13065637, -104620879
+    .word 77501245, 620578114
+    .word -70786149, -566808118
+    .word -115318, -923389
+    .word -72317259, -579068223
+    .word -20635213, -165232979
+    .word -106010364, -848860063
+    .word -97765752, -782842727
+    .word 101135226, 809823220
+    .word -60911892, -487741675
+    .word 66809971, 534969545
+    .word -91275934, -730876607
+    .word -66662577, -533789313
+    .word 82384359, 659678824
+    .word -99824256, -799325850
+    .word 11493169, 92029607
+    .word 13409820, 107376866
+    .word 133081615, 1065628528
+    .word 27322793, 218782645
+    .word -111243726, -890765325
+    .word 123045147, 985263208
+    .word -35688747, -285771607
+    .word 12197401, 97668626
+    .word -7493350, -60001733
+    .word 53361571, 427283756
+    .word 81207529, 650255556
+    .word -106810059, -855263486
+    .word 117118853, 937809411
+    .word 5579678, 44678328
+    .word -47684634, -381826643
+    .word 27189077, 217711936
+    .word 24219832, 193936209
+    .word -11829858, -94725588
+    .word -86647139, -693812314
+    .word -117282818, -939122333
+    .word 86218267, 690378194
+    .word 60227130, 482258559
+    .word -84163616, -673925923
+    .word 75072247, 601128323
+    .word 10931566, 87532666
+    .word 62953087, 504086199
+    .word -41989376, -336222828
+    .word -25830357, -206832216
+    .word 121250666, 970894205
+    .word -50224501, -402164199
+    .word -64923676, -519865357
+    .word 15766141, 126244708
+    .word -55082018, -441059945
+    .word -85423795, -684016593
+    .word 31234073, 250101558
+    .word 13586414, 108790913
+    .word 78522975, 628759444
+    .word 36405869, 291513840
+    .word 62925155, 503862538
+    .word -17960386, -143814754
+    .word -114752088, -918857940
+    .word 2821427, 22592100
+    .word -34117767, -273192250
+    .word -77856053, -623419179
+    .word -46258996, -370411088
+    .word -35690094, -285782393
+    .word 84887516, 679722430
+    .word -61891875, -495588723
+    .word -124821721, -999488824
+    .word 25431303, 203636858
+    .word -63199504, -506059341
+    .word 6120222, 49006643
+    .word 44498458, 356313878
+    .word -10484504, -83952893
+    .word 5607439, 44900620
+    .word -73237183, -586434359
+    .word -34745390, -278217835
+    .word -47216325, -378076738
+    .word 49799916, 398764406
+    .word 17833385, 142797815
+    .word -66362299, -531384887
+    .word 71169730, 569879578
+    .word 133560109, 1069459988
+    .word -85165011, -681944424
+    .word -86195106, -690192736
+    .word -32662659, -261540719
+    .word -14613703, -117016756
+    .word 103521908, 828934173
+    .word 68482754, 548364072
+    .word 52878196, 423413213
+    .word -33291135, -266573134
+    .word 3720967, 29795014
+    .word 14810840, 118595297
+    .word 104937856, 840272137
+    .word -80731427, -646443250
+    .word -31694834, -253791024
+    .word -25407813, -203448766
+    .word -9816546, -78604332
+    .word -18540649, -148461112
+    .word -47965642, -384076767
+    .word -67506203, -540544505
+    .word -131783803, -1055236518
+    .word -81053394, -649021346
+    .word -11404183, -91317067
+    .word 87781787, 702897816
+    .word 21334361, 170831288
+    .word -68406625, -547754482
+    .word 9042694, 72407843
+    .word -124456624, -996565371
+    .word 31829826, 254871949
+    .word 117746825, 942837790
+    .word 95676496, 766113363
+    .word 5739809, 45960550
+    .word -4259409, -34106497
+    .word 62296898, 498831876
+    .word -110596469, -885582524
+    .word -62017265, -496592762
+    .word 75413849, 603863643
+    .word -32030552, -256479229
+    .word -94698894, -758285380
+.Lwntt_f4_128:
+    .word 1, 8
+    .word 16565808, 132647906
+    .word 82668523, 661954219
+    .word -115993760, -928800419
+    .word 11122066, 89058063
+    .word -43729975, -350160380
+    .word 107684629, 862266457
+    .word 77501245, 620578114
+    .word -115318, -923389
+    .word -20635213, -165232979
+    .word -97765752, -782842727
+    .word -60911892, -487741675
+    .word -91275934, -730876607
+    .word 82384359, 659678824
+    .word 11493169, 92029607
+    .word 133081615, 1065628528
+    .word -111243726, -890765325
+    .word -35688747, -285771607
+    .word -7493350, -60001733
+    .word 81207529, 650255556
+    .word 117118853, 937809411
+    .word -47684634, -381826643
+    .word 24219832, 193936209
+    .word -86647139, -693812314
+    .word 86218267, 690378194
+    .word -84163616, -673925923
+    .word 10931566, 87532666
+    .word -41989376, -336222828
+    .word 121250666, 970894205
+    .word -64923676, -519865357
+    .word -55082018, -441059945
+    .word 31234073, 250101558
+    .word 78522975, 628759444
+    .word 62925155, 503862538
+    .word -114752088, -918857940
+    .word -34117767, -273192250
+    .word -46258996, -370411088
+    .word 84887516, 679722430
+    .word -124821721, -999488824
+    .word -63199504, -506059341
+    .word 44498458, 356313878
+    .word 5607439, 44900620
+    .word -34745390, -278217835
+    .word 49799916, 398764406
+    .word -66362299, -531384887
+    .word 133560109, 1069459988
+    .word -86195106, -690192736
+    .word -14613703, -117016756
+    .word 68482754, 548364072
+    .word -33291135, -266573134
+    .word 14810840, 118595297
+    .word -80731427, -646443250
+    .word -25407813, -203448766
+    .word -18540649, -148461112
+    .word -67506203, -540544505
+    .word -81053394, -649021346
+    .word 87781787, 702897816
+    .word -68406625, -547754482
+    .word -124456624, -996565371
+    .word 117746825, 942837790
+    .word 5739809, 45960550
+    .word 62296898, 498831876
+    .word -62017265, -496592762
+    .word -32030552, -256479229
+.Lwntt_f4_64:
+    .word 1, 8
+    .word 82668523, 661954219
+    .word 11122066, 89058063
+    .word 107684629, 862266457
+    .word -115318, -923389
+    .word -97765752, -782842727
+    .word -91275934, -730876607
+    .word 11493169, 92029607
+    .word -111243726, -890765325
+    .word -7493350, -60001733
+    .word 117118853, 937809411
+    .word 24219832, 193936209
+    .word 86218267, 690378194
+    .word 10931566, 87532666
+    .word 121250666, 970894205
+    .word -55082018, -441059945
+    .word 78522975, 628759444
+    .word -114752088, -918857940
+    .word -46258996, -370411088
+    .word -124821721, -999488824
+    .word 44498458, 356313878
+    .word -34745390, -278217835
+    .word -66362299, -531384887
+    .word -86195106, -690192736
+    .word 68482754, 548364072
+    .word 14810840, 118595297
+    .word -25407813, -203448766
+    .word -67506203, -540544505
+    .word 87781787, 702897816
+    .word -124456624, -996565371
+    .word 5739809, 45960550
+    .word -62017265, -496592762
+.Lwntt_f4_32:
+    .word 1, 8
+    .word 11122066, 89058063
+    .word -115318, -923389
+    .word -91275934, -730876607
+    .word -111243726, -890765325
+    .word 117118853, 937809411
+    .word 86218267, 690378194
+    .word 121250666, 970894205
+    .word 78522975, 628759444
+    .word -46258996, -370411088
+    .word 44498458, 356313878
+    .word -66362299, -531384887
+    .word 68482754, 548364072
+    .word -25407813, -203448766
+    .word 87781787, 702897816
+    .word 5739809, 45960550
+.Lwntt_f4_16:
+    .word 1, 8
+    .word -115318, -923389
+    .word -111243726, -890765325
+    .word 86218267, 690378194
+    .word 78522975, 628759444
+    .word 44498458, 356313878
+    .word 68482754, 548364072
+    .word 87781787, 702897816
+.Lwntt_f4_8:
+    .word 1, 8
+    .word -111243726, -890765325
+    .word 78522975, 628759444
+    .word 68482754, 548364072
+.Lwntt_i4_256:
+    .word 1, 8
+    .word 94698894, 758285380
+    .word 32030552, 256479229
+    .word -75413849, -603863643
+    .word 62017265, 496592762
+    .word 110596469, 885582524
+    .word -62296898, -498831876
+    .word 4259409, 34106497
+    .word -5739809, -45960550
+    .word -95676496, -766113363
+    .word -117746825, -942837790
+    .word -31829826, -254871949
+    .word 124456624, 996565371
+    .word -9042694, -72407843
+    .word 68406625, 547754482
+    .word -21334361, -170831288
+    .word -87781787, -702897816
+    .word 11404183, 91317067
+    .word 81053394, 649021346
+    .word 131783803, 1055236518
+    .word 67506203, 540544505
+    .word 47965642, 384076767
+    .word 18540649, 148461112
+    .word 9816546, 78604332
+    .word 25407813, 203448766
+    .word 31694834, 253791024
+    .word 80731427, 646443250
+    .word -104937856, -840272137
+    .word -14810840, -118595297
+    .word -3720967, -29795014
+    .word 33291135, 266573134
+    .word -52878196, -423413213
+    .word -68482754, -548364072
+    .word -103521908, -828934173
+    .word 14613703, 117016756
+    .word 32662659, 261540719
+    .word 86195106, 690192736
+    .word 85165011, 681944424
+    .word -133560109, -1069459988
+    .word -71169730, -569879578
+    .word 66362299, 531384887
+    .word -17833385, -142797815
+    .word -49799916, -398764406
+    .word 47216325, 378076738
+    .word 34745390, 278217835
+    .word 73237183, 586434359
+    .word -5607439, -44900620
+    .word 10484504, 83952893
+    .word -44498458, -356313878
+    .word -6120222, -49006643
+    .word 63199504, 506059341
+    .word -25431303, -203636858
+    .word 124821721, 999488824
+    .word 61891875, 495588723
+    .word -84887516, -679722430
+    .word 35690094, 285782393
+    .word 46258996, 370411088
+    .word 77856053, 623419179
+    .word 34117767, 273192250
+    .word -2821427, -22592100
+    .word 114752088, 918857940
+    .word 17960386, 143814754
+    .word -62925155, -503862538
+    .word -36405869, -291513840
+    .word -78522975, -628759444
+    .word -13586414, -108790913
+    .word -31234073, -250101558
+    .word 85423795, 684016593
+    .word 55082018, 441059945
+    .word -15766141, -126244708
+    .word 64923676, 519865357
+    .word 50224501, 402164199
+    .word -121250666, -970894205
+    .word 25830357, 206832216
+    .word 41989376, 336222828
+    .word -62953087, -504086199
+    .word -10931566, -87532666
+    .word -75072247, -601128323
+    .word 84163616, 673925923
+    .word -60227130, -482258559
+    .word -86218267, -690378194
+    .word 117282818, 939122333
+    .word 86647139, 693812314
+    .word 11829858, 94725588
+    .word -24219832, -193936209
+    .word -27189077, -217711936
+    .word 47684634, 381826643
+    .word -5579678, -44678328
+    .word -117118853, -937809411
+    .word 106810059, 855263486
+    .word -81207529, -650255556
+    .word -53361571, -427283756
+    .word 7493350, 60001733
+    .word -12197401, -97668626
+    .word 35688747, 285771607
+    .word -123045147, -985263208
+    .word 111243726, 890765325
+    .word -27322793, -218782645
+    .word -133081615, -1065628528
+    .word -13409820, -107376866
+    .word -11493169, -92029607
+    .word 99824256, 799325850
+    .word -82384359, -659678824
+    .word 66662577, 533789313
+    .word 91275934, 730876607
+    .word -66809971, -534969545
+    .word 60911892, 487741675
+    .word -101135226, -809823220
+    .word 97765752, 782842727
+    .word 106010364, 848860063
+    .word 20635213, 165232979
+    .word 72317259, 579068223
+    .word 115318, 923389
+    .word 70786149, 566808118
+    .word -77501245, -620578114
+    .word 13065637, 104620879
+    .word -107684629, -862266457
+    .word 2571307, 20589306
+    .word 43729975, 350160380
+    .word 131191855, 1050496594
+    .word -11122066, -89058063
+    .word 101968852, 816498340
+    .word 115993760, 928800419
+    .word -107681526, -862241611
+    .word -82668523, -661954219
+    .word -63844756, -511226088
+    .word -16565808, -132647906
+    .word -131751217, -1054975591
+.Lwntt_i4_128:
+    .word 1, 8
+    .word 32030552, 256479229
+    .word 62017265, 496592762
+    .word -62296898, -498831876
+    .word -5739809, -45960550
+    .word -117746825, -942837790
+    .word 124456624, 996565371
+    .word 68406625, 547754482
+    .word -87781787, -702897816
+    .word 81053394, 649021346
+    .word 67506203, 540544505
+    .word 18540649, 148461112
+    .word 25407813, 203448766
+    .word 80731427, 646443250
+    .word -14810840, -118595297
+    .word 33291135, 266573134
+    .word -68482754, -548364072
+    .word 14613703, 117016756
+    .word 86195106, 690192736
+    .word -133560109, -1069459988
+    .word 66362299, 531384887
+    .word -49799916, -398764406
+    .word 34745390, 278217835
+    .word -5607439, -44900620
+    .word -44498458, -356313878
+    .word 63199504, 506059341
+    .word 124821721, 999488824
+    .word -84887516, -679722430
+    .word 46258996, 370411088
+    .word 34117767, 273192250
+    .word 114752088, 918857940
+    .word -62925155, -503862538
+    .word -78522975, -628759444
+    .word -31234073, -250101558
+    .word 55082018, 441059945
+    .word 64923676, 519865357
+    .word -121250666, -970894205
+    .word 41989376, 336222828
+    .word -10931566, -87532666
+    .word 84163616, 673925923
+    .word -86218267, -690378194
+    .word 86647139, 693812314
+    .word -24219832, -193936209
+    .word 47684634, 381826643
+    .word -117118853, -937809411
+    .word -81207529, -650255556
+    .word 7493350, 60001733
+    .word 35688747, 285771607
+    .word 111243726, 890765325
+    .word -133081615, -1065628528
+    .word -11493169, -92029607
+    .word -82384359, -659678824
+    .word 91275934, 730876607
+    .word 60911892, 487741675
+    .word 97765752, 782842727
+    .word 20635213, 165232979
+    .word 115318, 923389
+    .word -77501245, -620578114
+    .word -107684629, -862266457
+    .word 43729975, 350160380
+    .word -11122066, -89058063
+    .word 115993760, 928800419
+    .word -82668523, -661954219
+    .word -16565808, -132647906
+.Lwntt_i4_64:
+    .word 1, 8
+    .word 62017265, 496592762
+    .word -5739809, -45960550
+    .word 124456624, 996565371
+    .word -87781787, -702897816
+    .word 67506203, 540544505
+    .word 25407813, 203448766
+    .word -14810840, -118595297
+    .word -68482754, -548364072
+    .word 86195106, 690192736
+    .word 66362299, 531384887
+    .word 34745390, 278217835
+    .word -44498458, -356313878
+    .word 124821721, 999488824
+    .word 46258996, 370411088
+    .word 114752088, 918857940
+    .word -78522975, -628759444
+    .word 55082018, 441059945
+    .word -121250666, -970894205
+    .word -10931566, -87532666
+    .word -86218267, -690378194
+    .word -24219832, -193936209
+    .word -117118853, -937809411
+    .word 7493350, 60001733
+    .word 111243726, 890765325
+    .word -11493169, -92029607
+    .word 91275934, 730876607
+    .word 97765752, 782842727
+    .word 115318, 923389
+    .word -107684629, -862266457
+    .word -11122066, -89058063
+    .word -82668523, -661954219
+.Lwntt_i4_32:
+    .word 1, 8
+    .word -5739809, -45960550
+    .word -87781787, -702897816
+    .word 25407813, 203448766
+    .word -68482754, -548364072
+    .word 66362299, 531384887
+    .word -44498458, -356313878
+    .word 46258996, 370411088
+    .word -78522975, -628759444
+    .word -121250666, -970894205
+    .word -86218267, -690378194
+    .word -117118853, -937809411
+    .word 111243726, 890765325
+    .word 91275934, 730876607
+    .word 115318, 923389
+    .word -11122066, -89058063
+.Lwntt_i4_16:
+    .word 1, 8
+    .word -87781787, -702897816
+    .word -68482754, -548364072
+    .word -44498458, -356313878
+    .word -78522975, -628759444
+    .word -86218267, -690378194
+    .word 111243726, 890765325
+    .word 115318, 923389
+.Lwntt_i4_8:
+    .word 1, 8
+    .word -68482754, -548364072
+    .word -78522975, -628759444
+    .word 111243726, 890765325
+.Lwntt_bottom4:
+    .word 78522975, 628759444
+    .word -78522975, -628759444
+.Lwntt_quartic_twists4:
+    .word 1, 8
+    .word -1, -8
+    .word 78522975, 628759444
+    .word -78522975, -628759444
+    .word -111243726, -890765325
+    .word 111243726, 890765325
+    .word 68482754, 548364072
+    .word -68482754, -548364072
+    .word -115318, -923389
+    .word 115318, 923389
+    .word 44498458, 356313878
+    .word -44498458, -356313878
+    .word 86218267, 690378194
+    .word -86218267, -690378194
+    .word 87781787, 702897816
+    .word -87781787, -702897816
+    .word 11122066, 89058063
+    .word -11122066, -89058063
+    .word -46258996, -370411088
+    .word 46258996, 370411088
+    .word 117118853, 937809411
+    .word -117118853, -937809411
+    .word -25407813, -203448766
+    .word 25407813, 203448766
+    .word -91275934, -730876607
+    .word 91275934, 730876607
+    .word -66362299, -531384887
+    .word 66362299, 531384887
+    .word 121250666, 970894205
+    .word -121250666, -970894205
+    .word 5739809, 45960550
+    .word -5739809, -45960550
+    .word 82668523, 661954219
+    .word -82668523, -661954219
+    .word -114752088, -918857940
+    .word 114752088, 918857940
+    .word -7493350, -60001733
+    .word 7493350, 60001733
+    .word 14810840, 118595297
+    .word -14810840, -118595297
+    .word -97765752, -782842727
+    .word 97765752, 782842727
+    .word -34745390, -278217835
+    .word 34745390, 278217835
+    .word 10931566, 87532666
+    .word -10931566, -87532666
+    .word -124456624, -996565371
+    .word 124456624, 996565371
+    .word 107684629, 862266457
+    .word -107684629, -862266457
+    .word -124821721, -999488824
+    .word 124821721, 999488824
+    .word 24219832, 193936209
+    .word -24219832, -193936209
+    .word -67506203, -540544505
+    .word 67506203, 540544505
+    .word 11493169, 92029607
+    .word -11493169, -92029607
+    .word -86195106, -690192736
+    .word 86195106, 690192736
+    .word -55082018, -441059945
+    .word 55082018, 441059945
+    .word -62017265, -496592762
+    .word 62017265, 496592762
+    .word 16565808, 132647906
+    .word -16565808, -132647906
+    .word 62925155, 503862538
+    .word -62925155, -503862538
+    .word -35688747, -285771607
+    .word 35688747, 285771607
+    .word -33291135, -266573134
+    .word 33291135, 266573134
+    .word -20635213, -165232979
+    .word 20635213, 165232979
+    .word 5607439, 44900620
+    .word -5607439, -44900620
+    .word -84163616, -673925923
+    .word 84163616, 673925923
+    .word -68406625, -547754482
+    .word 68406625, 547754482
+    .word -43729975, -350160380
+    .word 43729975, 350160380
+    .word 84887516, 679722430
+    .word -84887516, -679722430
+    .word -47684634, -381826643
+    .word 47684634, 381826643
+    .word -18540649, -148461112
+    .word 18540649, 148461112
+    .word 82384359, 659678824
+    .word -82384359, -659678824
+    .word 133560109, 1069459988
+    .word -133560109, -1069459988
+    .word -64923676, -519865357
+    .word 64923676, 519865357
+    .word 62296898, 498831876
+    .word -62296898, -498831876
+    .word -115993760, -928800419
+    .word 115993760, 928800419
+    .word -34117767, -273192250
+    .word 34117767, 273192250
+    .word 81207529, 650255556
+    .word -81207529, -650255556
+    .word -80731427, -646443250
+    .word 80731427, 646443250
+    .word -60911892, -487741675
+    .word 60911892, 487741675
+    .word 49799916, 398764406
+    .word -49799916, -398764406
+    .word -41989376, -336222828
+    .word 41989376, 336222828
+    .word 117746825, 942837790
+    .word -117746825, -942837790
+    .word 77501245, 620578114
+    .word -77501245, -620578114
+    .word -63199504, -506059341
+    .word 63199504, 506059341
+    .word -86647139, -693812314
+    .word 86647139, 693812314
+    .word -81053394, -649021346
+    .word 81053394, 649021346
+    .word 133081615, 1065628528
+    .word -133081615, -1065628528
+    .word -14613703, -117016756
+    .word 14613703, 117016756
+    .word 31234073, 250101558
+    .word -31234073, -250101558
+    .word -32030552, -256479229
+    .word 32030552, 256479229
+    .word 131751217, 1054975591
+    .word -131751217, -1054975591
+    .word 36405869, 291513840
+    .word -36405869, -291513840
+    .word 123045147, 985263208
+    .word -123045147, -985263208
+    .word 52878196, 423413213
+    .word -52878196, -423413213
+    .word -72317259, -579068223
+    .word 72317259, 579068223
+    .word -10484504, -83952893
+    .word 10484504, 83952893
+    .word 60227130, 482258559
+    .word -60227130, -482258559
+    .word 21334361, 170831288
+    .word -21334361, -170831288
+    .word -131191855, -1050496594
+    .word 131191855, 1050496594
+    .word -35690094, -285782393
+    .word 35690094, 285782393
+    .word 5579678, 44678328
+    .word -5579678, -44678328
+    .word -9816546, -78604332
+    .word 9816546, 78604332
+    .word -66662577, -533789313
+    .word 66662577, 533789313
+    .word 71169730, 569879578
+    .word -71169730, -569879578
+    .word -50224501, -402164199
+    .word 50224501, 402164199
+    .word -4259409, -34106497
+    .word 4259409, 34106497
+    .word 107681526, 862241611
+    .word -107681526, -862241611
+    .word 2821427, 22592100
+    .word -2821427, -22592100
+    .word 53361571, 427283756
+    .word -53361571, -427283756
+    .word 104937856, 840272137
+    .word -104937856, -840272137
+    .word 101135226, 809823220
+    .word -101135226, -809823220
+    .word -47216325, -378076738
+    .word 47216325, 378076738
+    .word 62953087, 504086199
+    .word -62953087, -504086199
+    .word 31829826, 254871949
+    .word -31829826, -254871949
+    .word -13065637, -104620879
+    .word 13065637, 104620879
+    .word 25431303, 203636858
+    .word -25431303, -203636858
+    .word -11829858, -94725588
+    .word 11829858, 94725588
+    .word -131783803, -1055236518
+    .word 131783803, 1055236518
+    .word 13409820, 107376866
+    .word -13409820, -107376866
+    .word -32662659, -261540719
+    .word 32662659, 261540719
+    .word -85423795, -684016593
+    .word 85423795, 684016593
+    .word 75413849, 603863643
+    .word -75413849, -603863643
+    .word 63844756, 511226088
+    .word -63844756, -511226088
+    .word -17960386, -143814754
+    .word 17960386, 143814754
+    .word 12197401, 97668626
+    .word -12197401, -97668626
+    .word 3720967, 29795014
+    .word -3720967, -29795014
+    .word -106010364, -848860063
+    .word 106010364, 848860063
+    .word -73237183, -586434359
+    .word 73237183, 586434359
+    .word 75072247, 601128323
+    .word -75072247, -601128323
+    .word 9042694, 72407843
+    .word -9042694, -72407843
+    .word -2571307, -20589306
+    .word 2571307, 20589306
+    .word -61891875, -495588723
+    .word 61891875, 495588723
+    .word 27189077, 217711936
+    .word -27189077, -217711936
+    .word -47965642, -384076767
+    .word 47965642, 384076767
+    .word -99824256, -799325850
+    .word 99824256, 799325850
+    .word -85165011, -681944424
+    .word 85165011, 681944424
+    .word 15766141, 126244708
+    .word -15766141, -126244708
+    .word -110596469, -885582524
+    .word 110596469, 885582524
+    .word -101968852, -816498340
+    .word 101968852, 816498340
+    .word -77856053, -623419179
+    .word 77856053, 623419179
+    .word -106810059, -855263486
+    .word 106810059, 855263486
+    .word -31694834, -253791024
+    .word 31694834, 253791024
+    .word 66809971, 534969545
+    .word -66809971, -534969545
+    .word 17833385, 142797815
+    .word -17833385, -142797815
+    .word -25830357, -206832216
+    .word 25830357, 206832216
+    .word 95676496, 766113363
+    .word -95676496, -766113363
+    .word -70786149, -566808118
+    .word 70786149, 566808118
+    .word 6120222, 49006643
+    .word -6120222, -49006643
+    .word -117282818, -939122333
+    .word 117282818, 939122333
+    .word -11404183, -91317067
+    .word 11404183, 91317067
+    .word 27322793, 218782645
+    .word -27322793, -218782645
+    .word 103521908, 828934173
+    .word -103521908, -828934173
+    .word 13586414, 108790913
+    .word -13586414, -108790913
+    .word -94698894, -758285380
+    .word 94698894, 758285380
+.Lwntt_radix8_4:
+    .word 1, 8, -111243726, -890765325, 78522975, 628759444, 68482754, 548364072
+    .word 1, 8, -68482754, -548364072, -78522975, -628759444, 111243726, 890765325
+    .word -21380486, -171200626, -89863240, -719564698
+    .word -42760972, -342401252, 88463217, 708354251
+    .word 134094849, 134094849, 134094849, 134094849
+.Lwntt_crt:
+    .word -1868267581, -1064189974, 277381099, 540229622
+    .word 962068292, -322185521, -1313960213, 841492403
+    .word -63921036, -23031379, -21985169, -10472645
+    .word 1075560442, -2079041576, -6284354, 268189697
+    .word 16777216, 16777216, 16777216, 16777216
+    .zero 32
+.Lwntt_partition_reciprocals:
+    .quad 8108326379969318657
+    .quad 11879084984690021185
+    .quad 12281184736407216911
+    .quad 6051507249648537371
+    .quad 12248335950375084084
+.section .note.GNU-stack,"",%progbits
