@@ -97,6 +97,21 @@ Raspberry Pi 5 with AArch64 Linux.
 ./mull/256bits/top/do
 ```
 
+On AArch64 Linux, benchmark a specific pilot `opt/` archive by its filename hash.
+
+```sh
+make -C mull/256bits bench 4f230290d5f38114
+```
+
+On native Apple M4, `make bench` uses the package's P-core runner by default
+when present. Set `CORE` to select an available runner explicitly.
+
+```sh
+cd gf/3t2p324m1/fp2/montmul/ulazy2p_ulazy2p/single
+make bench 10bd2ddb2b83188a CORE=pcore
+make bench 10bd2ddb2b83188a CORE=ecore
+```
+
 On native arm64 macOS, use the 505-bit Fp2 package's runner for the core
 you want to measure.
 
@@ -107,9 +122,45 @@ cd gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/top
 ```
 
 Each runner compiles its selected archive and checks it against an
-independent reference before timing. The package READMEs list the build
-requirements and sample settings.
+independent reference before timing. The 256-bit and 512-bit multiplication
+packages and the `2p255m19` field packages expose build requirements and
+benchmark options through `./do --help`.
 [Pi 5 package](mull/256bits/top/README.md) · [Apple M4 package](gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/top/README.md)
+
+### Refresh package README tables
+
+`genReadme.sh` uses Python 3.10 or newer to detect implementation,
+aggregate, and standalone `top/` READMEs from the directory layout. It
+previews a diff by default. With no path, it targets `mull/256bits`,
+`mull/512bits`, `gf/2p255m19`, and `gf/3t2p324m1/fp2`.
+Keep each implementation README to the ABI, preconditions, postconditions,
+and assembly cycle tables. Link assembly filenames and write cycle counts
+as plain numbers.
+Keep selection experiments and detailed comparison methods in `mutationhistory.md`.
+Aggregate READMEs give a short hand-written introduction above the generated
+`Options` list. Each option links to an immediate child.
+Standalone READMEs use ABI, Selected assembly, Run, and Verification and
+benchmarks, in that order.
+It scans `opt/` for the assembly list, uses the saved benchmark records
+for measured cycles, and adds a column for each packaged architecture.
+For standalone READMEs, it builds the selected assembly table from
+`top/<architecture>/` and checks each packaged copy against `opt/`.
+Use `--recursive` to include the packages under a path.
+
+```sh
+./scripts/genReadme.sh --list
+./scripts/genReadme.sh --dir=mull/256bits/README.md
+./scripts/genReadme.sh --dir=gf --dir=mull --recursive --check
+./scripts/genReadme.sh --dir=gf/3t2p324m1/fp2 --recursive --write
+./scripts/genReadme.sh --dir=gf/2p255m19 --recursive --bench --write
+```
+
+Run `--bench` on a Raspberry Pi 5 with access to the hardware cycle counter.
+It verifies and measures the selected Cortex-A76 archives. Use `--all-archives`
+to measure every `opt/` archive in the requested packages that accept an
+explicit assembly path. Use `--write` to save the results to the
+[benchmark CSV](docs/benchmarks/gen-readme-pi5.csv) and update the requested
+README sections. Use `--check` to verify that those sections are current.
 
 ## Repository layout
 
