@@ -114,7 +114,7 @@ requirements and sample settings.
 ## Repository layout
 
 - [`mull/`](#full-width-multiplication) contains full-width unsigned multiplication for 256 to 131072 bits.
-- [`gf/`](gf/README.md#implementation-contracts) contains prime-field and Fp2 kernels organized by modulus and operation.
+- [`gf/`](gf/README.md#options) contains prime-field and Fp2 kernels organized by modulus and operation.
 
 Each implementation README gives the ABI, preconditions, postconditions,
 and cycle counts for the archives in `opt/`. Copy an implementation's
