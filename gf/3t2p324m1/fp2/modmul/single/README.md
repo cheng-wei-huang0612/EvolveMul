@@ -35,9 +35,13 @@ limbs each.
 | --- | --- | ---: |
 | Cortex-A76 | [`__15.opt.a3cf9ddc882792b7.s`](opt/__15.opt.a3cf9ddc882792b7.s) | **372.256** |
 
+The selected score is the candidate median from a bracketed comparison.
+
 ## Archived assembly cycle counts
 
 Hardware columns report independent-call medians or matched measurements.
+
+<!-- BEGIN genReadme:archive-cycles -->
 
 | Archived assembly | Cortex-A76 hardware cycles/call |
 | --- | ---: |
@@ -58,6 +62,8 @@ Hardware columns report independent-call medians or matched measurements.
 | [`__12.opt.89e3d817d276f4c3.s`](opt/__12.opt.89e3d817d276f4c3.s) | 414.301 |
 | [`__13.opt.e2e345d77fc4829f.s`](opt/__13.opt.e2e345d77fc4829f.s) | 424.669 |
 | [`__14.opt.4b1c9d938bbb2db6.s`](opt/__14.opt.4b1c9d938bbb2db6.s) | 412.322 |
-| [`__15.opt.a3cf9ddc882792b7.s`](opt/__15.opt.a3cf9ddc882792b7.s) | [372.256](top/README.md#recorded-validation-and-speed) |
+| [`__15.opt.a3cf9ddc882792b7.s`](opt/__15.opt.a3cf9ddc882792b7.s) | 372.256 |
 | [`__15.opt.d76a477b9252911b.s`](opt/__15.opt.d76a477b9252911b.s) | 393.482 |
 | [`__15.opt.45af2997dcef758e.s`](opt/__15.opt.45af2997dcef758e.s) | 401.008 |
+
+<!-- END genReadme:archive-cycles -->

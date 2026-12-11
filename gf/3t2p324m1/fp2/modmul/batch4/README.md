@@ -37,9 +37,13 @@ limbs each.
 | --- | --- | ---: |
 | Cortex-A76 | [`__15.opt.3b4155442443251b.s`](opt/__15.opt.3b4155442443251b.s) | **1373.118** |
 
+The selected score is the median of five balanced comparison run medians.
+
 ## Archived assembly cycle counts
 
 Hardware columns report independent-call medians or matched measurements.
+
+<!-- BEGIN genReadme:archive-cycles -->
 
 | Archived assembly | Cortex-A76 hardware cycles/call |
 | --- | ---: |
@@ -64,3 +68,5 @@ Hardware columns report independent-call medians or matched measurements.
 | [`__14.opt.7bbcb3cb05fb7f40.s`](opt/__14.opt.7bbcb3cb05fb7f40.s) | 1402.790 |
 | [`__15.opt.3b4155442443251b.s`](opt/__15.opt.3b4155442443251b.s) | 1373.118 |
 | [`__15.opt.bc7c53e05b0bd114.s`](opt/__15.opt.bc7c53e05b0bd114.s) | 1395.170 |
+
+<!-- END genReadme:archive-cycles -->

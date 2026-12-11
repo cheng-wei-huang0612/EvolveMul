@@ -1,53 +1,52 @@
 # Standalone fe3t2p324m1_sqr
 
-The kernel computes `A^2 mod p` for `p = 3 * 2^324 - 1`.
-On AArch64 Linux, run `./do` from this directory. The runner prints the
-assembly digest, builds the correctness test and runs the benchmark
-after the test passes. A failure exits nonzero.
+## ABI
+
+Registers `x0` (`out`), `x1` (`a`) carry the arguments in order under AAPCS64. All
+arguments are buffer pointers.
 
 ```c
 void fe3t2p324m1_sqr(uint64_t out[6], const uint64_t a[6]);
 ```
 
-A is a canonical field element. The caller supplies canonical unsigned field elements in
-`[0, p)`. A field element is six little-endian 64-bit limbs at an
-8-byte-aligned address. Each input buffer and the output buffer may be
-identical or disjoint. The result written to `out` is canonical.
+Work modulo $p=3\cdot 2^{324} - 1$. A field element uses 6 little-endian 64-bit limbs.
 
-## Selected artifact
+### Preconditions
 
-| Actual test CPU | Runner | Selected artifact | Full SHA-256 |
+- Each pointer covers 48 valid bytes, readable for input and writable for output, with
+  eight-byte alignment. Buffer pairs may have identical start addresses or be disjoint.
+- Each field-element input is an unsigned integer in $[0,p)$.
+
+### Postconditions
+
+- The output is congruent to $A^2$ modulo $p$, with each output field element in
+  $[0,p)$. The result uses the input values at entry, including for exact aliases.
+- The function writes the full output buffer. Input-only buffers and AAPCS64
+  callee-saved state are preserved.
+
+## Selected assembly
+
+| Architecture | Runner | Selected assembly | Full SHA-256 |
 | --- | --- | --- | --- |
-| Pi 5 Cortex-A76 | [`cortex-a76/do`](cortex-a76/do) | [`__8.opt.547f8ea8dd9091a6.s`](cortex-a76/__8.opt.547f8ea8dd9091a6.s) | `547f8ea8dd9091a6718b69fef7c46148c5eccf18affec28adf364921ab75023e` |
+| `cortex-a76` | [`cortex-a76/do`](cortex-a76/do) | [`__8.opt.547f8ea8dd9091a6.s`](cortex-a76/__8.opt.547f8ea8dd9091a6.s) | `547f8ea8dd9091a6718b69fef7c46148c5eccf18affec28adf364921ab75023e` |
 
-The root [`./do`](do) selects Cortex-A76 on AArch64 Linux.
+## Run
 
-The selected assembly requires AArch64 with Advanced SIMD. The test also
-uses Advanced SIMD to check ABI-preserved D registers. The package builds with a
-GNU-compatible C compiler and assembler, Linux development headers,
-a POSIX shell, and `sha256sum`.
-
-The runner defaults to `-mcpu=cortex-a76` and builds with
-`-O3 -std=c11 -Wall -Wextra -Werror`. `CC` and `CPU_FLAGS` override the
-compiler and CPU flags. An explicit assembly path can be passed to `do`.
-
-## Benchmark settings
+Run from this package directory on AArch64 Linux.
 
 ```sh
-./do
-CPU=1 REPS=51 CALLS=1000000 RANDOM_CASES=2000000 ./do
+CPU=1 RANDOM_CASES=2000000 REPS=51 CALLS=1000000 ./do
 ```
 
-The defaults are CPU 1, 31 samples of 200,000 calls and 200,000 random
-correctness inputs, plus deterministic cases. `REPS` accepts 3–101 and
-`CALLS` accepts at least 1,000.
+The Linux runner requires an AArch64 system with Advanced SIMD, a GNU-compatible C
+compiler and assembler, Linux development headers, a POSIX shell, and `sha256sum`.
+`CC` and `CPU_FLAGS` override the compiler and target flags. An optional assembly
+path selects an archive with the same ABI.
 
-The Linux benchmark uses pinned, unscaled user-space hardware cycles via
-`perf_event_open`. If opening the event fails, the runner reports the reason
-and labels its ADD-calibrated cycle estimates. An invalid hardware sample
-ends the run with an error.
+With no overrides, the runner uses CPU 1, 31 samples of 200,000 calls,
+and 200,000 random inputs plus deterministic cases.
 
-## Measurements
+## Verification and benchmarks
 
 The selected package passed **2,001,422 correctness cases** on Pi 5
 using Debian GCC 14.2.0-19, GNU Assembler 2.44, glibc 2.41 and Linux
@@ -58,8 +57,11 @@ callee-saved registers.
 An arm64 Docker correctness run passed 201,422 cases with
 GCC 13.3.0, GNU Assembler 2.42, glibc 2.39 and `-march=armv8-a`.
 
-The Pi 5 benchmark used CPU 1 and 51 samples of 1,000,000 calls.
-Results include call, loop and store costs.
+The Pi 5 comparison bracketed the selected assembly with baseline runs.
+Each run used 51 samples of 1,000,000 calls on CPU 1.
+Pi 5 timings use pinned, unscaled user-mode hardware cycles from `perf_event_open`
+and include call and loop overhead. If the hardware counter cannot open, the
+runner labels its dependent-ADD cycle estimates separately.
 
 | Exact artifact or benchmark target | Min hardware cycles/call | Median hardware cycles/call | p90 hardware cycles/call | Median ns/call |
 | --- | ---: | ---: | ---: | ---: |

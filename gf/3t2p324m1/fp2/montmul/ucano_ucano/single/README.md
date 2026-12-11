@@ -35,9 +35,13 @@ limbs each. The Montgomery radix is $R=2^{384}$.
 | --- | --- | ---: |
 | Cortex-A76 | [`__15.opt.5a8274e0215104ea.s`](opt/__15.opt.5a8274e0215104ea.s) | **288.440** |
 
+The selected score is the candidate median from a bracketed comparison.
+
 ## Archived assembly cycle counts
 
 Hardware columns report independent-call medians or matched measurements.
+
+<!-- BEGIN genReadme:archive-cycles -->
 
 | Archived assembly | Cortex-A76 hardware cycles/call |
 | --- | ---: |
@@ -61,3 +65,5 @@ Hardware columns report independent-call medians or matched measurements.
 | [`__13.opt.59e7bd84f21148bd.s`](opt/__13.opt.59e7bd84f21148bd.s) | 316.705 |
 | [`__14.opt.b83de1cc1e1a51f2.s`](opt/__14.opt.b83de1cc1e1a51f2.s) | 371.042 |
 | [`__15.opt.5a8274e0215104ea.s`](opt/__15.opt.5a8274e0215104ea.s) | 288.440 |
+
+<!-- END genReadme:archive-cycles -->

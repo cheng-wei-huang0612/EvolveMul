@@ -31,6 +31,8 @@ Work modulo $p=3\cdot 2^{324} - 1$. A field element uses 6 little-endian 64-bit 
 | --- | --- | ---: |
 | Cortex-A76 | [`__6.opt.b7f548999cb5bbb1.s`](opt/__6.opt.b7f548999cb5bbb1.s) | **41.025** |
 
+The selected score is the candidate median from a bracketed comparison.
+
 ## Archived assembly cycle counts
 
 Hardware columns report independent-call medians or matched measurements.

@@ -1,0 +1,12 @@
+# Fp2 Montgomery squaring
+
+`single` performs one operation per call, and `batch4` performs four independent operations per call. In Montgomery variant names, `{in}_{out}` gives the allowed input and output coefficient ranges. The range codes `ucano` and `ulazy2p` mean $[0,p)$ and $[0,2p)$, respectively.
+
+<!-- BEGIN genReadme:aggregate-children -->
+
+## Options
+
+- [`ulazy2p_ucano`](ulazy2p_ucano/README.md)
+- [`ulazy2p_ulazy2p`](ulazy2p_ulazy2p/README.md)
+
+<!-- END genReadme:aggregate-children -->

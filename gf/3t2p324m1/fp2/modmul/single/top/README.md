@@ -1,50 +1,65 @@
 # Standalone fe3t2p324m1_xp2a1_mul
 
-Multiply in $\mathbb F_p[X]/(X^2+1)$ for $p=3\cdot2^{324}-1$.
+## ABI
+
+Registers `x0` (`out`), `x1` (`a`), `x2` (`b`) carry the arguments in order under
+AAPCS64. All arguments are buffer pointers.
 
 ```c
-void fe3t2p324m1_xp2a1_mul(uint64_t out[12],
-                          const uint64_t a[12], const uint64_t b[12]);
+void fe3t2p324m1_xp2a1_mul(
+    uint64_t out[12],
+    const uint64_t a[12],
+    const uint64_t b[12]);
 ```
 
-Each 96-byte buffer is aligned to eight bytes. Six little-endian limbs
-hold the constant coefficient, followed by six limbs for the coefficient
-of $X$. The caller provides canonical unsigned coefficients in `[0,p)`
-and the result has the same range. Buffers may be disjoint or have identical
-starts, including three equal pointers.
+Work in $\mathbb F_p[i]$ with $p=3\cdot 2^{324} - 1$ and $i^2=-1$. An Fp2 element stores
+the real coefficient followed by the coefficient of $i$, with 6 little-endian 64-bit
+limbs each.
 
-## Selected artifact
+### Preconditions
 
-| Actual test CPU | Runner | Selected artifact | Full SHA-256 |
+- Each pointer covers 96 valid bytes, readable for input and writable for output, with
+  eight-byte alignment. Buffer pairs may have identical start addresses or be disjoint.
+- Each input coefficient is an unsigned integer in $[0,p)$.
+
+### Postconditions
+
+- The output is congruent to $AB$ modulo $p$, with each output coefficient in $[0,p)$.
+  The result uses the input values at entry, including for exact aliases.
+- The function writes the full output buffer. Input-only buffers and AAPCS64
+  callee-saved state are preserved.
+
+## Selected assembly
+
+| Architecture | Runner | Selected assembly | Full SHA-256 |
 | --- | --- | --- | --- |
-| Pi 5 Cortex-A76 | [`cortex-a76/do`](cortex-a76/do) | [`__15.opt.a3cf9ddc882792b7.s`](cortex-a76/__15.opt.a3cf9ddc882792b7.s) | `a3cf9ddc882792b715735ca483e64b02bf3a92dbca9912c14b616efd495cce11` |
+| `cortex-a76` | [`cortex-a76/do`](cortex-a76/do) | [`__15.opt.a3cf9ddc882792b7.s`](cortex-a76/__15.opt.a3cf9ddc882792b7.s) | `a3cf9ddc882792b715735ca483e64b02bf3a92dbca9912c14b616efd495cce11` |
 
 ## Run
 
-On AArch64 Linux, run `./do` in this directory. It builds and runs the
-correctness suite before timing the selected assembly. It requires Advanced
-SIMD, a GNU-compatible C compiler and assembler, Linux development headers,
-a POSIX shell, and `sha256sum`. The default target is `-mcpu=cortex-a76`.
-
-`CC` and `CPU_FLAGS` override build settings. `CPU`, `RANDOM_CASES`, `REPS`
-and `CALLS` control the validation and benchmark. An optional assembly path
-selects an artifact with the same symbol and arithmetic contract.
+Run from this package directory on AArch64 Linux.
 
 ```sh
 CPU=1 RANDOM_CASES=2000000 REPS=51 CALLS=1000000 ./do
 ```
 
-On arm64 Linux without a Cortex-A76, set `CPU_FLAGS=-march=armv8-a`
-for the Docker build.
+The Linux runner requires an AArch64 system with Advanced SIMD, a GNU-compatible C
+compiler and assembler, Linux development headers, a POSIX shell, and `sha256sum`.
+`CC` and `CPU_FLAGS` override the compiler and target flags. An optional assembly
+path selects an archive with the same ABI.
 
-## Recorded validation and speed
+On arm64 Linux without a Cortex-A76, set `CPU_FLAGS=-march=armv8-a`.
 
-Pi 5 Cortex-A76 measured **372.256 hardware cycles/call** over 51 samples of
-1,000,000 calls each on CPU 1. The benchmark uses unscaled user-mode cycles
-from Linux `perf_event_open` and includes call and loop overhead. When the
-counter cannot be opened, the runner labels its ADD-based estimates separately.
+## Verification and benchmarks
+
+### Standalone verification
 
 The Pi 5 build passed 2,115,493 cases with GCC 14.2.0 and GNU Assembler 2.44.
+Arm64 Docker passed 2,115,493 cases with GCC 13.3.0, GNU Assembler 2.42, and `-march=armv8-a`.
 
-Arm64 Docker passed 2,115,493 cases with GCC 13.3.0, GNU Assembler
-2.42 and `-march=armv8-a`.
+The Pi 5 candidate leg of the bracketed comparison measured a median of
+**372.256 hardware cycles/call** over 51 samples of 1,000,000 calls on CPU 1.
+
+Pi 5 timings use pinned, unscaled user-mode hardware cycles from `perf_event_open`
+and include call and loop overhead. If the hardware counter cannot open, the
+runner labels its dependent-ADD cycle estimates separately.

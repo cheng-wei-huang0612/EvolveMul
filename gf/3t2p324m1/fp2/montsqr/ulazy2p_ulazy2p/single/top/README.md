@@ -1,171 +1,102 @@
 # Standalone Fp2 Montgomery square
 
-The [kernel contract](../README.md) describes the AAPCS64 entry point,
-the 96-byte coefficient-pair layout and the input and output
-range of `[0, 2p)`.
+## ABI
 
-## Selected artifact
+Registers `x0` (`out`), `x1` (`a`) carry the arguments in order under AAPCS64. All
+arguments are buffer pointers.
 
-| Actual test CPU | Runner | Selected artifact | Full SHA-256 |
+```c
+void fe3t2p324m1_xp2a1_montsqr_ulazy2p_ulazy2p(
+    uint64_t out[12],
+    const uint64_t a[12]);
+```
+
+Work in $\mathbb F_p[i]$ with $p=3\cdot 2^{324} - 1$ and $i^2=-1$. An Fp2 element stores
+the real coefficient followed by the coefficient of $i$, with 6 little-endian 64-bit
+limbs each. The Montgomery radix is $R=2^{384}$.
+
+### Preconditions
+
+- Each pointer covers 96 valid bytes, readable for input and writable for output, with
+  eight-byte alignment. Buffer pairs may have identical start addresses or be disjoint.
+- Each input coefficient is an unsigned integer in $[0,2p)$.
+
+### Postconditions
+
+- The output is congruent to $A^2R^{-1}$ modulo $p$, with each output coefficient in
+  $[0,2p)$. The result uses the input values at entry, including for exact aliases.
+- The function writes the full output buffer. Input-only buffers and AAPCS64
+  callee-saved state are preserved.
+
+## Selected assembly
+
+| Architecture | Runner | Selected assembly | Full SHA-256 |
 | --- | --- | --- | --- |
-| Pi 5 Cortex-A76 | [`cortex-a76/do`](cortex-a76/do) | [`__9.opt.0ecb9a403b601909.s`](cortex-a76/__9.opt.0ecb9a403b601909.s) | `0ecb9a403b60190985ccc57e25e9a0beab19b74c1aa5df45ee998315a0c6ef5e` |
-| Apple M4 P-core | [`apple-m4-pcore/do`](apple-m4-pcore/do) | [`__20.opt.7f295b6d651e0388.s`](apple-m4-pcore/__20.opt.7f295b6d651e0388.s) | `7f295b6d651e0388086ac7d9efea24157e046080fc67910c8729e6a13ecf9679` |
-| Apple M4 E-core | [`apple-m4-ecore/do`](apple-m4-ecore/do) | [`__21.opt.28f3b676ba1be752.s`](apple-m4-ecore/__21.opt.28f3b676ba1be752.s) | `28f3b676ba1be75247d8a4acd8f1633583aae8d1027bc931e8d1198af2d019c1` |
+| `apple-m4-ecore` | [`apple-m4-ecore/do`](apple-m4-ecore/do) | [`__21.opt.28f3b676ba1be752.s`](apple-m4-ecore/__21.opt.28f3b676ba1be752.s) | `28f3b676ba1be75247d8a4acd8f1633583aae8d1027bc931e8d1198af2d019c1` |
+| `apple-m4-pcore` | [`apple-m4-pcore/do`](apple-m4-pcore/do) | [`__20.opt.7f295b6d651e0388.s`](apple-m4-pcore/__20.opt.7f295b6d651e0388.s) | `7f295b6d651e0388086ac7d9efea24157e046080fc67910c8729e6a13ecf9679` |
+| `cortex-a76` | [`cortex-a76/do`](cortex-a76/do) | [`__9.opt.0ecb9a403b601909.s`](cortex-a76/__9.opt.0ecb9a403b601909.s) | `0ecb9a403b60190985ccc57e25e9a0beab19b74c1aa5df45ee998315a0c6ef5e` |
 
 ## Run
 
-On AArch64 Linux, run `./do` in this directory. It builds and runs the
-correctness suite before timing the selected assembly. It requires Advanced
-SIMD, a GNU-compatible C compiler and assembler, Linux development headers,
-a POSIX shell, and `sha256sum`. The default target is `-mcpu=cortex-a76`.
+### Raspberry Pi 5
 
-`CC` and `CPU_FLAGS` override build settings. `CPU`, `RANDOM_CASES`, `REPS`
-and `CALLS` control the validation and benchmark. An optional assembly path
-selects an artifact with the same symbol and arithmetic contract.
+Run from this package directory on AArch64 Linux.
 
 ```sh
 CPU=1 RANDOM_CASES=2000000 REPS=51 CALLS=1000000 ./do
 ```
 
-For correctness only on arm64 Linux, use `TEST_ONLY=1`. The same test runs
-in an arm64 Docker container with an AArch64 compiler and toolchain.
+The Linux runner requires an AArch64 system with Advanced SIMD, a GNU-compatible C
+compiler and assembler, Linux development headers, a POSIX shell, and `sha256sum`.
+`CC` and `CPU_FLAGS` override the compiler and target flags. An optional assembly
+path selects an archive with the same ABI.
+
+For correctness only in arm64 Docker, run the Linux test without timing.
 
 ```sh
 TEST_ONLY=1 CPU_FLAGS=-march=armv8-a+simd ./do
 ```
 
-On native Apple M4, the root runner selects P-core. Use
-`./apple-m4-ecore/do` for E-core. To repeat the native correctness check
-of the Cortex-A76 archive on P-core, run
-`python3 -B common/m4_kernel_image.py cortex-a76/__9.opt.0ecb9a403b601909.s`.
+### Apple M4
 
-## Standalone verification
+On native Apple M4, the root runner selects the P-core archive.
+Use the E-core runner for E-core measurements.
 
-| Actual CPU | Correctness cases | Median hardware cycles/call |
-| --- | ---: | ---: |
-| Pi 5 Cortex-A76 | 2,001,287 | 215.580 |
-| Apple M4 P-core | 2,001,287 | 69.746 |
-| Apple M4 E-core | 2,001,287 | 113.939 |
+```sh
+taskpolicy -l 0 -t 0 env RANDOM_CASES=2000000 FEEDBACK=0 REPS=51 CALLS=32768 ./do
+taskpolicy -c background env RANDOM_CASES=2000000 FEEDBACK=0 REPS=51 CALLS=65536 ./apple-m4-ecore/do
+```
 
-Pi 5 Cortex-A76 used 51 samples of 1,000,000 calls each on CPU 1.
-The benchmark uses unscaled user-mode cycles
-from Linux `perf_event_open` and includes call and loop overhead. When the
-counter cannot be opened, the runner labels its ADD-based estimates separately.
+The native macOS runner uses Apple Clang, Python 3, `otool`, `ld.lld`, and
+`llvm-objcopy`. It verifies the linked instruction bytes and checks
+correctness before measuring the selected core with `thread_selfcounts`.
+`FEEDBACK=1` measures a dependent chain.
 
-The Pi 5 build passed 2,001,287 cases with GCC 14.2.0 and GNU Assembler 2.44.
+To check the Cortex-A76 archive on Apple M4 P-core without timing, run
 
-Arm64 Docker and native Apple M4 each passed 2,001,287 cases.
-That earlier M4 run checked correctness.
+```sh
+python3 -B common/m4_kernel_image.py cortex-a76/__9.opt.0ecb9a403b601909.s
+```
 
-## Apple M4 core selections, 2026-12-07
+## Verification and benchmarks
 
-Run `./do` or [`./apple-m4-pcore/do`](apple-m4-pcore/do) on native Apple M4.
-Use [`./apple-m4-ecore/do`](apple-m4-ecore/do) for E-core.
-On AArch64 Linux, `./do` dispatches to the Cortex-A76 runner.
-Both M4 runners use Python 3, Apple Clang with `-mcpu=apple-m4`,
-`ld.lld`, `llvm-objcopy`, and `otool`. They verify the linked bytes and
-run the packaged correctness suite before timing.
+### Standalone verification
 
-The table records the initial selections from December 7.
+These are standalone medians. The Pi 5 tests and timings ran on Cortex-A76
+with GCC 14.2.0 and GNU Assembler 2.44. The benchmark was pinned to CPU 1.
 
-| Target | Matched PMU cycles/call | Standalone PMU cycles/call | Calls per sample | Correctness cases |
+| CPU | Correctness cases | Samples | Calls per sample | Median hardware cycles/call |
 | --- | ---: | ---: | ---: | ---: |
-| Apple M4 P-core | 71.631 | 71.800 | 32,768 | 2,001,287 |
-| Apple M4 E-core | 123.547 | 123.442 | 65,536 | 2,001,287 |
+| Pi 5 Cortex-A76 | 2,001,287 | 51 | 1,000,000 | 215.580 |
+| Apple M4 P-core | 2,001,287 | 51 | 32,768 | 69.746 |
+| Apple M4 E-core | 2,001,287 | 51 | 65,536 | 113.939 |
 
-The standalone package measurements use 51 PMU samples over 256
-deterministic inputs with independent calls. Select `FEEDBACK=1` to
-measure dependent calls. `RANDOM_CASES`, `REPS`, and `CALLS` control
-the run. An optional assembly path selects a compatible archive.
+Pi 5 timings use pinned, unscaled user-mode hardware cycles from `perf_event_open`
+and include call and loop overhead. If the hardware counter cannot open, the
+runner labels its dependent-ADD cycle estimates separately.
 
-[Archive comparison and validation](../README.md#apple-m4-core-selections-2026-12-07)
+Apple M4 medians use independent calls over 256 deterministic inputs and filter
+cross-core samples and anomalous retired-instruction counts.
 
-## Apple M4 E-core research selection 16 fe5365db, 2026-12-08
-
-The selected archive measured **122.276 PMU cycles/call** in the paired
-comparison, 1.04% below the frozen incumbent. Its standalone
-package passed 2,001,287 correctness cases and measured 122.476 PMU
-cycles/call with 51 samples of 65,536 independent calls.
-
-Run `taskpolicy -l 0 -t 0 ./do` for P-core and
-`taskpolicy -c background ./apple-m4-ecore/do` for E-core. The
-benchmark warms and verifies thread residency before collecting samples
-and filters retired-instruction counts against a calibrated reference.
-The measurement includes the entire kernel, call and loop.
-
-[Paired results and provenance](../README.md#apple-m4-e-core-research-selection-16-fe5365db-2026-12-08)
-
-## Apple M4 P-core research selection 17 c3974160, 2026-12-08
-
-The selected archive measured **71.148 PMU cycles/call** in the paired
-comparison, 0.67% below the frozen incumbent. Its standalone
-package passed 2,001,287 correctness cases and measured 70.844 PMU
-cycles/call with 51 samples of 32,768 independent calls.
-
-Run `taskpolicy -l 0 -t 0 ./do` for P-core and
-`taskpolicy -c background ./apple-m4-ecore/do` for E-core. The
-benchmark warms and verifies thread residency before collecting samples
-and filters retired-instruction counts against a calibrated reference.
-The measurement includes the entire kernel, call and loop.
-
-[Paired results and provenance](../README.md#apple-m4-p-core-research-selection-17-c3974160-2026-12-08)
-
-## Apple M4 E-core research selection 18 b37d8c6c, 2026-12-08
-
-The selected archive measured **119.143 PMU cycles/call** in the paired
-comparison, 2.56% below the frozen incumbent. Its standalone
-package passed 2,001,287 correctness cases and measured 119.329 PMU
-cycles/call with 51 samples of 65,536 independent calls.
-
-Run `taskpolicy -l 0 -t 0 ./do` for P-core and
-`taskpolicy -c background ./apple-m4-ecore/do` for E-core. The
-benchmark warms and verifies thread residency before collecting samples
-and filters retired-instruction counts against a calibrated reference.
-The measurement includes the entire kernel, call and loop.
-
-[Paired results and provenance](../README.md#apple-m4-e-core-research-selection-18-b37d8c6c-2026-12-08)
-
-## Apple M4 E-core research selection 19 045730b8, 2026-12-08
-
-The selected archive measured **115.418 PMU cycles/call** in the paired
-comparison, 3.24% below the frozen incumbent. Its standalone
-package passed 2,001,287 correctness cases and measured 115.946 PMU
-cycles/call with 51 samples of 65,536 independent calls.
-
-Run `taskpolicy -l 0 -t 0 ./do` for P-core and
-`taskpolicy -c background ./apple-m4-ecore/do` for E-core. The
-benchmark warms and verifies thread residency before collecting samples
-and filters retired-instruction counts against a calibrated reference.
-The measurement includes the entire kernel, call and loop.
-
-[Paired results and provenance](../README.md#apple-m4-e-core-research-selection-19-045730b8-2026-12-08)
-
-## Apple M4 P-core research selection 20 7f295b6d, 2026-12-08
-
-The selected archive measured **69.298 PMU cycles/call** in the paired
-comparison, 2.60% below the previous selection. Its standalone
-package passed 2,001,287 correctness cases and measured 69.746 PMU
-cycles/call with 51 samples of 32,768 independent calls.
-
-Run `taskpolicy -l 0 -t 0 ./do` for P-core and
-`taskpolicy -c background ./apple-m4-ecore/do` for E-core. The
-benchmark warms and verifies thread residency before collecting samples
-and filters retired-instruction counts against a calibrated reference.
-The measurement includes the entire kernel, call and loop.
-
-[Paired results and provenance](../README.md#apple-m4-p-core-research-selection-20-7f295b6d-2026-12-08)
-
-## Apple M4 E-core research selection 21 28f3b676, 2026-12-08
-
-The selected archive measured **113.460 PMU cycles/call** in the paired
-comparison, 1.25% below the previous selection. Its standalone
-package passed 2,001,287 correctness cases and measured 113.939 PMU
-cycles/call with 51 samples of 65,536 independent calls.
-
-Run `taskpolicy -l 0 -t 0 ./do` for P-core and
-`taskpolicy -c background ./apple-m4-ecore/do` for E-core. The
-benchmark warms and verifies thread residency before collecting samples
-and filters retired-instruction counts against a calibrated reference.
-The measurement includes the entire kernel, call and loop.
-
-[Paired results and provenance](../README.md#apple-m4-e-core-research-selection-21-28f3b676-2026-12-08)
+The Cortex-A76 archive also passed 2,001,287 cases on arm64 Docker and
+in a native Apple M4 P-core correctness run.

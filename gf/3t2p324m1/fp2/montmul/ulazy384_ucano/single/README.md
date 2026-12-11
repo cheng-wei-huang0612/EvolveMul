@@ -16,6 +16,9 @@ Work in $\mathbb F_p[i]$ with $p=3\cdot 2^{324} - 1$ and $i^2=-1$. An Fp2 elemen
 the real coefficient followed by the coefficient of $i$, with 6 little-endian 64-bit
 limbs each. The Montgomery radix is $R=2^{384}$.
 
+The `ulazy2p_ucano/single` and `ulazy384_ucano/single` variants export the same
+symbol. Link one variant based on the input range the caller guarantees.
+
 ### Preconditions
 
 - Each pointer covers 96 valid bytes, readable for input and writable for output, with
@@ -39,6 +42,10 @@ limbs each. The Montgomery radix is $R=2^{384}$.
 
 Hardware columns report independent-call medians or matched measurements.
 
+<!-- BEGIN genReadme:archive-cycles -->
+
 | Archived assembly | Cortex-A76 hardware cycles/call |
 | --- | ---: |
 | [`__0.opt.b1dd7a8ce7c25e8a.s`](opt/__0.opt.b1dd7a8ce7c25e8a.s) | 372.739 |
+
+<!-- END genReadme:archive-cycles -->
