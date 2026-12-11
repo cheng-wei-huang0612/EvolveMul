@@ -10,30 +10,44 @@ SLOTHY for register allocation and instruction scheduling.
 ### Full-width multiplication
 
 On Raspberry Pi 5, EvolveMul used **50.9%–66.6% fewer cycles than tuned GMP**
-and **9.8%–70.6% fewer cycles than s2n-bignum** across the five tested sizes.
+and **9.8%–70.6% fewer cycles than s2n-bignum** across the five tested sizes
+from 256 to 2048 bits.
 
-![Hardware cycles per call for EvolveMul, s2n-bignum, and tuned GMP at 256, 512, 768, 1024, and 2048 bits on Raspberry Pi 5.](docs/benchmarks/pi5-full-width-multiplication.png)
+![Hardware cycles per call for EvolveMul, s2n-bignum, tuned GMP, and FLINT at 256, 512, 768, 1024, and 2048 bits on Raspberry Pi 5.](docs/benchmarks/pi5-full-width-multiplication.png)
 
-The table reports separate runs on Raspberry Pi 5 Cortex-A76 CPU 1 with
-the performance governor at 2.4 GHz. Each implementation uses the same
-inputs and reports the median of 51 samples of one million calls per size.
-The pinned, unscaled user-mode hardware cycles include call and loop overhead.
+![Hardware cycles per call for EvolveMul, s2n-bignum, tuned GMP, and FLINT at 2048 through 131072 bits on Raspberry Pi 5. The cycle axis is logarithmic.](docs/benchmarks/pi5-wide-full-width-multiplication.png)
 
-| Operand size | Archived assembly | EvolveMul cycles/call | GMP (tuned) cycles/call | s2n-bignum cycles/call |
-| --- | --- | ---: | ---: | ---: |
-| [256 bits](mull/256bits/top/README.md) | [`__23.opt.3c6fdadabdcf07aa.s`](mull/256bits/opt/__23.opt.3c6fdadabdcf07aa.s) | 55.375 | 112.711 | 61.433 |
-| [512 bits](mull/512bits/top/README.md) | [`__15.opt.afd8aa31c08e2498.s`](mull/512bits/opt/__15.opt.afd8aa31c08e2498.s) | 199.715 | 459.546 | 221.405 |
-| [768 bits](mull/768bits/top/README.md) | [`__22.opt.8ed49a9e897446c5.s`](mull/768bits/opt/__22.opt.8ed49a9e897446c5.s) | 298.919 | 895.118 | 1,018.393 |
-| [1024 bits](mull/1024bits/top/README.md) | [`__31.opt.4d092e03796b4b8d.s`](mull/1024bits/opt/__31.opt.4d092e03796b4b8d.s) | 612.925 | 1,500.907 | 727.854 |
-| [2048 bits](mull/2048bits/top/README.md) | [`__14.opt.cb9135d6735fe35f.s`](mull/2048bits/opt/__14.opt.cb9135d6735fe35f.s) | 1,824.058 | 4,690.752 | 2,379.193 |
+The table reports medians from separate runs on Raspberry Pi 5 Cortex-A76
+CPU 1 with the performance governor at 2.4 GHz. Each width uses the same
+inputs across implementations. The pinned, unscaled user-mode hardware
+cycles include call and loop overhead. At 32768, 65536, and 131072 bits,
+the EvolveMul column uses the final selected archives and the other
+columns use earlier runs under the same protocol.
 
-Each script benchmarks one implementation. Run them on a Raspberry Pi 5
-with 64-bit Linux and access to user-mode hardware cycle counters.
+| Operand size | Archived assembly | EvolveMul cycles/call | GMP (tuned) cycles/call | s2n-bignum cycles/call | FLINT 3.6.0 cycles/call |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [256 bits](mull/256bits/top/README.md) | [`__23.opt.3c6fdadabdcf07aa.s`](mull/256bits/opt/__23.opt.3c6fdadabdcf07aa.s) | 55.375 | 112.711 | 61.433 | 112.250 |
+| [512 bits](mull/512bits/top/README.md) | [`__15.opt.afd8aa31c08e2498.s`](mull/512bits/opt/__15.opt.afd8aa31c08e2498.s) | 199.715 | 459.546 | 221.405 | 448.003 |
+| [768 bits](mull/768bits/top/README.md) | [`__22.opt.8ed49a9e897446c5.s`](mull/768bits/opt/__22.opt.8ed49a9e897446c5.s) | 298.919 | 895.118 | 1,018.393 | 1,023.720 |
+| [1024 bits](mull/1024bits/top/README.md) | [`__31.opt.4d092e03796b4b8d.s`](mull/1024bits/opt/__31.opt.4d092e03796b4b8d.s) | 612.925 | 1,500.907 | 727.854 | 1,512.478 |
+| [2048 bits](mull/2048bits/top/README.md) | [`__14.opt.cb9135d6735fe35f.s`](mull/2048bits/opt/__14.opt.cb9135d6735fe35f.s) | 1,824.058 | 4,690.752 | 2,379.193 | 4,700.491 |
+| [4096 bits](mull/4096bits/top/README.md) | [`__12.opt.ab1afad65c82032a.s`](mull/4096bits/opt/__12.opt.ab1afad65c82032a.s) | 5,100.768 | 13,974.115 | 28,681.103 | 14,478.951 |
+| [8192 bits](mull/8192bits/top/README.md) | [`__12.opt.99e630f7c18c63a2.s`](mull/8192bits/opt/__12.opt.99e630f7c18c63a2.s) | 14,836.766 | 40,887.953 | 114,845.677 | 43,769.523 |
+| [16384 bits](mull/16384bits/top/README.md) | [`__10.opt.5c064ee6875081f7.s`](mull/16384bits/opt/__10.opt.5c064ee6875081f7.s) | 49,512.931 | 106,908.470 | 459,580.101 | 132,448.577 |
+| [32768 bits](mull/32768bits/top/README.md) | [`__15.opt.575b03c3bda6f511.s`](mull/32768bits/opt/__15.opt.575b03c3bda6f511.s) | 103,907.259 | 272,501.118 | 1,837,375.504 | 292,063.440 |
+| [65536 bits](mull/65536bits/top/README.md) | [`__15.opt.5f3fb2b718cddcdb.s`](mull/65536bits/opt/__15.opt.5f3fb2b718cddcdb.s) | 226,226.114 | 732,265.912 | 7,346,011.250 | 594,775.830 |
+| [131072 bits](mull/131072bits/top/README.md) | [`__16.opt.da7181cdd48e3576.s`](mull/131072bits/opt/__16.opt.da7181cdd48e3576.s) | 489,684.447 | 1,899,420.152 | 29,374,098.238 | 1,252,625.273 |
+
+Each script benchmarks one implementation on a Raspberry Pi 5 with
+64-bit Linux and access to user-mode hardware cycle counters. With no
+arguments, each script runs all 11 supported widths from 256 to 131072
+bits. Pass widths as positional arguments to run a subset.
 
 ```sh
 ./scripts/bench-evolvemul.sh
 ./scripts/bench-gmp.sh
 ./scripts/bench-s2n-bignum.sh
+./scripts/bench-flint.sh
 ```
 
 The scripts verify full products against an independent C reference before
@@ -41,18 +55,22 @@ timing. The EvolveMul script uses the selected Cortex-A76 archives. The GMP
 script builds GMP 6.3.0, tunes the equal-width multiplication thresholds, and
 times `mpn_mul_n`.
 The s2n-bignum script builds the pinned ARM64 routines and screens the
-applicable entries before timing the fastest one. In table order, the
-selected entries are `bignum_mul_4_8`, `bignum_mul_8_16`, generic
-`bignum_mul`, `bignum_kmul_16_32`, and `bignum_kmul_32_64`.
+applicable entries before timing the fastest one. The 256-, 512-, 1024-, and
+2048-bit runs selected `bignum_mul_4_8`, `bignum_mul_8_16`, `bignum_kmul_16_32`,
+and `bignum_kmul_32_64`, respectively. The other widths used `bignum_mul`.
 [s2n-bignum source revision](https://github.com/awslabs/s2n-bignum/tree/421518da1a826fff2e412254ae2be79ab61ac1cc)
+
+The FLINT script uses `pkg-config` to link the installed FLINT development
+library and times the single-threaded `flint_mpn_mul_n` routine.
 
 The scripts need a native C toolchain. GMP and s2n-bignum reuse verified
 builds and use GNU Make for initial builds. The GMP setup also uses `m4`,
 curl, and xz. The s2n-bignum setup also uses Git and GNU binutils.
-Use `CPU`, `REPS`, and `CALLS` to override the core, sample count, or calls per
-sample.
+The defaults are 51 samples of one million calls through 2048 bits and
+31 samples of `67108864 / bits` calls at 4096 bits and above. Use `CPU`,
+`REPS`, and `CALLS` to override the core, sample count, or calls per sample.
 
-## Fp2 Montgomery multiplication
+### Fp2 Montgomery multiplication
 
 EvolveMul's Fp2 multiplication and squaring kernels are integrated into
 SQIsign's `arm64-fp2-inline` branch. On Raspberry Pi 5, the integrated ARM64
@@ -95,7 +113,7 @@ requirements and sample settings.
 
 ## Repository layout
 
-- [`mull/`](#full-width-multiplication) contains full-width unsigned multiplication for 256 to 2048 bits.
+- [`mull/`](#full-width-multiplication) contains full-width unsigned multiplication for 256 to 131072 bits.
 - [`gf/`](gf/README.md#implementation-contracts) contains prime-field and Fp2 kernels organized by modulus and operation.
 
 Each implementation README gives the ABI, preconditions, postconditions,
