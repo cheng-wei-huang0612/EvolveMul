@@ -3,13 +3,19 @@
 #include <errno.h>
 #include <stddef.h>
 #include <stdint.h>
-#if defined(BENCH_EVOLVEMUL) + defined(BENCH_GMP) + defined(BENCH_S2N) != 1
+#if defined(BENCH_EVOLVEMUL) + defined(BENCH_GMP) + defined(BENCH_S2N) + defined(BENCH_FLINT) != 1
 #error "Select one library to benchmark"
 #endif
 #ifdef BENCH_GMP
 #include <gmp.h>
+#define MUL_N mpn_mul_n
+#define MUL_N_NAME "mpn_mul_n"
 #elif defined(BENCH_S2N)
 #include <s2n-bignum.h>
+#elif defined(BENCH_FLINT)
+#include <flint/mpn_extras.h>
+#define MUL_N flint_mpn_mul_n
+#define MUL_N_NAME "flint_mpn_mul_n"
 #endif
 #include <linux/perf_event.h>
 #include <limits.h>
@@ -22,6 +28,11 @@
 #include <unistd.h>
 
 enum { limbs = BITS / 64, pairs = 256, max_samples = 101 };
+#if BITS == 131072
+enum { default_reps = 31, default_calls = 512, min_calls = 256, warmup_calls = 1024 };
+#else
+enum { default_reps = 51, default_calls = 1000000, min_calls = 1000, warmup_calls = 20000 };
+#endif
 
 typedef void (*multiply)(uint64_t *, const uint64_t *, const uint64_t *);
 
@@ -127,18 +138,18 @@ static const struct implementation choices[] = {
 #endif
     {"bignum_mul", s2n_generic},
 };
-#elif defined(BENCH_GMP)
+#elif defined(BENCH_GMP) || defined(BENCH_FLINT)
 _Static_assert(GMP_NUMB_BITS == 64, "GMP must use full-width 64-bit limbs");
 _Static_assert(_Generic((mp_limb_t)0, uint64_t: 1, default: 0),
                "GMP limbs must be compatible with uint64_t");
 
 __attribute__((noinline))
-static void gmp_multiply(uint64_t *out, const uint64_t *a, const uint64_t *b)
+static void multiply_equal_width(uint64_t *out, const uint64_t *a, const uint64_t *b)
 {
-    mpn_mul_n(out, a, b, limbs);
+    MUL_N(out, a, b, limbs);
 }
 
-static const struct implementation choices[] = {{"mpn_mul_n", gmp_multiply}};
+static const struct implementation choices[] = {{MUL_N_NAME, multiply_equal_width}};
 #endif
 
 enum { choice_count = sizeof choices / sizeof choices[0] };
@@ -250,7 +261,7 @@ static const struct implementation *select_implementation(int fd, unsigned long 
     double results[choice_count][screen_reps];
     unsigned long screen_calls = calls < 100000 ? calls : 100000;
     for (unsigned i = 0; i < choice_count; ++i) {
-        batch(choices[i].run, 20000);
+        batch(choices[i].run, warmup_calls);
     }
     for (unsigned sample = 0; sample < screen_reps; ++sample) {
         for (unsigned offset = 0; offset < choice_count; ++offset) {
@@ -275,13 +286,20 @@ static const struct implementation *select_implementation(int fd, unsigned long 
 int main(void)
 {
     unsigned cpu = (unsigned)setting("CPU", 1, 0, CPU_SETSIZE - 1);
-    unsigned reps = (unsigned)setting("REPS", 51, 3, max_samples);
-    unsigned long calls = setting("CALLS", 1000000, 1000, ULONG_MAX);
+    unsigned reps = (unsigned)setting("REPS", default_reps, 3, max_samples);
+    unsigned long calls = setting("CALLS", default_calls, min_calls, ULONG_MAX);
     pin_cpu(cpu);
+#ifdef BENCH_FLINT
+    if (strcmp(FLINT_VERSION, flint_version) != 0) {
+        fprintf(stderr, "FLINT headers %s differ from the linked FLINT %s\n", FLINT_VERSION, flint_version);
+        return EXIT_FAILURE;
+    }
+    flint_set_num_threads(1);
+#endif
     init_inputs();
     int fd = open_cycles();
     const struct implementation *selected = select_implementation(fd, calls);
-    batch(selected->run, 20000);
+    batch(selected->run, warmup_calls);
 
     double samples[max_samples];
     for (unsigned i = 0; i < reps; ++i) {

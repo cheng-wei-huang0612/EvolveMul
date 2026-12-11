@@ -30,9 +30,8 @@ select_archive() {
 
 printf '%s, CPU %s, governor %s\n' "$model" "$CPU" "$governor"
 printf '%s\n' "$compiler_id"
-printf '%s samples of %s calls per implementation; pinned user-mode hardware cycles\n' "$REPS" "$CALLS"
 printf '%8s %24s %10s\n' 'Bits' 'EvolveMul cycles/call' 'Checks'
-for bits in 256 512 768 1024 2048; do
+for bits in $bench_widths; do
     artifact=$(select_archive "$bits")
     bench_size "$bits" -DBENCH_EVOLVEMUL "-DKERNEL=mul$bits" "$artifact"
 done

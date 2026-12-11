@@ -142,8 +142,7 @@ parameters_sha=$(sha256sum "$tuned/gmp-mparam.h" | cut -d ' ' -f 1)
 printf 'GMP tuning parameters SHA-256 %s\n' "$parameters_sha"
 awk '/^#define MUL_TOOM22_THRESHOLD / {print "GMP Toom-2 crossover: " $3 " limbs"; exit}' \
     "$tuned/gmp-mparam.h"
-printf '%s samples of %s calls per implementation; pinned user-mode hardware cycles\n' "$REPS" "$CALLS"
 printf '%8s %24s %10s\n' 'Bits' 'GMP cycles/call' 'Checks'
-for bits in 256 512 768 1024 2048; do
+for bits in $bench_widths; do
     bench_size "$bits" -DBENCH_GMP -I "$tuned" "$tuned/libgmp.a"
 done

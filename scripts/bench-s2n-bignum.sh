@@ -65,8 +65,7 @@ fi
 
 printf '%s, CPU %s, governor %s\n' "$model" "$CPU" "$governor"
 printf 's2n-bignum %s, %s\n' "$revision" "$compiler_id"
-printf '%s samples of %s calls per implementation; pinned user-mode hardware cycles\n' "$REPS" "$CALLS"
 printf '%8s %24s %10s  %s\n' 'Bits' 's2n-bignum cycles/call' 'Checks' 'Selected s2n-bignum routine'
-for bits in 256 512 768 1024 2048; do
+for bits in $bench_widths; do
     bench_size "$bits" -DBENCH_S2N -I "$built" "$built/libs2nbignum.a"
 done
