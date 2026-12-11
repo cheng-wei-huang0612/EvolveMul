@@ -1,88 +1,84 @@
 # Standalone unsigned 2048-bit multiplication
 
-Run `./do` on AArch64 Linux. It prints the assembly SHA-256, builds and runs
-the correctness suite, then benchmarks the same file. A build or test failure
-exits nonzero. The runner removes its temporary executables and only needs
-the files in this directory.
+## ABI
 
-Dependencies are a GNU-compatible AArch64 C compiler and assembler with
-`__uint128_t`, Linux development headers, a POSIX shell, and `sha256sum`.
-The default build flags are `-O3 -std=c11 -Wall -Wextra -Werror -mcpu=cortex-a76`.
-The selected assembly uses AArch64 integer and AdvSIMD instructions.
-
-## Selected artifact
-
-| Actual test CPU | Runner | Selected artifact | Full SHA-256 |
-| --- | --- | --- | --- |
-| Pi 5 Cortex-A76 | [`cortex-a76/do`](cortex-a76/do) | [`__14.opt.cb9135d6735fe35f.s`](cortex-a76/__14.opt.cb9135d6735fe35f.s) | `cb9135d6735fe35f8e8111a8fba0fcd46681e16acc1ff00fb81bbf1ead29dbfd` |
-
-The root [`./do`](do) selects Cortex-A76 on AArch64 Linux.
-
-The package contains a byte-for-byte copy of the optimized artifact.
-
-## Interface and correctness
+Under AAPCS64, registers `x0` (`out`), `x1` (`a`), and `x2` (`b`)
+carry the buffer pointers.
 
 ```c
 void mul2048(uint64_t out[64], const uint64_t a[32], const uint64_t b[32]);
 ```
 
-Use unsigned little-endian 64-bit limbs in disjoint eight-byte-aligned
-buffers. The function preserves the inputs and writes the complete 4096-bit
-product. Karatsuba splits each operand into two 36-digit centered
-radix-2^29 blocks.
-Each of the three coefficient convolutions computes both parity diagonals in
-NEON and their summed evaluation on the scalar widening multiplier. Four
-left-hand and six right-hand evaluation pairs stay in general-purpose
-registers. Uncached sums use paired 32-bit loads. Recombination shares the
-diagonal overlap and consumes the difference coefficients as they are
-produced. The fixed algorithm workspace
-occupies 1,888 bytes and the x19-x28 and D8-D15 ABI save area occupies 144 bytes.
+The operands are unsigned 2048-bit integers in little-endian 64-bit limbs.
 
-`common/test.c` checks the assembly and C schoolbook baseline against independent
-radix-2^32 arithmetic. The default 4,406,540 cases include zero, sparse,
-all-ones, alternating, and carry-heavy operands, all 4,194,304 pairs of
-single-bit positions, 200,000 deterministic random cases and 1,000 commuted
-cases. The suite checks input preservation, output guards, and the x19-x28
-callee-saved register state. The runner also checks D8-D15 preservation with
-`common/vector_abi.c` before benchmarking.
+### Preconditions
 
-## Benchmark
+- `a` and `b` each provide 32 readable limbs. `out` provides
+  64 writable limbs. All three buffers are disjoint and eight-byte aligned.
+
+### Postconditions
+
+- `out` receives all 64 limbs of the full 4096-bit product.
+  The function preserves both inputs and AAPCS64 callee-saved state.
+
+## Selected assembly
+
+| Architecture | Runner | Selected assembly | Full SHA-256 |
+| --- | --- | --- | --- |
+| `cortex-a76` | [`cortex-a76/do`](cortex-a76/do) | [`__14.opt.cb9135d6735fe35f.s`](cortex-a76/__14.opt.cb9135d6735fe35f.s) | `cb9135d6735fe35f8e8111a8fba0fcd46681e16acc1ff00fb81bbf1ead29dbfd` |
+
+## Run
+
+Copy this directory to use the package on its own. On AArch64 Linux, [`./do`](do) selects the
+Cortex-A76 runner. It prints the assembly SHA-256 and runs the correctness and ABI checks before benchmarking.
+The package needs a POSIX shell, `sha256sum`, Linux development headers, and a
+GNU-compatible AArch64 C compiler with its assembler and `__uint128_t` support.
+The runner removes its temporary build directory.
 
 ```sh
 ./do
-CPU=1 REPS=51 CALLS=1000000 RANDOM_CASES=200000 ./do
-CC=cc CPU_FLAGS='-mcpu=cortex-a76' ./do
+CPU=1 REPS=51 CALLS=1000000 ./do
 ```
 
-An explicit assembly path may be passed as the first argument. `REPS` must
-be 3-101 and `CALLS` must be at least 1,000. `RANDOM_CASES` controls the random
-portion of the correctness suite while preserving its deterministic coverage.
+`CC` and `CPU_FLAGS` override the compiler and CPU settings. `CPU` pins the
+benchmark to a Linux CPU. `REPS` accepts 3–101 and defaults to 31.
+`CALLS` defaults to 200,000 and accepts at least 1,000.
+`RANDOM_CASES` changes the random case count while keeping the directed tests.
+An optional assembly path with the same ABI overrides the selection.
 
-The benchmark defaults to CPU 1, 20,000 warmup calls per target, and 31 samples
-of 200,000 calls cycling through 256 deterministic input pairs. A common
-register-held indirect-call loop includes call, loop, and output-store costs.
-The empty call is reported separately.
+## Verification and benchmarks
 
-The primary backend is the pinned, thread-scoped Linux `perf_event_open`
-event `PERF_COUNT_HW_CPU_CYCLES`, counting user-space CPU cycles. The harness
-rejects zero-running or multiplexed samples and reports unscaled cycles/call
-and separate `CLOCK_MONOTONIC_RAW` ns/call. If opening the event fails, the
-harness prints the reason, calibrates 15 samples of a dependent ADD chain
-assuming one ADD per cycle, and labels its cycle counts as estimates.
+### Correctness
 
-## Selected artifact measurement on Pi 5
+[`common/test.c`](common/test.c) compares the assembly and C schoolbook
+baseline against an independent radix-$2^{32}$ reference. It checks directed
+and deterministic random operands, input preservation, output guards, and
+the callee-saved integer registers X19–X28.
+[`common/vector_abi.c`](common/vector_abi.c) checks D8–D15.
+The directed suite exercises all 4,194,304 pairs of single-bit positions.
 
-The selected artifact passed 4,406,540 cases before timing on Pi 5 with
-Linux `6.18.39+rpt-rpi-2712`, GCC 14.2.0-19, GNU Binutils 2.44, and
-glibc 2.41. CPU 1 used the performance governor at 2.4 GHz. Each target
-used 51 samples of 1,000,000 calls and pinned hardware cycles.
+The selected assembly passed 4,406,540 reference cases and the ABI checks
+on Pi 5 and in ARM64 Docker.
+Pi 5 Memcheck reported zero errors in both tests.
+
+<a id="selected-artifact-measurement-on-pi-5"></a>
+
+### Pi 5 benchmark
+
+The standalone package measured unscaled hardware cycles on Cortex-A76
+CPU 1 over 51 samples of 1,000,000 calls per target.
+The performance governor held the CPU at 2.4 GHz.
 
 | Target | Min cycles/call | Median cycles/call | p90 cycles/call | Median ns/call |
 | --- | ---: | ---: | ---: | ---: |
-| Mixed-parity Karatsuba `__14` | 1824.683 | **1825.481** | 1825.527 | 760.997 |
+| Selected assembly | 1824.683 | 1825.481 | 1825.527 | 760.997 |
 | C schoolbook | 7230.797 | 7230.814 | 7230.896 | 3014.258 |
 | Empty call | 3.000 | 3.000 | 3.000 | 1.250 |
 
-Pi 5 and arm64 Docker each passed 4,406,540 reference cases and the
-D8-D15 preservation check. Pi 5 Valgrind 3.24.0 Memcheck reported zero
-errors in both tests.
+The standalone [benchmark harness](cortex-a76/speed.c) measures each
+target over 256 deterministic input pairs after a 20,000-call warmup.
+A pinned Linux perf event counts unscaled user-mode cycles, including
+the indirect call, loop, and output stores. The harness reports empty-call
+cost separately and rejects multiplexed or zero-running samples. If opening
+the event fails, the harness labels estimates calibrated at one dependent ADD
+per cycle.
