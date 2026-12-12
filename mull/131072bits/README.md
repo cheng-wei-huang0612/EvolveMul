@@ -1,4 +1,4 @@
-# Unsigned 131072-bit multiplication on Raspberry Pi 5
+# mul131072
 
 ## ABI
 
@@ -23,6 +23,8 @@ The operands are unsigned 131072-bit integers in little-endian 64-bit limbs.
   Both inputs and AAPCS64 callee-saved state are preserved.
 
 ## Selected assembly
+
+[Standalone package](top/README.md)
 
 | CPU | Archived assembly | Hardware cycles/call |
 | --- | --- | ---: |

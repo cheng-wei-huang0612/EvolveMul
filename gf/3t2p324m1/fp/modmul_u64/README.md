@@ -25,7 +25,9 @@ Work modulo $p=3\cdot 2^{324} - 1$. A field element uses 6 little-endian 64-bit 
 - The function writes the full output buffer. Input-only buffers and AAPCS64
   callee-saved state are preserved.
 
-## Fastest measured assembly
+## Selected assembly
+
+[Standalone package](top/README.md)
 
 | CPU | Archived assembly | Hardware cycles/call |
 | --- | --- | ---: |

@@ -1,4 +1,4 @@
-# Fp2 Montgomery square
+# fe27t2p500m1_xp2a1_montsqr_ulazy2p_ucano
 
 ## ABI
 
@@ -28,7 +28,9 @@ stores the real coefficient followed by the coefficient of $i$, with 8 little-en
 - The function writes the full output buffer. Input-only buffers and AAPCS64
   callee-saved state are preserved.
 
-## Fastest measured assembly
+## Selected assembly
+
+[Standalone package](top/README.md)
 
 | CPU | Archived assembly | Hardware cycles/call |
 | --- | --- | ---: |

@@ -1,4 +1,4 @@
-# Fp2 batch4 Montgomery multiplication
+# fe17t2p664m1_xp2a1_montmul4_ulazy2p_ucano
 
 ## ABI
 
@@ -31,7 +31,9 @@ stores the real coefficient followed by the coefficient of $i$, with 11 little-e
 - The function writes the full output buffer. Input-only buffers and AAPCS64
   callee-saved state are preserved.
 
-## Fastest measured assembly
+## Selected assembly
+
+[Standalone package](top/README.md)
 
 | CPU | Archived assembly | Hardware cycles/call |
 | --- | --- | ---: |

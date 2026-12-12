@@ -25,7 +25,7 @@ import sys
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 
-# Archive discovery and Pi 5 measurements
+# Archive discovery and native measurements
 
 ARCHIVE_NAME = re.compile(r"__(\d+)\.opt\.([0-9a-f]{16,64})\.s")
 RUNNER_DEFAULT = re.compile(
@@ -33,12 +33,16 @@ RUNNER_DEFAULT = re.compile(
     r'|\$\{1:-"\$runner_dir/(?P<optional>[^"$`\\\r\n]+)"\})[ \t]*$',
     re.MULTILINE,
 )
-RUNNER_DIRECTORY = Path("top/cortex-a76")
-LOCK = Path("/tmp/evolvemul-wide-pi5.lock")
+PI5 = "cortex-a76"
+ARCHITECTURE_LABELS = {
+    PI5: "Cortex-A76",
+    "apple-m4-pcore": "Apple M4 P-core",
+    "apple-m4-ecore": "Apple M4 E-core",
+}
+M4_POLICIES = {"pcore": ["-l", "0", "-t", "0"], "ecore": ["-c", "background"]}
 HARDWARE_BACKEND = "backend=Linux perf_event_open PERF_COUNT_HW_CPU_CYCLES user-only pinned unscaled"
 TIMING = (
-    r"hardware_cycles/call min=(\d+\.\d+) median=(\d+\.\d+) "
-    r"p90=(\d+\.\d+) ns/call=(\d+\.\d+) reps=(\d+) calls=(\d+)"
+    r"min=(\d+\.\d+) median=(\d+\.\d+) p90=(\d+\.\d+) ns/call=(\d+\.\d+)"
 )
 
 
@@ -114,10 +118,13 @@ def packaged_assemblies(implementation: Path) -> dict[str, PackagedAssembly]:
 def harness_digest(runner_dir: Path) -> str:
     package = runner_dir.parent
     sources = [runner_dir / "do"]
+    extensions = {".c", ".h", ".inc", ".s"}
+    if runner_dir.name.startswith("apple-m4-"):
+        extensions.add(".py")
     # The standalone Valgrind executable is built separately by top/do.
     sources.extend(path for directory in (runner_dir, package / "common")
                    for path in directory.rglob("*")
-                   if path.is_file() and path.suffix.lower() in {".c", ".h", ".inc", ".s"}
+                   if path.is_file() and path.suffix.lower() in extensions
                    and path != package / "common/run_checktools.c"
                    and ".opt." not in path.name)
     digest = sha256()
@@ -142,21 +149,34 @@ def one(pattern: str, output: str, description: str) -> tuple[str, ...]:
     return matches[0].groups()
 
 
-def parse_output(output: str, filename: str, digest: str, cpu: int,
-                 repetitions: int | None, calls: int | None) -> dict:
-    reported_digest, = one(r"^([0-9a-f]{64}) [ *].*$", output, "archive digest")
-    reported_file, = one(r"^artifact=(\S+) workload=.*$", output, "timed artifact")
-    reported_cpu, = one(r"^CPU=(\d+)$", output, "pinned CPU")
-    if (reported_digest, reported_file, int(reported_cpu)) != (digest, filename, cpu):
-        raise RuntimeError("The standalone runner measured an unexpected archive or CPU")
+def parse_output(output: str, filename: str, digest: str, cpu: int | None,
+                 repetitions: int | None, calls: int | None, architecture: str = PI5) -> dict:
+    if architecture == PI5:
+        reported_digest, = one(r"^([0-9a-f]{64}) [ *].*$", output, "archive digest")
+        reported_file, = one(r"^artifact=(\S+) workload=.*$", output, "timed artifact")
+        reported_cpu, = one(r"^CPU=(\d+)$", output, "pinned CPU")
+        if int(reported_cpu) != cpu:
+            raise RuntimeError("The standalone runner measured an unexpected CPU")
+        backend = HARDWARE_BACKEND
+        timing = rf"hardware_cycles/call {TIMING}"
+    else:
+        reported_file, reported_digest = one(r"^(\S+) SHA-256 ([0-9a-f]{64})$", output, "archive digest")
+        core = ARCHITECTURE_LABELS[architecture].removeprefix("Apple M4 ")
+        backend = f"backend={core} PMU (thread_selfcounts), elapsed=CLOCK_MONOTONIC_RAW"
+        timing = rf"PMU-cycles/call {TIMING} instructions/call=\d+\.\d+"
+        if "workload=in-place feedback" in output:
+            raise RuntimeError("Expected independent calls for the Apple M4 benchmark")
+    if (reported_digest, reported_file) != (digest, filename):
+        raise RuntimeError("The standalone runner measured an unexpected archive")
+    if one(r"^(backend=.*)$", output, "hardware counter backend") != (backend,):
+        raise RuntimeError(f"Expected {backend}")
     cases, = one(r"^PASS ([1-9]\d*) (?:cases|calls|batches|squares)\b.*$", output, "correctness case count")
-    if HARDWARE_BACKEND not in output.splitlines():
-        raise RuntimeError("The standalone runner requires pinned hardware cycles via perf_event_open")
+    timing += r" reps=(\d+) calls=(\d+)"
     minimum, median, p90, ns, reps, count = one(
-        rf"^candidate {TIMING}$", output, "candidate hardware cycle report"
+        rf"^candidate {timing}$", output, "candidate hardware cycle report"
     )
     _, empty_median, _, _, empty_reps, empty_calls = one(
-        rf"^empty {TIMING}$", output, "empty-call hardware cycle report"
+        rf"^empty {timing}$", output, "empty-call hardware cycle report"
     )
     if ((reps, count) != (empty_reps, empty_calls)
             or repetitions is not None and int(reps) != repetitions
@@ -166,7 +186,7 @@ def parse_output(output: str, filename: str, digest: str, cpu: int,
     if not 0 < minimum <= median <= p90:
         raise RuntimeError("The standalone runner reported invalid hardware cycle statistics")
     return {
-        "sha256": digest, "cpu": cpu, "backend": "perf_event_open",
+        "sha256": digest, "cpu": cpu, "backend": "perf_event_open" if architecture == PI5 else "thread_selfcounts",
         "min_cycles": minimum, "median_cycles": median, "p90_cycles": p90,
         "median_ns": float(ns), "empty_median_cycles": float(empty_median),
         "repetitions": int(reps), "calls": int(count), "correctness_cases": int(cases),
@@ -174,48 +194,50 @@ def parse_output(output: str, filename: str, digest: str, cpu: int,
 
 
 @contextmanager
-def benchmark_lock():
-    with LOCK.open("a") as lock:
+def benchmark_lock(architecture=PI5):
+    host = "pi5" if architecture == PI5 else "m4"
+    with Path(f"/tmp/evolvemul-wide-{host}.lock").open("a") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            print("Waiting for the shared Pi 5 benchmark lock", file=sys.stderr, flush=True)
+            print(f"Waiting for the shared {host} benchmark lock", file=sys.stderr, flush=True)
             fcntl.flock(lock, fcntl.LOCK_EX)
         yield
 
 
 @contextmanager
-def benchmark_session():
-    if platform.system() != "Linux" or platform.machine() != "aarch64":
-        raise RuntimeError("Run native benchmark mode on Raspberry Pi 5 with 64-bit Linux")
-    model_path = Path("/proc/device-tree/model")
-    model = model_path.read_bytes().rstrip(b"\0").decode() if model_path.is_file() else ""
-    if not model.startswith("Raspberry Pi 5"):
-        raise RuntimeError("Run native benchmark mode on Raspberry Pi 5")
-    with benchmark_lock():
+def benchmark_session(architecture):
+    system = platform.system(), platform.machine()
+    if architecture == PI5:
+        model_path = Path("/proc/device-tree/model")
+        model = model_path.read_bytes().rstrip(b"\0").decode() if model_path.is_file() else ""
+        if system != ("Linux", "aarch64") or not model.startswith("Raspberry Pi 5"):
+            raise RuntimeError("Run --cpu=cortex-a76 on a Raspberry Pi 5 with 64-bit Linux")
+    else:
+        if system != ("Darwin", "arm64"):
+            raise RuntimeError(f"Run --cpu={architecture} on an Apple M4 with native arm64 macOS")
+        model = checked(["/usr/sbin/sysctl", "-n", "machdep.cpu.brand_string"]).strip()
+        if not re.fullmatch(r"Apple M4(?: .+)?", model):
+            raise RuntimeError(f"Expected an Apple M4 processor, found {model}")
+    with benchmark_lock(architecture):
         yield model
 
 
-def measure(root: Path, implementation: Path, archive: Path, *, model: str,
+def measure(root: Path, implementation: Path, archive: Path, *, model: str, architecture: str,
             repetitions: int | None, calls: int | None) -> dict:
     if archive.parent != implementation / "opt" or not archive.is_file():
         raise ValueError(f"Expected a file in {implementation / 'opt'}: {archive}")
 
     environment = {**os.environ, "LC_ALL": "C", "TEST_ONLY": "0"}
-    for name, override in (("REPS", repetitions), ("CALLS", calls), ("CPU", None),
-                           ("RANDOM_CASES", None)):
+    for name, override in (("REPS", repetitions), ("CALLS", calls), ("RANDOM_CASES", None)):
         if override is not None:
             environment[name] = str(override)
         if name in environment and not re.fullmatch(r"[0-9]+", environment[name]):
             raise ValueError(f"{name} must be a nonnegative integer")
-    cpu = int(environment.setdefault("CPU", "1"))
-    if cpu not in os.sched_getaffinity(0):
-        raise ValueError(f"CPU {cpu} is unavailable")
-
-    runner_dir = implementation / RUNNER_DIRECTORY
+    runner_dir = implementation / "top" / architecture
     runner = runner_dir / "do"
     if not runner.is_file():
-        raise ValueError(f"Missing Cortex-A76 standalone benchmark runner: {runner}")
+        raise ValueError(f"Missing standalone benchmark runner: {runner}")
     digest = artifact_digest(archive)
     default = _packaged_assembly(implementation, runner_dir)
     uses_package = default is not None and default.archive == archive
@@ -223,10 +245,21 @@ def measure(root: Path, implementation: Path, archive: Path, *, model: str,
         raise ValueError(f"Standalone assembly does not match {archive}")
     harness = harness_digest(runner_dir)
     audit = root / "tools" / "audit.py"
-    compiler = environment.get("CC", "").split() or ["cc"]
-    frequency_dir = Path(f"/sys/devices/system/cpu/cpu{cpu}/cpufreq")
-    governor_path = frequency_dir / "scaling_governor"
-    frequency_path = frequency_dir / "scaling_cur_freq"
+    cpu = None
+    settings = {}
+    if architecture == PI5:
+        cpu = int(environment.setdefault("CPU", "1"))
+        if cpu not in os.sched_getaffinity(0):
+            raise ValueError(f"CPU {cpu} is unavailable")
+        compiler = environment.get("CC", "").split() or ["cc"]
+        cpu_flags = environment.get("CPU_FLAGS") or "-mcpu=cortex-a76"
+        command = ["/bin/sh", str(runner)]
+    else:
+        environment["FEEDBACK"] = "0"
+        compiler = ["/usr/bin/cc"]
+        cpu_flags = "-arch arm64 -mcpu=apple-m4"
+        core = architecture.removeprefix("apple-m4-")
+        command = native_runner(implementation, platform.system(), platform.machine(), core)
     with TemporaryDirectory(prefix="evolvemul-genreadme-") as directory:
         snapshot = Path(directory) / archive.name
         snapshot.write_bytes(archive.read_bytes())
@@ -237,34 +270,32 @@ def measure(root: Path, implementation: Path, archive: Path, *, model: str,
             if f"sha256={digest}" not in audit_output:
                 raise RuntimeError(f"The static audit did not report the expected archive digest: {archive}")
         compiler_id = checked([*compiler, "--version"], env=environment).splitlines()[0]
-        command = ["/bin/sh", str(runner)]
         if not uses_package:
             command.append(str(snapshot))
-
-        governor = governor_path.read_text().strip() if governor_path.is_file() else "unknown"
-        frequency_khz = int(frequency_path.read_text().strip()) if frequency_path.is_file() else None
+        if architecture == PI5:
+            frequency_dir = Path(f"/sys/devices/system/cpu/cpu{cpu}/cpufreq")
+            governor_path = frequency_dir / "scaling_governor"
+            frequency_path = frequency_dir / "scaling_cur_freq"
+            settings["governor"] = governor_path.read_text().strip() if governor_path.is_file() else "unknown"
+            settings["frequency_khz"] = int(frequency_path.read_text().strip()) if frequency_path.is_file() else None
         output = checked(command, cwd=runner_dir, env=environment)
         result = parse_output(output, archive.name, digest, cpu,
                               int(environment["REPS"]) if "REPS" in environment else None,
-                              int(environment["CALLS"]) if "CALLS" in environment else None)
+                              int(environment["CALLS"]) if "CALLS" in environment else None, architecture)
 
     if artifact_digest(archive) != digest or (uses_package and artifact_digest(default.artifact) != digest):
         raise RuntimeError(f"The archive changed during the benchmark: {archive}")
     if harness_digest(runner_dir) != harness:
         raise RuntimeError(f"The standalone harness changed during the benchmark: {runner_dir}")
     return {
-        **result, "platform": model, "core": "Cortex-A76", "kernel": platform.release(),
-        "governor": governor, "frequency_khz": frequency_khz,
+        **result, **settings, "platform": model, "core": ARCHITECTURE_LABELS[architecture], "kernel": platform.release(),
         "harness_sha256": harness,
-        "compiler": compiler_id, "cpu_flags": environment.get("CPU_FLAGS") or "-mcpu=cortex-a76",
+        "compiler": compiler_id, "cpu_flags": cpu_flags,
         "measured_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
 
 
 # Single-archive benchmarking for the implementation Makefiles
-
-M4_POLICIES = {"pcore": ["-l", "0", "-t", "0"], "ecore": ["-c", "background"]}
-
 
 def find_archive(implementation, requested):
     requested = requested.lower()
@@ -332,13 +363,12 @@ def bench_archive(requested):
 
 # Markdown rendering
 
+SELECTION_HEADING = "## Selected assembly"
 ARCHIVE_HEADING = "## Archived assembly cycle counts"
+IMPLEMENTATION_HEADINGS = (
+    "## ABI", "### Preconditions", "### Postconditions", SELECTION_HEADING, ARCHIVE_HEADING,
+)
 LATEST_COLUMN = "Latest Cortex-A76 median cycles/call"
-ARCHITECTURE_LABELS = {
-    "cortex-a76": "Cortex-A76",
-    "apple-m4-pcore": "Apple M4 P-core",
-    "apple-m4-ecore": "Apple M4 E-core",
-}
 ARCHIVE_CELL = re.compile(
     r"^\[[^\]]+\]\(opt/(?P<name>[^)/]+\.s)\)|^`(?P<removed>[^`]+\.s)` \(removed archive\)"
 )
@@ -407,6 +437,8 @@ def render_group(readme, document, implementations):
     directory = readme.parent
     children = sorted({directory / implementation.relative_to(directory).parts[0]
                        for implementation in implementations})
+    if directory == ROOT / "mull":
+        children.sort(key=lambda child: int(child.name.removesuffix("bits")))
     options = []
     for child in children:
         child_readme = child / "README.md"
@@ -450,7 +482,7 @@ def archive_columns(packages):
 
 
 def selected_m4_measurements(document, packages):
-    summary = table_in_section(document, r"## Fastest measured assembly")
+    summary = table_in_section(document, re.escape(SELECTION_HEADING))
     if summary is None:
         return {}
     by_label = {ARCHITECTURE_LABELS[name]: name for name in ("apple-m4-pcore", "apple-m4-ecore")}
@@ -466,7 +498,14 @@ def selected_m4_measurements(document, packages):
     return measurements
 
 
-def render_implementation(root, readme, document, implementation, records, selection, packages):
+def render_implementation(root, readme, document, implementation, records, packages):
+    symbol = re.search(r"(?m)^void (\w+)\(", document)
+    if symbol is None or not document.startswith(f"# {symbol[1]}\n"):
+        raise ValueError(f"{readme.relative_to(root)} must use the kernel's C function name as its title")
+    package_readme = implementation / "top/README.md"
+    if not package_readme.is_file() or not packages:
+        raise ValueError(f"Missing standalone README or assembly in {implementation.relative_to(root)}/top")
+    document = re.sub(r"(?m)^## Fastest (?:measured|retained) assembly$", SELECTION_HEADING, document)
     key = "archive-cycles"
     previous = table_in_section(document, re.escape(ARCHIVE_HEADING))
     block = managed_block(document, key)
@@ -500,9 +539,9 @@ def render_implementation(root, readme, document, implementation, records, selec
             extra_rows.append(row)
 
     by_name = {archive.name: archive for archive in archives(implementation)}
-    inline_selection = not re.search(r"(?m)^## (?:Fastest measured|Selected) assembly$", document)
     # Keep the existing row order and archive annotations.
     rows = []
+    rows_by_archive = {}
     for name in dict.fromkeys((*archived_rows, *by_name)):
         archive = by_name.get(name)
         existing = archived_rows.get(name)
@@ -514,19 +553,19 @@ def render_implementation(root, readme, document, implementation, records, selec
                 row[0] = f"`{name}` (removed archive)" + row[0][artifact.end():]
             elif archive is not None and artifact["removed"]:
                 row[0] = relative_link(archive, readme) + row[0][artifact.end():]
-        if inline_selection:
-            row[0] = row[0].removesuffix(" (selected)")
-            if archive is not None and archive == selection:
-                row[0] += " (selected)"
+        row[0] = row[0].removesuffix(" (selected)")
         row.extend(["—"] * (len(headers) - len(row)))
-        if archive is not None and "cortex-a76" in column_index:
-            record = matching_record(root, implementation, archive, records)
-            if record is not None:
-                row[column_index["cortex-a76"]] = format_cycles(record["median_cycles"])
+        if archive is not None:
+            for architecture, index in column_index.items():
+                record = matching_record(root, implementation, archive, records.get(architecture))
+                if record is not None:
+                    row[index] = format_cycles(record["median_cycles"])
         for architecture, cycles in selected_m4.items():
             index = column_index[architecture]
             if archive == packages[architecture].archive and row[index] == "—":
                 row[index] = cycles
+        if archive is not None:
+            rows_by_archive[archive] = row
         rows.append(row)
     for row in extra_rows:
         rows.append(row + ["—"] * (len(headers) - len(row)))
@@ -535,16 +574,48 @@ def render_implementation(root, readme, document, implementation, records, selec
     if parsed and headers == original_headers and parsed[2:] == rows:
         table = "\n".join(line for line in source.splitlines() if line.startswith("| "))
 
+    anchor = ARCHIVE_HEADING
     if block:
         heading = f"{ARCHIVE_HEADING}\n\n" if ARCHIVE_HEADING in source else ""
-        return replace_block(document, key, heading + table)
-    return replace_section_table(document, ARCHIVE_HEADING, table)
+        document = replace_block(document, key, heading + table)
+        if heading:
+            # Keep the selection outside blocks that also own the archive heading.
+            anchor = f"<!-- BEGIN genReadme:{key} -->"
+    else:
+        document = replace_section_table(document, ARCHIVE_HEADING, table)
+
+    if SELECTION_HEADING not in document:
+        document = document.replace(anchor, f"{SELECTION_HEADING}\n\n{anchor}", 1)
+    if tuple(re.findall(r"(?m)^#{2,3} .+$", document)) != IMPLEMENTATION_HEADINGS:
+        raise ValueError(f"{readme.relative_to(root)} must use these sections in order: "
+                         + ", ".join(IMPLEMENTATION_HEADINGS))
+
+    return render_selection(readme, document, package_readme, packages, column_index, rows_by_archive)
+
+
+def render_selection(readme, document, package_readme, packages, column_index, rows_by_archive):
+    # The package selects the archive. Read each score from its own CPU column.
+    selected_rows = []
+    for architecture, index in column_index.items():
+        archive = packages[architecture].archive
+        cycles = rows_by_archive[archive][index]
+        selected_rows.append([
+            ARCHITECTURE_LABELS.get(architecture, architecture), relative_link(archive, readme),
+            f"**{cycles}**" if cycles != "—" else cycles,
+        ])
+    summary = markdown_table(["CPU", "Archived assembly", "Hardware cycles/call"], selected_rows)
+    link = relative_link(package_readme, readme, "Standalone package")
+    document = re.sub(rf"(?m)^({re.escape(SELECTION_HEADING)}\n+)\[Standalone package\]\([^\n]*\)\n+",
+                      r"\1", document, count=1)
+    document = replace_section_table(document, SELECTION_HEADING, summary)
+    return document.replace(f"{SELECTION_HEADING}\n", f"{SELECTION_HEADING}\n\n{link}\n", 1)
 
 
 def measurement_settings(record):
     repetitions = format_count(record["repetitions"])
     calls = format_count(record["calls"])
-    return f"CPU {record['cpu']}, {repetitions} samples of {calls} calls"
+    pin = f"CPU {record['cpu']}, " if record.get("cpu") is not None else ""
+    return f"{pin}{repetitions} samples of {calls} calls"
 
 
 def top_assembly_table(readme, packages):
@@ -557,37 +628,46 @@ def top_assembly_table(readme, packages):
     return markdown_table(["Architecture", "Runner", "Selected assembly", "Full SHA-256"], rows)
 
 
-def render_top(root, readme, document, implementation, records, archive, packages):
+def render_top(root, readme, document, implementation, records, packages):
     headings = tuple(re.findall(r"(?m)^## (.+)$", document))
     if headings != TOP_HEADINGS:
         raise ValueError(f"{readme.relative_to(root)} must use these sections in order: {', '.join(TOP_HEADINGS)}")
-    document = replace_section_table(document, "## Selected assembly", top_assembly_table(readme, packages))
+    document = replace_section_table(document, SELECTION_HEADING, top_assembly_table(readme, packages))
 
+    blocks = []
+    for architecture, label in ARCHITECTURE_LABELS.items():
+        if architecture not in packages:
+            continue
+        archive = packages[architecture].archive
+        record = matching_record(root, implementation, archive, records.get(architecture))
+        if record is None:
+            continue
+        counter = "hardware" if architecture == PI5 else "PMU"
+        device = "Pi 5 Cortex-A76" if architecture == PI5 else label
+        table = markdown_table(
+            [f"{metric} {counter} cycles/call" for metric in ("Min", "Median", "p90")] + ["Correctness cases"],
+            [[format_cycles(record[metric]) for metric in ("min_cycles", "median_cycles", "p90_cycles")]
+             + [format_count(record["correctness_cases"])]],
+        )
+        description = (
+            f"Standalone {counter} cycle measurements on {device}, {measurement_settings(record)}.\n"
+            f"Assembly SHA-256 `{record['sha256']}`."
+        )
+        blocks.append(f"{description}\n\n{table}")
     key = "selected-benchmark"
-    record = matching_record(root, implementation, archive, records) if archive else None
-    if record is None:
+    if not blocks:
         return replace_block(document, key, "")
-    table = markdown_table(
-        ["Min hardware cycles/call", "Median hardware cycles/call", "p90 hardware cycles/call", "Correctness cases"],
-        [[format_cycles(record[metric]) for metric in ("min_cycles", "median_cycles", "p90_cycles")]
-         + [format_count(record["correctness_cases"])]],
-    )
-    description = (
-        f"Standalone hardware cycle measurements on Pi 5 Cortex-A76, {measurement_settings(record)}.\n"
-        f"Assembly SHA-256 `{record['sha256']}`."
-    )
-    return replace_block(document, key, f"### Latest package benchmark\n\n{description}\n\n{table}")
+    return replace_block(document, key, "### Latest package benchmark\n\n" + "\n\n".join(blocks))
 
 
-def render(root, readme, kind, implementations, records, selected, packages, *, document):
+def render(root, readme, kind, implementations, records, packages, *, document):
     if kind == "aggregate":
         return render_group(readme, document, implementations)
     implementation, = implementations
-    selection = selected.get(implementation)
     if kind == "implementation":
-        return render_implementation(root, readme, document, implementation, records, selection, packages[implementation])
+        return render_implementation(root, readme, document, implementation, records, packages[implementation])
     if kind == "top":
-        return render_top(root, readme, document, implementation, records, selection, packages[implementation])
+        return render_top(root, readme, document, implementation, records, packages[implementation])
     raise ValueError(f"Unsupported README kind: {kind}")
 
 
@@ -596,13 +676,20 @@ def render(root, readme, kind, implementations, records, selected, packages, *, 
 ROOT = Path(sys.argv.pop(1)).resolve().parent
 FIELD = ROOT / "gf/2p255m19"
 PILOT = (ROOT / "mull/256bits", ROOT / "mull/512bits", FIELD, ROOT / "gf/3t2p324m1/fp2")
-RECORDS = ROOT / "docs/benchmarks/gen-readme-pi5.csv"
+BENCHMARKS = ROOT / "docs/benchmarks"
+RECORDS = {
+    PI5: BENCHMARKS / "gen-readme-pi5.csv",
+    "apple-m4-pcore": BENCHMARKS / "gen-readme-apple-m4-pcore.csv",
+    "apple-m4-ecore": BENCHMARKS / "gen-readme-apple-m4-ecore.csv",
+}
 FIELDS = (
     "implementation", "archive", "sha256", "cpu", "min_cycles", "median_cycles",
     "p90_cycles", "repetitions", "calls", "correctness_cases", "measured_at",
     "harness_sha256", "platform", "core", "kernel", "compiler", "cpu_flags",
     "governor", "frequency_khz", "backend", "median_ns", "empty_median_cycles",
 )
+# macOS reports per-core-class counters instead of a pinned Linux CPU.
+M4_FIELDS = tuple(field for field in FIELDS if field not in {"cpu", "governor", "frequency_khz"})
 
 
 def is_implementation(directory):
@@ -677,16 +764,18 @@ def targets(arguments, recursive):
     return result
 
 
-def read_records(content):
+def read_records(content, architecture):
     if content is None:
         return {}
+    path = RECORDS[architecture]
+    fields = FIELDS if architecture == PI5 else M4_FIELDS
     reader = csv.DictReader(io.StringIO(content))
-    if tuple(reader.fieldnames or ()) != FIELDS:
-        raise ValueError(f"Unexpected benchmark record columns in {RECORDS}")
+    if tuple(reader.fieldnames or ()) != fields:
+        raise ValueError(f"Unexpected benchmark record columns in {path}")
     records = {}
     for entry in reader:
         try:
-            if None in entry or any(entry[field] is None for field in FIELDS):
+            if None in entry or any(entry[field] is None for field in fields):
                 raise ValueError("Wrong number of columns")
             for field in ("sha256", "harness_sha256"):
                 digest = entry[field]
@@ -699,23 +788,27 @@ def read_records(content):
             if not 0 < entry["min_cycles"] <= entry["median_cycles"] <= entry["p90_cycles"]:
                 raise ValueError("Invalid cycle order")
             for field in ("cpu", "repetitions", "calls", "correctness_cases"):
+                if field not in fields:
+                    continue
                 entry[field] = int(entry[field])
                 if entry[field] < (0 if field == "cpu" else 1):
                     raise ValueError("Invalid CPU or workload")
-            if entry["backend"] != "perf_event_open" or entry["core"] != "Cortex-A76":
+            backend = "perf_event_open" if architecture == PI5 else "thread_selfcounts"
+            if entry["backend"] != backend or entry["core"] != ARCHITECTURE_LABELS[architecture]:
                 raise ValueError("Unexpected benchmark backend or CPU core")
         except ValueError as error:
-            raise ValueError(f"Invalid measurement at line {reader.line_num} in {RECORDS}: {error}") from error
+            raise ValueError(f"Invalid measurement at line {reader.line_num} in {path}: {error}") from error
         digest = entry["sha256"]
         if digest in records:
-            raise ValueError(f"Duplicate assembly digest in {RECORDS}: {digest}")
+            raise ValueError(f"Duplicate assembly digest in {path}: {digest}")
         records[digest] = entry
     return records
 
 
-def serialize_records(records):
+def serialize_records(records, architecture):
     output = io.StringIO()
-    writer = csv.DictWriter(output, fieldnames=FIELDS, extrasaction="ignore", lineterminator="\n")
+    fields = FIELDS if architecture == PI5 else M4_FIELDS
+    writer = csv.DictWriter(output, fieldnames=fields, extrasaction="ignore", lineterminator="\n")
     writer.writeheader()
     writer.writerows(sorted(records.values(), key=lambda row: (row["implementation"], row["archive"])))
     return output.getvalue()
@@ -736,9 +829,11 @@ def publish(changes, snapshots, packages, harnesses):
         for implementation, previous in packages.items():
             if packaged_assemblies(implementation) != previous:
                 raise ValueError(f"Packaged assembly changed during this run: {implementation.relative_to(ROOT)}")
-        for implementation, previous in harnesses.items():
-            if harness_digest(implementation / RUNNER_DIRECTORY) != previous:
-                raise ValueError(f"Benchmark harness changed during this run: {implementation.relative_to(ROOT)}")
+        for runner_dir, previous in harnesses.items():
+            if harness_digest(runner_dir) != previous:
+                raise ValueError(f"Benchmark harness changed during this run: {runner_dir.relative_to(ROOT)}")
+        if any(path in changes for path in RECORDS.values()):
+            BENCHMARKS.mkdir(parents=True, exist_ok=True)
         for path, content in changes.items():
             mode = stat.S_IMODE(path.stat().st_mode) if path.exists() else 0o644
             with NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as stream:
@@ -761,41 +856,52 @@ def run(args):
         return 0
 
     snapshots = {path: read_optional(path) for path in requested}
-    snapshots[RECORDS] = read_optional(RECORDS)
-    records = read_records(snapshots[RECORDS])
+    snapshots.update({path: read_optional(path) for path in RECORDS.values()})
+    records = {arch: read_records(snapshots[path], arch) for arch, path in RECORDS.items()}
     implementations = sorted({item for kind, children in requested.values()
                               if args.bench or kind != "aggregate" for item in children})
     packages = {implementation: packaged_assemblies(implementation) for implementation in implementations}
-    chosen = {implementation: variants[RUNNER_DIRECTORY.name].archive
-              for implementation, variants in packages.items() if RUNNER_DIRECTORY.name in variants}
-    harnesses = {implementation: harness_digest(implementation / RUNNER_DIRECTORY)
-                 for implementation in implementations if (implementation / RUNNER_DIRECTORY / "do").is_file()}
+    harnesses = {package.runner.parent: harness_digest(package.runner.parent)
+                 for variants in packages.values() for package in variants.values() if package.runner}
     if args.bench:
+        architecture = args.cpu
+        chosen = {}
         for implementation in implementations:
-            if implementation not in chosen or implementation not in harnesses:
-                raise ValueError(f"Missing Cortex-A76 benchmark runner or selection: {implementation.relative_to(ROOT)}")
-        with benchmark_session() as model:
-            for implementation in implementations:
-                candidates = archives(implementation) if args.all_archives else [chosen[implementation]]
+            package = packages[implementation].get(architecture)
+            if package is None and architecture != PI5:
+                continue
+            if package is None or package.runner is None:
+                raise ValueError(f"Missing {architecture} runner or selection: {implementation.relative_to(ROOT)}")
+            chosen[implementation] = package.archive
+        if not chosen:
+            raise ValueError(f"No requested package has a {architecture} runner")
+        skipped = len(implementations) - len(chosen)
+        if skipped:
+            print(f"Skipping {skipped} packages without a {architecture} runner", file=sys.stderr)
+        with benchmark_session(architecture) as model:
+            for implementation, selection in chosen.items():
+                candidates = archives(implementation) if args.all_archives else [selection]
                 for archive in candidates:
-                    print(f"Benchmarking {archive.relative_to(ROOT)}", file=sys.stderr, flush=True)
-                    result = measure(ROOT, implementation, archive, model=model,
+                    print(f"Benchmarking {archive.relative_to(ROOT)} on {architecture}", file=sys.stderr, flush=True)
+                    result = measure(ROOT, implementation, archive, model=model, architecture=architecture,
                                      repetitions=args.reps, calls=args.calls)
                     if artifact_digest(archive) != result["sha256"]:
                         raise ValueError(f"Archive changed after measurement: {archive.relative_to(ROOT)}")
-                    if harnesses[implementation] != result["harness_sha256"]:
+                    if harnesses[implementation / "top" / architecture] != result["harness_sha256"]:
                         raise ValueError(f"Benchmark harness changed during this run: {implementation.relative_to(ROOT)}")
                     result.update(implementation=implementation.relative_to(ROOT).as_posix(), archive=archive.name)
-                    records[result["sha256"]] = result
+                    records[architecture][result["sha256"]] = result
 
-    current_harnesses = {path.relative_to(ROOT).as_posix(): digest for path, digest in harnesses.items()}
-    current_records = {key: record for key, record in records.items()
-                       if record["harness_sha256"] == current_harnesses.get(record["implementation"])}
+    current_records = {
+        arch: {key: row for key, row in entries.items()
+               if row["harness_sha256"] == harnesses.get(ROOT / row["implementation"] / "top" / arch)}
+        for arch, entries in records.items()
+    }
     outputs = {}
     if args.bench:
-        outputs[RECORDS] = serialize_records(records)
+        outputs[RECORDS[args.cpu]] = serialize_records(records[args.cpu], args.cpu)
     for path, (kind, children) in requested.items():
-        outputs[path] = render(ROOT, path, kind, children, current_records, chosen, packages, document=snapshots[path])
+        outputs[path] = render(ROOT, path, kind, children, current_records, packages, document=snapshots[path])
     changes = {path: content for path, content in outputs.items() if content != snapshots[path]}
     if args.write:
         publish(changes, snapshots, packages, harnesses)
@@ -827,7 +933,9 @@ def main():
                         help="README.md path or its directory (default: all pilot READMEs)")
     parser.add_argument("--recursive", action="store_true", help="Include subordinate package READMEs")
     parser.add_argument("--list", action="store_true", help="List targets and their detected types")
-    parser.add_argument("--bench", action="store_true", help="Validate and measure on native Pi 5")
+    parser.add_argument("--bench", action="store_true", help="Validate and measure on this machine")
+    parser.add_argument("--cpu", choices=tuple(ARCHITECTURE_LABELS),
+                        help="Local benchmark target (default: cortex-a76 on Raspberry Pi 5)")
     parser.add_argument("--all-archives", action="store_true", help="Benchmark every opt archive")
     parser.add_argument("--reps", type=int, help="Override the runner's sample count")
     parser.add_argument("--calls", type=int, help="Override calls per sample")
@@ -835,8 +943,10 @@ def main():
     actions.add_argument("--write", action="store_true", help="Write the generated changes")
     actions.add_argument("--check", action="store_true", help="Exit 1 when generated content would change")
     args = parser.parse_args()
-    if not args.bench and (args.all_archives or args.reps is not None or args.calls is not None):
-        parser.error("--all-archives, --reps, and --calls require --bench")
+    if not args.bench and (args.cpu or args.all_archives or args.reps is not None or args.calls is not None):
+        parser.error("--cpu, --all-archives, --reps, and --calls require --bench")
+    if args.cpu is None:
+        args.cpu = PI5
     if args.list and (args.bench or args.write or args.check):
         parser.error("--list cannot be combined with measurement or publishing")
     if args.bench and args.check:

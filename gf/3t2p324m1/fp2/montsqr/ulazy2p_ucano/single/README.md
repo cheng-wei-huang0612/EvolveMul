@@ -1,4 +1,4 @@
-# Fp2 Montgomery square
+# fe3t2p324m1_xp2a1_montsqr_ulazy2p_ucano
 
 ## ABI
 
@@ -26,7 +26,9 @@ limbs each. The Montgomery radix is $R=2^{384}$.
 - The function writes the full output buffer. Input-only buffers and AAPCS64
   callee-saved state are preserved.
 
-## Fastest measured assembly
+## Selected assembly
+
+[Standalone package](top/README.md)
 
 | CPU | Archived assembly | Hardware cycles/call |
 | --- | --- | ---: |

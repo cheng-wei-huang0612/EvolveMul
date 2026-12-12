@@ -25,7 +25,9 @@ Work modulo $p=27\cdot 2^{500} - 1$. A field element uses 8 little-endian 64-bit
 - The function writes the full output buffer. Input-only buffers and AAPCS64
   callee-saved state are preserved.
 
-## Fastest measured assembly
+## Selected assembly
+
+[Standalone package](top/README.md)
 
 | CPU | Archived assembly | Hardware cycles/call |
 | --- | --- | ---: |

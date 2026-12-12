@@ -1,4 +1,4 @@
-# Unsigned 768-bit multiplication on Pi 5
+# mul768
 
 ## ABI
 
@@ -21,7 +21,9 @@ The operands are unsigned 768-bit integers in little-endian 64-bit limbs.
 - `out` receives all 24 limbs of the full 1536-bit unsigned product $AB$. Both inputs
   and AAPCS64 callee-saved state are preserved.
 
-## Fastest measured assembly
+## Selected assembly
+
+[Standalone package](top/README.md)
 
 | CPU | Archived assembly | Hardware cycles/call |
 | --- | --- | ---: |

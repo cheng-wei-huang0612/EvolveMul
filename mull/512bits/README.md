@@ -1,4 +1,4 @@
-# Unsigned 512-bit multiplication
+# mul512
 
 ## ABI
 
@@ -21,6 +21,14 @@ The operands are unsigned 512-bit integers in little-endian 64-bit limbs.
 - `out` receives all 16 limbs of the full 1024-bit unsigned product $AB$. Both inputs
   and AAPCS64 callee-saved state are preserved.
 
+## Selected assembly
+
+[Standalone package](top/README.md)
+
+| CPU | Archived assembly | Hardware cycles/call |
+| --- | --- | ---: |
+| Cortex-A76 | [`__15.opt.afd8aa31c08e2498.s`](opt/__15.opt.afd8aa31c08e2498.s) | **201.925** |
+
 ## Archived assembly cycle counts
 
 | Archived assembly | Cortex-A76 hardware cycles/call |
@@ -42,4 +50,4 @@ The operands are unsigned 512-bit integers in little-endian 64-bit limbs.
 | [`__14.opt.1601c83b8325fb9e.s`](opt/__14.opt.1601c83b8325fb9e.s) | 210.027 |
 | [`__14.opt.a5358e7b3efedbd9.s`](opt/__14.opt.a5358e7b3efedbd9.s) | 207.517 |
 | [`__14.opt.f8248989cedac503.s`](opt/__14.opt.f8248989cedac503.s) | 209.266 |
-| [`__15.opt.afd8aa31c08e2498.s`](opt/__15.opt.afd8aa31c08e2498.s) (selected) | 201.925 |
+| [`__15.opt.afd8aa31c08e2498.s`](opt/__15.opt.afd8aa31c08e2498.s) | 201.925 |

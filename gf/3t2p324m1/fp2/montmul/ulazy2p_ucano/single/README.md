@@ -1,4 +1,4 @@
-# Fp2 Montgomery multiplication with unsigned inputs below 2p
+# fe3t2p324m1_xp2a1_montmul_ulazy_ucano
 
 ## ABI
 
@@ -32,7 +32,9 @@ symbol. Link one variant based on the input range the caller guarantees.
 - The function writes the full output buffer. Input-only buffers and AAPCS64
   callee-saved state are preserved.
 
-## Fastest measured assembly
+## Selected assembly
+
+[Standalone package](top/README.md)
 
 | CPU | Archived assembly | Hardware cycles/call |
 | --- | --- | ---: |
