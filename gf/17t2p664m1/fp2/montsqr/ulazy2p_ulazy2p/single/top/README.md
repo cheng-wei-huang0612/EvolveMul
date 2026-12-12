@@ -74,6 +74,21 @@ dependent in-place calls.
 To check the Cortex-A76 archive on native Apple M4, run
 `python3 -B common/m4_kernel_image.py cortex-a76/__6.opt.4a753eb353a88c9c.s`.
 
+### Valgrind checks
+
+On AArch64 Linux, `./do` runs both checks before native tests when Valgrind
+and `valgrind/memcheck.h` are available. Otherwise it reports `SKIP` and
+continues natively. To require the checks and skip timing, use
+`./do --checktools [assembly-file]` or run one mode with `./do --memcheck`
+or `./do --ctgrind`. See `./do --help` for archive requirements.
+
+[`common/run_checktools.c`](common/run_checktools.c) makes 162 calls per mode
+across all legal exact aliases and both eight-byte alignments modulo 16.
+The `--memcheck` pass guards buffer boundaries and checks that every
+output bit is defined. The `--ctgrind` pass marks the inputs secret to
+detect secret-dependent branches and memory addresses on the paths exercised.
+Each result must be below $2p$ and match the reference modulo $p$.
+
 ## Verification and benchmarks
 
 ### Standalone verification

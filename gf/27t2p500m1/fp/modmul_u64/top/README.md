@@ -51,6 +51,21 @@ CPU=1 RANDOM_CASES=2000000 REPS=51 CALLS=1000000 ./do
 
 For arm64 Docker, set `CPU_FLAGS=-march=armv8-a`.
 
+### Valgrind checks
+
+On AArch64 Linux, `./do` runs both checks before native tests when Valgrind
+and `valgrind/memcheck.h` are available. Otherwise it reports `SKIP` and
+continues natively. To require the checks and skip timing, use
+`./do --checktools [assembly-file]` or run one mode with `./do --memcheck`
+or `./do --ctgrind`. See `./do --help` for archive requirements.
+
+[`common/run_checktools.c`](common/run_checktools.c) makes 480 calls per mode
+across all legal exact aliases and both eight-byte alignments modulo 16.
+The `--memcheck` pass guards buffer boundaries and checks that every
+output bit is defined. The `--ctgrind` pass marks the inputs secret to
+detect secret-dependent branches and memory addresses on the paths exercised.
+The full 64-bit scalar in `x2` is secret along with the field input.
+
 ## Verification and benchmarks
 
 Pi 5 Cortex-A76 measured **99.836 median hardware cycles/call** over 51 samples of

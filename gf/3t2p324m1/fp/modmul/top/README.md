@@ -46,6 +46,21 @@ path selects an archive with the same ABI.
 With no overrides, the runner uses CPU 1, 31 samples of 200,000 calls,
 and 200,000 random inputs plus deterministic cases.
 
+### Valgrind checks
+
+On AArch64 Linux, `./do` runs both checks before native tests when Valgrind
+and `valgrind/memcheck.h` are available. Otherwise it reports `SKIP` and
+continues natively. To require the checks and skip timing, use
+`./do --checktools [assembly-file]` or run one mode with `./do --memcheck`
+or `./do --ctgrind`. See `./do --help` for archive requirements.
+
+[`common/run_checktools.c`](common/run_checktools.c) makes 1,424 calls per mode
+across all legal exact aliases and both eight-byte alignments modulo 16.
+The `--memcheck` pass guards buffer boundaries and checks that every
+output bit is defined. The `--ctgrind` pass marks the inputs secret to
+detect secret-dependent branches and memory addresses on the paths exercised.
+The result must match the canonical field reference.
+
 ## Verification and benchmarks
 
 The selected package passed **2,111,812 correctness cases** on Pi 5

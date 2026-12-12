@@ -2,6 +2,25 @@
 
 `fp` contains prime-field operations and `fp2` contains quadratic-extension operations. `single` performs one operation per call, and `batch4` performs four independent operations per call. In Montgomery variant names, `{in}_{out}` gives the allowed input and output coefficient ranges.
 
+On AArch64 Linux, each `top/do` runs Valgrind before native tests when
+available. Use `--checktools` to require both checks without timing, or
+`--memcheck` and `--ctgrind` individually. To check all selected field
+kernels from this directory, run
+
+```sh
+(
+    find . -type f -path '*/top/do' | sort |
+    while IFS= read -r runner; do
+        "$runner" --checktools || exit "$?"
+    done
+)
+```
+
+The checks cover every allowed exact alias and both eight-byte alignments
+modulo 16. Each coefficient is checked for congruence and the specified
+output range, including all four lanes of a batch. Secret tracking covers
+the executed paths and does not prove constant-time behavior for every input.
+
 <!-- BEGIN genReadme:aggregate-children -->
 
 ## Options

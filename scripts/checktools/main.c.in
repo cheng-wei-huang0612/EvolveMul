@@ -1,0 +1,20 @@
+int main(int argc, char **argv)
+{
+    const char *mode = argc == 1 ? "all" : argv[1];
+    bool both = strcmp(mode, "all") == 0;
+    bool memory = both || strcmp(mode, "memcheck") == 0;
+    bool secret = both || strcmp(mode, "ctgrind") == 0;
+    if (argc > 2 || (!memory && !secret)) {
+        fprintf(stderr, "Usage: %s [all|memcheck|ctgrind]\n", argv[0]);
+        return EXIT_FAILURE;
+    }
+
+    /* Fail closed if Memcheck cannot track undefined bits. */
+    unsigned char probe = 0, mask = 0;
+    VALGRIND_MAKE_MEM_UNDEFINED(&probe, sizeof(probe));
+    if (VALGRIND_GET_VBITS(&probe, &mask, sizeof(probe)) != 1 || mask != 0xff) {
+        fputs("Run under Valgrind Memcheck with undefined-value tracking enabled.\n", stderr);
+        return EXIT_FAILURE;
+    }
+    return run_checks(memory, secret) ? EXIT_SUCCESS : EXIT_FAILURE;
+}

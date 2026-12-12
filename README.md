@@ -97,6 +97,37 @@ Raspberry Pi 5 with AArch64 Linux.
 ./mull/256bits/top/do
 ```
 
+On AArch64 Linux, every `mull/` and [`gf/`](gf/README.md) package runs
+memory and secret-dependency checks before the native tests and benchmark
+when Valgrind and `valgrind/memcheck.h` are available. Otherwise `./do`
+reports `SKIP` and continues natively. Packages with Apple M4 support keep
+their native macOS tests and benchmarks.
+Use `--checktools` to require both checks and skip timing. For a single
+check, use `--memcheck` to check buffer accesses and output initialization
+or `--ctgrind` to flag secret-dependent branches and memory addresses on
+the paths exercised. Each option accepts an assembly file with the same
+ABI. Relative paths start in the package's `top/` directory. Run `./do --help`
+to see the archive naming requirements and benchmark options.
+
+To require both checks for every selected Cortex-A76 implementation,
+run this from the repository root on AArch64 Linux.
+
+```sh
+(
+    find gf mull -type f -path '*/top/do' | sort |
+    while IFS= read -r runner; do
+        "$runner" --checktools || exit "$?"
+    done
+)
+```
+
+Run `python3 scripts/generate_checktools.py` after editing the
+[check templates](scripts/checktools/), adding a package or changing its
+archive validation rules. The [generator](scripts/generate_checktools.py)
+discovers the packages under `mull/` and `gf/` and writes each
+`top/do` and `top/common/run_checktools.c`. Add `--check` to detect missing
+or stale copies without writing files.
+
 On AArch64 Linux, benchmark a specific pilot `opt/` archive by its filename hash.
 
 ```sh
@@ -122,9 +153,8 @@ cd gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/top
 ```
 
 Each runner compiles its selected archive and checks it against an
-independent reference before timing. The 256-bit and 512-bit multiplication
-packages and the `2p255m19` field packages expose build requirements and
-benchmark options through `./do --help`.
+independent reference before timing. All `mull/` and `gf/` packages
+expose build requirements and benchmark options through `./do --help`.
 [Pi 5 package](mull/256bits/top/README.md) · [Apple M4 package](gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/top/README.md)
 
 ### Refresh package README tables
@@ -135,8 +165,9 @@ previews a diff by default. With no path, it targets `mull/256bits`,
 `mull/512bits`, `gf/2p255m19`, and `gf/3t2p324m1/fp2`.
 Keep each implementation README to the ABI, preconditions, postconditions,
 and assembly cycle tables. Link assembly filenames and write cycle counts
-as plain numbers.
-Keep selection experiments and detailed comparison methods in `mutationhistory.md`.
+as plain numbers. Use relative links to files in the repository and omit
+local build paths.
+
 Aggregate READMEs give a short hand-written introduction above the generated
 `Options` list. Each option links to an immediate child.
 Standalone READMEs use ABI, Selected assembly, Run, and Verification and

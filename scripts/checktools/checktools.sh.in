@@ -1,0 +1,44 @@
+artifact=$1
+case "$artifact" in
+    /*) ;;
+    *)
+        if [ ! -f "$artifact" ] && [ -f "cortex-a76/$artifact" ]; then
+            artifact="cortex-a76/$artifact"
+        fi
+        artifact="$PWD/$artifact"
+        ;;
+esac
+if [ ! -f "$artifact" ]; then
+    printf 'Missing assembly file: %s\n' "$artifact" >&2
+    exit 1
+fi
+
+@ARCHIVE_CHECK@
+# Keep Valgrind and the native benchmark in separate processes.
+run_checktools() (
+    build=$(mktemp -d "${TMPDIR:-/tmp}/checktools.XXXXXXXX")
+    trap 'rm -rf -- "$build"' EXIT
+    trap 'exit 1' HUP INT TERM
+    # Allow compiler and CPU flag lists, as in cortex-a76/do.
+    $compiler -O2 -g -std=c11 -Wall -Wextra -Werror $cpu_flags \
+        @CHECK_SOURCES@ "$artifact" -o "$build/run_checktools"
+    valgrind --tool=memcheck @VALGRIND_OPTIONS@--quiet --error-exitcode=99 --partial-loads-ok=no \
+        --track-origins=yes --leak-check=full "$build/run_checktools" "$1"
+)
+
+compiler=${CC:-cc}
+cpu_flags=${CPU_FLAGS:--mcpu=cortex-a76}
+if ! command -v valgrind >/dev/null || ! $compiler $cpu_flags -E -x c \
+        -include valgrind/memcheck.h /dev/null >/dev/null 2>&1; then
+    if [ "$mode" != auto ]; then
+        printf '%s\n' 'Valgrind checks require valgrind and valgrind/memcheck.h.' >&2
+        exit 1
+    fi
+    printf '%s\n' 'SKIP Valgrind checks (valgrind or valgrind/memcheck.h unavailable).' >&2
+elif [ "$mode" = auto ]; then
+    run_checktools all
+else
+    sha256sum "$artifact"
+    run_checktools "$mode"
+    exit 0
+fi

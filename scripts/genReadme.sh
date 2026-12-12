@@ -114,9 +114,11 @@ def packaged_assemblies(implementation: Path) -> dict[str, PackagedAssembly]:
 def harness_digest(runner_dir: Path) -> str:
     package = runner_dir.parent
     sources = [runner_dir / "do"]
+    # The standalone Valgrind executable is built separately by top/do.
     sources.extend(path for directory in (runner_dir, package / "common")
                    for path in directory.rglob("*")
                    if path.is_file() and path.suffix.lower() in {".c", ".h", ".inc", ".s"}
+                   and path != package / "common/run_checktools.c"
                    and ".opt." not in path.name)
     digest = sha256()
     for source in sorted(sources):

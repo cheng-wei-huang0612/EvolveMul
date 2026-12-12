@@ -38,6 +38,7 @@ The runner removes its temporary build directory.
 
 ```sh
 ./do
+./do --help
 CPU=1 REPS=31 CALLS=1024 ./do
 TEST_ONLY=1 CPU_FLAGS=-march=armv8-a+simd ./do
 ```
@@ -48,7 +49,31 @@ benchmark to a Linux CPU. `REPS` accepts 3–101 and defaults to 31.
 `RANDOM_CASES` changes the random case count while keeping the directed tests.
 `TEST_ONLY=1` runs the correctness and ABI checks.
 
+When `valgrind` and `valgrind/memcheck.h` are available, `./do` runs both
+Valgrind checks before the native tests and benchmark. Otherwise it reports
+`SKIP` and continues natively. Use the following commands to require Valgrind
+and run only the requested checks. Each accepts an optional assembly path.
+
+```sh
+./do --checktools
+./do --memcheck
+./do --ctgrind
+```
+
 ## Verification and benchmarks
+
+### Valgrind checks
+
+[`common/run_checktools.c`](common/run_checktools.c) checks 36 boundary pairs
+and 16 deterministic random pairs at all eight combinations of input and
+output alignment modulo 16. Both modes guard the buffer boundaries, check
+input preservation and compare the full product with the C baseline.
+
+- `--memcheck` checks that the kernel defines every output bit.
+- `--ctgrind` marks both operands secret during the assembly call. Memcheck
+  flags secret-dependent branches and memory addresses on the paths exercised.
+
+`--checktools` runs both modes. Valgrind errors return exit status 99.
 
 ### Correctness
 

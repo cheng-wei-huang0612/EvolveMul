@@ -71,6 +71,21 @@ taskpolicy -l 0 -t 0 env FEEDBACK=0 RANDOM_CASES=500000 REPS=51 CALLS=16384 ./ap
 `FEEDBACK=0` measures independent calls. `FEEDBACK=1` measures
 dependent in-place calls.
 
+### Valgrind checks
+
+On AArch64 Linux, `./do` runs both checks before native tests when Valgrind
+and `valgrind/memcheck.h` are available. Otherwise it reports `SKIP` and
+continues natively. To require the checks and skip timing, use
+`./do --checktools [assembly-file]` or run one mode with `./do --memcheck`
+or `./do --ctgrind`. See `./do --help` for archive requirements.
+
+[`common/run_checktools.c`](common/run_checktools.c) makes 2,354 calls per mode
+across all legal exact aliases and both eight-byte alignments modulo 16.
+The `--memcheck` pass guards buffer boundaries and checks that every
+output bit is defined. The `--ctgrind` pass marks the inputs secret to
+detect secret-dependent branches and memory addresses on the paths exercised.
+All four lanes are checked separately, including both Fp2 coefficients.
+
 ## Verification and benchmarks
 
 <a id="correctness-and-benchmark"></a>
