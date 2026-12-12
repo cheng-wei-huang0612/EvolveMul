@@ -12,7 +12,7 @@ case "$model" in
     *) fail 'This benchmark targets Raspberry Pi 5.' ;;
 esac
 
-bench_widths='256 512 768 1024 2048 4096 8192 16384 32768 65536 131072'
+bench_widths='256 512 768 1024 2048 4096 6144 8192 12288 16384 24576 32768 65536 131072'
 if [ "$#" -gt 0 ]; then
     for bits do
         case "$bits" in
@@ -47,7 +47,7 @@ bench_size() (
         131072) min_calls=256 ;;
     esac
     case "$bench_bits" in
-        4096|8192|16384|32768|65536|131072)
+        4096|6144|8192|12288|16384|24576|32768|65536|131072)
             reference=schoolbook
             reps=${REPS:-31}
             calls=${CALLS:-$((67108864 / bench_bits))}

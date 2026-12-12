@@ -20,9 +20,9 @@ from 256 to 2048 bits.
 The table reports medians from separate runs on Raspberry Pi 5 Cortex-A76
 CPU 1 with the performance governor at 2.4 GHz. Each width uses the same
 inputs across implementations. The pinned, unscaled user-mode hardware
-cycles include call and loop overhead. At 32768, 65536, and 131072 bits,
-the EvolveMul column uses the final selected archives and the other
-columns use earlier runs under the same protocol.
+cycles include call and loop overhead. The EvolveMul column uses the
+selected Cortex-A76 archives. Each competitor column uses independent
+measurements under the same protocol.
 
 | Operand size | Archived assembly | EvolveMul cycles/call | GMP (tuned) cycles/call | s2n-bignum cycles/call | FLINT 3.6.0 cycles/call |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -31,16 +31,19 @@ columns use earlier runs under the same protocol.
 | [768 bits](mull/768bits/top/README.md) | [`__22.opt.8ed49a9e897446c5.s`](mull/768bits/opt/__22.opt.8ed49a9e897446c5.s) | 298.919 | 895.118 | 1,018.393 | 1,023.720 |
 | [1024 bits](mull/1024bits/top/README.md) | [`__31.opt.4d092e03796b4b8d.s`](mull/1024bits/opt/__31.opt.4d092e03796b4b8d.s) | 612.925 | 1,500.907 | 727.854 | 1,512.478 |
 | [2048 bits](mull/2048bits/top/README.md) | [`__14.opt.cb9135d6735fe35f.s`](mull/2048bits/opt/__14.opt.cb9135d6735fe35f.s) | 1,824.058 | 4,690.752 | 2,379.193 | 4,700.491 |
-| [4096 bits](mull/4096bits/top/README.md) | [`__12.opt.ab1afad65c82032a.s`](mull/4096bits/opt/__12.opt.ab1afad65c82032a.s) | 5,100.768 | 13,974.115 | 28,681.103 | 14,478.951 |
-| [8192 bits](mull/8192bits/top/README.md) | [`__12.opt.99e630f7c18c63a2.s`](mull/8192bits/opt/__12.opt.99e630f7c18c63a2.s) | 14,836.766 | 40,887.953 | 114,845.677 | 43,769.523 |
-| [16384 bits](mull/16384bits/top/README.md) | [`__10.opt.5c064ee6875081f7.s`](mull/16384bits/opt/__10.opt.5c064ee6875081f7.s) | 49,512.931 | 106,908.470 | 459,580.101 | 132,448.577 |
+| [4096 bits](mull/4096bits/top/README.md) | [`__20.opt.5cb9a9e8af2d25bb.s`](mull/4096bits/opt/__20.opt.5cb9a9e8af2d25bb.s) | 4,361.031 | 13,971.271 | 28,680.883 | 14,420.524 |
+| [6144 bits](mull/6144bits/top/README.md) | [`__8.opt.f7ffe51c5789ea8c.s`](mull/6144bits/opt/__8.opt.f7ffe51c5789ea8c.s) | 7,959.364 | 25,663.167 | 64,583.160 | 30,408.878 |
+| [8192 bits](mull/8192bits/top/README.md) | [`__27.opt.9e9f2de06e846567.s`](mull/8192bits/opt/__27.opt.9e9f2de06e846567.s) | 11,835.996 | 40,891.071 | 114,845.672 | 43,779.007 |
+| [12288 bits](mull/12288bits/top/README.md) | [`__8.opt.67823d5633c0c8c7.s`](mull/12288bits/opt/__8.opt.67823d5633c0c8c7.s) | 24,175.869 | 70,169.947 | 258,488.096 | 92,034.692 |
+| [16384 bits](mull/16384bits/top/README.md) | [`__25.opt.7725f460bfa96fd6.s`](mull/16384bits/opt/__25.opt.7725f460bfa96fd6.s) | 35,325.135 | 106,806.547 | 459,577.808 | 132,487.782 |
+| [24576 bits](mull/24576bits/top/README.md) | [`__8.opt.1d2da0d054e77107.s`](mull/24576bits/opt/__8.opt.1d2da0d054e77107.s) | 66,126.551 | 185,708.364 | 1,033,840.532 | 278,002.203 |
 | [32768 bits](mull/32768bits/top/README.md) | [`__15.opt.575b03c3bda6f511.s`](mull/32768bits/opt/__15.opt.575b03c3bda6f511.s) | 103,907.259 | 272,501.118 | 1,837,375.504 | 292,063.440 |
 | [65536 bits](mull/65536bits/top/README.md) | [`__15.opt.5f3fb2b718cddcdb.s`](mull/65536bits/opt/__15.opt.5f3fb2b718cddcdb.s) | 226,226.114 | 732,265.912 | 7,346,011.250 | 594,775.830 |
 | [131072 bits](mull/131072bits/top/README.md) | [`__16.opt.da7181cdd48e3576.s`](mull/131072bits/opt/__16.opt.da7181cdd48e3576.s) | 489,684.447 | 1,899,420.152 | 29,374,098.238 | 1,252,625.273 |
 
 Each script benchmarks one implementation on a Raspberry Pi 5 with
 64-bit Linux and access to user-mode hardware cycle counters. With no
-arguments, each script runs all 11 supported widths from 256 to 131072
+arguments, each script runs all 14 supported widths from 256 to 131072
 bits. Pass widths as positional arguments to run a subset.
 
 ```sh
@@ -67,7 +70,7 @@ The scripts need a native C toolchain. GMP and s2n-bignum reuse verified
 builds and use GNU Make for initial builds. The GMP setup also uses `m4`,
 curl, and xz. The s2n-bignum setup also uses Git and GNU binutils.
 The defaults are 51 samples of one million calls through 2048 bits and
-31 samples of `67108864 / bits` calls at 4096 bits and above. Use `CPU`,
+31 samples of `floor(67108864 / bits)` calls at 4096 bits and above. Use `CPU`,
 `REPS`, and `CALLS` to override the core, sample count, or calls per sample.
 
 ### Fp2 Montgomery multiplication
