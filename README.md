@@ -7,6 +7,10 @@ SLOTHY for register allocation and instruction scheduling.
 
 ## Selected Pi 5 results
 
+The [detailed benchmark comparison](compare.md) covers additional libraries,
+field operations and SQIsign tests. It reports separate runs and identifies
+the versions tested in each comparison.
+
 ### Full-width multiplication
 
 On Raspberry Pi 5, EvolveMul used **50.9%–66.6% fewer cycles than tuned GMP**
