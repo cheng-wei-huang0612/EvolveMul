@@ -1,4 +1,4 @@
-# Unsigned 4096-bit multiplication on Raspberry Pi 5
+# mul4096
 
 ## ABI
 
@@ -22,15 +22,27 @@ The operands are unsigned 4096-bit integers in little-endian 64-bit limbs.
 - `out` receives all 128 limbs of the full 8192-bit unsigned product.
   Both inputs and AAPCS64 callee-saved state are preserved.
 
-## Fastest measured assembly
+## Selected assembly
+
+[Standalone package](top/README.md)
 
 | CPU | Archived assembly | Hardware cycles/call |
 | --- | --- | ---: |
-| Cortex-A76 | [`__12.opt.ab1afad65c82032a.s`](opt/__12.opt.ab1afad65c82032a.s) | **5,099.184** |
+| Cortex-A76 | [`__20.opt.5cb9a9e8af2d25bb.s`](opt/__20.opt.5cb9a9e8af2d25bb.s) | **4,358.390** |
+
+Fixed-register scheduling interleaves the two subtracting light tiles.
+
+The standalone package passed 37,492 reference cases
+and both ABI checks on Pi 5 and in ARM64 Docker.
+
+The optimized archive SHA-256 is `5cb9a9e8af2d25bbcc4c44d62c35c5d7cf8aae194446d777af189e1193a679e8`.
+The [symbolic source](sym/__20.sym.s) has SHA-256
+`24ddfb9e31f02018c9f1a025f3a364984a850731e1039f6113bf2eddf096e1b8`.
 
 ## Archived assembly cycle counts
 
-Hardware columns report independent-call medians or matched measurements.
+The selected row reports the standalone measurement. Other rows report
+independent-call medians or matched measurements.
 
 | Archived assembly | Cortex-A76 hardware cycles/call |
 | --- | ---: |
@@ -47,3 +59,12 @@ Hardware columns report independent-call medians or matched measurements.
 | [`__10.opt.85a786ce7cb0d1b5.s`](opt/__10.opt.85a786ce7cb0d1b5.s) | 9,784.158 |
 | [`__11.opt.7a1e87d3505bfcd4.s`](opt/__11.opt.7a1e87d3505bfcd4.s) | 5,224.786 |
 | [`__12.opt.ab1afad65c82032a.s`](opt/__12.opt.ab1afad65c82032a.s) | 5,099.184 |
+| [`__13.opt.29998be0b1f331e4.s`](opt/__13.opt.29998be0b1f331e4.s) | 5,082.195 |
+| [`__14.opt.f5ca16ae6f0ab49a.s`](opt/__14.opt.f5ca16ae6f0ab49a.s) | 4,849.105 |
+| [`__14.opt.36b250b0e3245bf1.s`](opt/__14.opt.36b250b0e3245bf1.s) | 4,786.200 |
+| [`__15.opt.953242527f8645d1.s`](opt/__15.opt.953242527f8645d1.s) | 4,755.102 |
+| [`__16.opt.d5b1470812e1258e.s`](opt/__16.opt.d5b1470812e1258e.s) | 4,738.719 |
+| [`__17.opt.9703c51d936f0c63.s`](opt/__17.opt.9703c51d936f0c63.s) | 4,680.708 |
+| [`__18.opt.82020a508fa420ec.s`](opt/__18.opt.82020a508fa420ec.s) | 4,642.733 |
+| [`__19.opt.027de9c9cd75a1a0.s`](opt/__19.opt.027de9c9cd75a1a0.s) | 4,379.677 |
+| [`__20.opt.5cb9a9e8af2d25bb.s`](opt/__20.opt.5cb9a9e8af2d25bb.s) | 4,358.390 |
