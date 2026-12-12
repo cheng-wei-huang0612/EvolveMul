@@ -27,6 +27,7 @@ the executed paths and does not prove constant-time behavior for every input.
 
 - [`17t2p664m1`](17t2p664m1/README.md)
 - [`27t2p500m1`](27t2p500m1/README.md)
+- [`2p224m2p96p1`](2p224m2p96p1/README.md)
 - [`2p255m19`](2p255m19/README.md)
 - [`3t2p324m1`](3t2p324m1/README.md)
 
