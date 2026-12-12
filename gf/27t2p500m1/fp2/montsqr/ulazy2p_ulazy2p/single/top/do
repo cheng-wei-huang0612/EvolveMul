@@ -76,7 +76,7 @@ case "$(uname -s):$(uname -m)" in
 esac
 
 if [ "$#" -eq 0 ]; then
-    set -- common/artifacts/*.opt.*.s
+    set -- cortex-a76/*.opt.*.s
     if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
         printf '%s\n' 'Expected one packaged archive. Specify an assembly file.' >&2
         exit 1

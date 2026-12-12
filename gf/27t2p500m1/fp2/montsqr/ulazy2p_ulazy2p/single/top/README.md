@@ -34,7 +34,7 @@ stores the real coefficient followed by the coefficient of $i$, with 8 little-en
 | --- | --- | --- | --- |
 | `apple-m4-ecore` | [`apple-m4-ecore/do`](apple-m4-ecore/do) | [`__18.opt.1a29672d2de322fc.s`](apple-m4-ecore/__18.opt.1a29672d2de322fc.s) | `1a29672d2de322fc8a10f65ab77775b2b4db9ee5dd40d98732600ecad6443709` |
 | `apple-m4-pcore` | [`apple-m4-pcore/do`](apple-m4-pcore/do) | [`__17.opt.221a126d60f7d6aa.s`](apple-m4-pcore/__17.opt.221a126d60f7d6aa.s) | `221a126d60f7d6aade83fdc0f4abfb1d70738e538221814b2afbce7b44dfe809` |
-| `cortex-a76` | [`cortex-a76/do`](cortex-a76/do) | [`__15.opt.fef7a6191c0b62dd.s`](common/artifacts/__15.opt.fef7a6191c0b62dd.s) | `fef7a6191c0b62dd5e2f87dd61d7a3c5a0c44f95cabef113c45e7f75adddc70e` |
+| `cortex-a76` | [`cortex-a76/do`](cortex-a76/do) | [`__18.opt.1a29672d2de322fc.s`](cortex-a76/__18.opt.1a29672d2de322fc.s) | `1a29672d2de322fc8a10f65ab77775b2b4db9ee5dd40d98732600ecad6443709` |
 
 ## Run
 
@@ -72,7 +72,7 @@ taskpolicy -c background env FEEDBACK=0 RANDOM_CASES=2000000 REPS=51 CALLS=65536
 dependent in-place calls.
 
 To check the Cortex-A76 archive on native Apple M4, run
-`python3 -B common/m4_kernel_image.py common/artifacts/__15.opt.fef7a6191c0b62dd.s`.
+`python3 -B common/m4_kernel_image.py cortex-a76/__18.opt.1a29672d2de322fc.s`.
 
 ### Valgrind checks
 
@@ -93,21 +93,24 @@ Each result must be below $2p$ and match the reference modulo $p$.
 
 ### Standalone verification
 
-| Actual CPU | Correctness cases | Calls per sample | Median hardware cycles/call |
-| --- | ---: | ---: | ---: |
-| Pi 5 Cortex-A76 | 2,001,645 | 1,000,000 | 423.303 |
-| Apple M4 P-core | 2,001,645 | 32,768 | 111.590 |
-| Apple M4 E-core | 2,001,645 | 65,536 | 227.982 |
+The Cortex-A76 archive passed 2,001,645 cases on Pi 5, in arm64 Docker,
+and on a native Apple M4 P-core.
+The tests cover separate and in-place outputs and check callee-saved registers.
+Both Valgrind checks passed on Pi 5 with 162 calls each.
 
-Each median uses 51 samples of independent calls and includes call and
-loop overhead. Pi 5 uses pinned user-mode cycles from `perf_event_open`.
-Apple M4 uses `thread_selfcounts` on the selected core and filters
-samples by core residency and retired instructions.
+The [latest package benchmark](#latest-package-benchmark) reports the Pi 5
+result for the default archive. The runner uses pinned, unscaled user-mode
+cycles from `perf_event_open` on CPU 1 and includes call and loop overhead.
+It labels estimates separately if the hardware counter is unavailable.
 
-The reference suite checks boundary inputs, two million deterministic
-random inputs, exact aliases, guard words, and callee-saved registers.
-The Cortex-A76 archive passed the same case count in arm64 Docker
-and on native Apple M4.
+The original Apple M4 verification runs used independent calls. The runner
+reads `thread_selfcounts` and filters samples by core residency and retired
+instruction count.
+
+| CPU | Correctness cases | Samples | Calls per sample | Median hardware cycles/call |
+| --- | ---: | ---: | ---: | ---: |
+| Apple M4 P-core | 2,001,645 | 51 | 32,768 | 111.590 |
+| Apple M4 E-core | 2,001,645 | 51 | 65,536 | 227.982 |
 
 ### Paired PMU selection scores
 
@@ -119,6 +122,13 @@ and on native Apple M4.
 <!-- BEGIN genReadme:selected-benchmark -->
 
 ### Latest package benchmark
+
+Standalone hardware cycle measurements on Pi 5 Cortex-A76, CPU 1, 51 samples of 1,000,000 calls.
+Assembly SHA-256 `1a29672d2de322fc8a10f65ab77775b2b4db9ee5dd40d98732600ecad6443709`.
+
+| Min hardware cycles/call | Median hardware cycles/call | p90 hardware cycles/call | Correctness cases |
+| ---: | ---: | ---: | ---: |
+| 405.651 | 406.091 | 406.359 | 2,001,645 |
 
 Standalone PMU cycle measurements on Apple M4 P-core, 51 samples of 32,768 calls.
 Assembly SHA-256 `221a126d60f7d6aade83fdc0f4abfb1d70738e538221814b2afbce7b44dfe809`.
