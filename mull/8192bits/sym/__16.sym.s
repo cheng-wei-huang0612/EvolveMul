@@ -1,25 +1,12 @@
-// Complete SLOTHY output. Generation metadata is immutable.
-// Symbolic input: tmp/wide-mul/ntt/8192/trial-0052/__12.sym.s; SHA-256: ab3b1e2f6afebd9550e9c7249787b984ac30a3c03eecb2fa4a82c3b02b04c79e
-// SLOTHY version: 0.1.12; revision unavailable for the runtime snapshot.
-// SLOTHY Python source tree SHA-256: a30eb1429baf7b59b69f3ddfb1526c4d5fed01478e121f4a3dc5a7b7f5254b44
-// CPU timing model: slothy-related/my_cortex_a76_frontend.py; SHA-256: 7b4ee9e926e9712e410138aee331e0f4e0de7780ffa3cfbc8e986593430857d7
-// CPU model revision: repository-local file; version unavailable.
-// Architecture model: slothy-related/my_aarch64_neon.py; SHA-256: d20e6ce9134322a433b535ea96321ca6d776953567b8e3942ba27d824872f8a7
-// Architecture runtime path: /work/slothy-related/my_aarch64_neon.py; version unavailable.
-// CPU timing extension: slothy-related/smaddl_a76.py; SHA-256: 8616de846c2fcbd482e0f0605f35506d37cd4c1ec07d6a4bf50cc2d73931d1d8
-// CPU timing extension: slothy-related/neon_addp_words.py; SHA-256: cc2fdd958a0a9657891e316f6a4621511ab2d3df757405a6f139f10823a46200
-// Architecture extension: slothy-related/smaddl_a76.py; SHA-256: 8616de846c2fcbd482e0f0605f35506d37cd4c1ec07d6a4bf50cc2d73931d1d8
-// Architecture extension: slothy-related/neon_addp_words.py; SHA-256: cc2fdd958a0a9657891e316f6a4621511ab2d3df757405a6f139f10823a46200
-// Solver: OR-Tools 9.14.6206; execution host: hydra4.
-// Effective configuration: {"allocation_stage": {"allow_renaming": true, "allow_reordering": false, "allow_spills": false, "functional_only": true, "timeout_seconds_per_solver_call": 80.0}, "allow_renaming": false, "allow_reordering": true, "allow_spills": false, "allow_useless_instructions": true, "architecture_input_binding": "static", "callee_saved_gpr_pool": [], "fixed_vector_regs": [], "functional_only": false, "hints": {"order_hint_orig_order": true, "rename_hint_orig_rename": true}, "inputs_are_outputs": false, "memory_output_contract": {"kind": "explicit per-word reads/writes annotations", "meaning": "Metadata-only memory state; no allocated CPU registers or spills", "outputs": ["hint_wide8192_difference_0", "hint_wide8192_difference_16"]}, "mode": "window", "outputs": ["hint_wide8192_difference_0", "hint_wide8192_difference_16", "x0", "x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8"], "pass_scopes": {"allocation": {"kind": "regions", "regions": [{"begin": "slothy_zone0_begin", "end": "slothy_zone0_end"}, {"begin": "slothy_zone2_begin", "end": "slothy_zone2_end"}, {"begin": "slothy_zone3_begin", "end": "slothy_zone3_end"}, {"begin": "slothy_zone4_begin", "end": "slothy_zone4_end"}]}, "scheduling": {"kind": "regions", "regions": [{"begin": "slothy_zone0_begin", "end": "slothy_zone0_end"}, {"begin": "slothy_zone2_begin", "end": "slothy_zone2_end"}, {"begin": "slothy_zone3_begin", "end": "slothy_zone3_end"}, {"begin": "slothy_zone4_begin", "end": "slothy_zone4_end"}]}}, "region": ["slothy_zone0_begin", "slothy_zone0_end"], "region_boundary_contract": "Explicit shared register state is reserved and declared live in every region", "region_jobs": 4, "region_live_gprs": ["x3", "x4", "x5", "x6", "x7", "x8"], "region_stages": [{"allocation": {"allow_renaming": true, "allow_reordering": false, "allow_spills": false, "functional_only": true, "timeout_seconds_per_solver_call": 80.0}, "region": ["slothy_zone0_begin", "slothy_zone0_end"], "window": {"allow_renaming": false, "estimate_performance": false, "factor": 3.0, "optimize_seam": 0, "repeat": 1, "stepsize": 0.3, "target_window_instructions": 28}}, {"allocation": {"allow_renaming": true, "allow_reordering": false, "allow_spills": false, "functional_only": true, "timeout_seconds_per_solver_call": 80.0}, "region": ["slothy_zone2_begin", "slothy_zone2_end"], "window": {"allow_renaming": false, "estimate_performance": false, "factor": 3.0, "optimize_seam": 0, "repeat": 1, "stepsize": 0.3, "target_window_instructions": 28}}, {"allocation": {"allow_renaming": true, "allow_reordering": false, "allow_spills": false, "functional_only": true, "timeout_seconds_per_solver_call": 80.0}, "region": ["slothy_zone3_begin", "slothy_zone3_end"], "window": {"allow_renaming": false, "estimate_performance": false, "factor": 3.0, "optimize_seam": 0, "repeat": 1, "stepsize": 0.3, "target_window_instructions": 28}}, {"allocation": {"allow_renaming": true, "allow_reordering": false, "allow_spills": false, "functional_only": true, "timeout_seconds_per_solver_call": 80.0}, "region": ["slothy_zone4_begin", "slothy_zone4_end"], "window": {"allow_renaming": false, "estimate_performance": false, "factor": 3.0, "optimize_seam": 0, "repeat": 1, "stepsize": 0.3, "target_window_instructions": 28}}], "regions": [["slothy_zone0_begin", "slothy_zone0_end"], ["slothy_zone2_begin", "slothy_zone2_end"], ["slothy_zone3_begin", "slothy_zone3_end"], ["slothy_zone4_begin", "slothy_zone4_end"]], "reserved_regs": ["flags", "hint_wide8192_difference_0", "hint_wide8192_difference_16", "sp", "t0", "t00", "t01", "t02", "t03", "t04", "t05", "t06", "t07", "t0_0", "t0_1", "t0_10", "t0_11", "t0_12", "t0_13", "t0_14", "t0_15", "t0_2", "t0_3", "t0_4", "t0_5", "t0_6", "t0_7", "t0_8", "t0_9", "t1", "t10", "t10_0", "t10_1", "t10_10", "t10_11", "t10_12", "t10_13", "t10_14", "t10_15", "t10_2", "t10_3", "t10_4", "t10_5", "t10_6", "t10_7", "t10_8", "t10_9", "t11", "t11_0", "t11_1", "t11_10", "t11_11", "t11_12", "t11_13", "t11_14", "t11_15", "t11_2", "t11_3", "t11_4", "t11_5", "t11_6", "t11_7", "t11_8", "t11_9", "t12", "t12_0", "t12_1", "t12_10", "t12_11", "t12_12", "t12_13", "t12_14", "t12_15", "t12_2", "t12_3", "t12_4", "t12_5", "t12_6", "t12_7", "t12_8", "t12_9", "t13", "t13_0", "t13_1", "t13_10", "t13_11", "t13_12", "t13_13", "t13_14", "t13_15", "t13_2", "t13_3", "t13_4", "t13_5", "t13_6", "t13_7", "t13_8", "t13_9", "t14", "t14_0", "t14_1", "t14_10", "t14_11", "t14_12", "t14_13", "t14_14", "t14_15", "t14_2", "t14_3", "t14_4", "t14_5", "t14_6", "t14_7", "t14_8", "t14_9", "t15", "t15_0", "t15_1", "t15_10", "t15_11", "t15_12", "t15_13", "t15_14", "t15_15", "t15_2", "t15_3", "t15_4", "t15_5", "t15_6", "t15_7", "t15_8", "t15_9", "t16", "t17", "t18", "t19", "t1_0", "t1_1", "t1_10", "t1_11", "t1_12", "t1_13", "t1_14", "t1_15", "t1_2", "t1_3", "t1_4", "t1_5", "t1_6", "t1_7", "t1_8", "t1_9", "t2", "t20", "t21", "t22", "t23", "t24", "t25", "t26", "t27", "t28", "t29", "t2_0", "t2_1", "t2_10", "t2_11", "t2_12", "t2_13", "t2_14", "t2_15", "t2_2", "t2_3", "t2_4", "t2_5", "t2_6", "t2_7", "t2_8", "t2_9", "t3", "t30", "t31", "t32", "t33", "t34", "t35", "t36", "t37", "t38", "t39", "t3_0", "t3_1", "t3_10", "t3_11", "t3_12", "t3_13", "t3_14", "t3_15", "t3_2", "t3_3", "t3_4", "t3_5", "t3_6", "t3_7", "t3_8", "t3_9", "t4", "t40", "t41", "t42", "t43", "t44", "t45", "t46", "t47", "t48", "t49", "t4_0", "t4_1", "t4_10", "t4_11", "t4_12", "t4_13", "t4_14", "t4_15", "t4_2", "t4_3", "t4_4", "t4_5", "t4_6", "t4_7", "t4_8", "t4_9", "t5", "t50", "t51", "t52", "t53", "t54", "t55", "t56", "t57", "t58", "t59", "t5_0", "t5_1", "t5_10", "t5_11", "t5_12", "t5_13", "t5_14", "t5_15", "t5_2", "t5_3", "t5_4", "t5_5", "t5_6", "t5_7", "t5_8", "t5_9", "t6", "t60", "t61", "t62", "t63", "t64", "t65", "t66", "t67", "t68", "t69", "t6_0", "t6_1", "t6_10", "t6_11", "t6_12", "t6_13", "t6_14", "t6_15", "t6_2", "t6_3", "t6_4", "t6_5", "t6_6", "t6_7", "t6_8", "t6_9", "t7", "t70", "t71", "t72", "t73", "t74", "t75", "t76", "t77", "t78", "t79", "t7_0", "t7_1", "t7_10", "t7_11", "t7_12", "t7_13", "t7_14", "t7_15", "t7_2", "t7_3", "t7_4", "t7_5", "t7_6", "t7_7", "t7_8", "t7_9", "t8", "t80", "t81", "t82", "t83", "t84", "t85", "t86", "t87", "t88", "t89", "t8_0", "t8_1", "t8_10", "t8_11", "t8_12", "t8_13", "t8_14", "t8_15", "t8_2", "t8_3", "t8_4", "t8_5", "t8_6", "t8_7", "t8_8", "t8_9", "t9", "t90", "t91", "t92", "t93", "t94", "t95", "t96", "t97", "t98", "t99", "t9_0", "t9_1", "t9_10", "t9_11", "t9_12", "t9_13", "t9_14", "t9_15", "t9_2", "t9_3", "t9_4", "t9_5", "t9_6", "t9_7", "t9_8", "t9_9", "v10", "v11", "v12", "v13", "v14", "v15", "v8", "v9", "x0", "x1", "x18", "x19", "x2", "x20", "x21", "x22", "x23", "x24", "x25", "x26", "x27", "x28", "x29", "x3", "x30", "x4", "x5", "x6", "x7", "x8"], "seed": 42, "selfcheck": true, "selftest": false, "software_pipelining": false, "source_metadata": {"id": "mull_8192bits__12", "note": "Project the three raw parity streams after the inner Karatsuba levels.", "parent": "mull_8192bits__11", "tags": "karatsuba, fixed-width, signed-child, three-streams"}, "stalls_first_attempt": 32, "timeout_seconds_per_solver_call": 10.0, "variable_size": true, "window_stage": {"allow_renaming": false, "estimate_performance": false, "factor": 3.0, "optimize_seam": 0, "repeat": 1, "stepsize": 0.3, "target_window_instructions": 28}, "workers": 2}
-// Selfcheck passed. Callable correctness and speed are recorded in README.md.
-// @id: mull_8192bits__12
-// @tags: karatsuba, fixed-width, signed-child, three-streams
-// @parent: mull_8192bits__11
-// @note: Project the three raw parity streams after the inner Karatsuba levels.
-// @wide-recipe: wide-karatsuba paired-signed-streams __40.opt.63612c0a1c3605a3.s 63612c0a1c3605a3b4912656cf05eadafb835eb6fdb9815b8ba74fded387f46e
-// @region-live-gprs: x3, x4, x5, x6, x7, x8
-// Child archive: mull/8192bits/support/raw18/__40.opt.63612c0a1c3605a3.s; SHA-256: 63612c0a1c3605a3b4912656cf05eadafb835eb6fdb9815b8ba74fded387f46e
+// @id: mull_8192bits__16
+// @tags: karatsuba, coefficient-domain, three-streams, raw-window
+// @parent: mull_8192bits__15
+// @note: Reschedule the exact paired-degree raw leaf with the shared-overlap caller.
+// @wide-recipe: wide-karatsuba paired-signed-stream-raw-window __15.opt.8535f272e50c6df6.s 8535f272e50c6df60de3a444111da6f10318c4b1d98738c07c46f75dbfd0375f __14.sym.s 015a56e94e47bbe77414fa097a6fbc64c36938e958b9380f5ce3180c238fc40a
+// @region-live-gprs: x3, x4, x5, x6
+// @region-live-vectors: v0, v1, v2, v3, v4, v5, v6, v7, v16, v17, v18, v19, v20, v21, v22
+// Pinned caller: mull/8192bits/opt/__15.opt.8535f272e50c6df6.s; SHA-256: 8535f272e50c6df60de3a444111da6f10318c4b1d98738c07c46f75dbfd0375f
+// Symbolic raw donor: mull/8192bits/sym/__14.sym.s; SHA-256: 015a56e94e47bbe77414fa097a6fbc64c36938e958b9380f5ce3180c238fc40a
 
 .text
 .p2align 6
@@ -68,78 +55,38 @@ mul8192:
     ldp x19, x20, [sp], #48
     ret
 .size mul8192, .-mul8192
-
 .p2align 4
 .Lwide_diff_pair:
-    // x0 = contiguous difference buffers, x1/x2 = input pair, x3 = half bytes.
     mov x4, #1
     mov x5, #1
     add x6, x1, x3
     add x7, x2, x3
     add x8, x0, x3
 .Lwide_dual_difference:
-        slothy_zone0_begin:
-                                       // Instructions:    24
-                                       // Expected cycles: 6
-                                       // Expected IPC:    4.00
-                                       //
-                                       // ----- cycle (expected) ------>
-                                       // 0                        25
-                                       // |------------------------|----
-        ldp x16, x13, [x6, #0]         // *.............................
-        ldp x17, x10, [x1, #0]         // *.............................
-        ldp x12, x11, [x1, #16]        // *.............................
-        ldp x9, x14, [x6, #16]         // *.............................
-        cmp x4, #1                     // .*............................
-        sbcs x17, x16, x17             // .*............................
-        sbcs x15, x13, x10             // .*............................
-        sbcs x13, x9, x12              // .*............................
-        stp x17, x15, [x0, #0]         // ..*...........................
-        sbcs x11, x14, x11             // ..*...........................
-        ldp x16, x14, [x2, #0]         // ..*...........................
-        cset x4, cs                    // ..*...........................
-        stp x13, x11, [x0, #16]        // ...*..........................
-        ldp x11, x9, [x2, #16]         // ...*..........................
-        cmp x5, #1                     // ...*..........................
-        ldp x10, x13, [x7, #0]         // ...*..........................
-        ldp x17, x12, [x7, #16]        // ....*.........................
-        sbcs x10, x16, x10             // ....*.........................
-        sbcs x14, x14, x13             // ....*.........................
-        sbcs x16, x11, x17             // ....*.........................
-        sbcs x11, x9, x12              // .....*........................
-        cset x5, cs                    // .....*........................
-        stp x10, x14, [x8, #0]         // .....*........................
-        stp x16, x11, [x8, #16]        // .....*........................
-
-                                        // ------ cycle (expected) ------>
-                                        // 0                        25
-                                        // |------------------------|-----
-        // ldp x16, x13, [x6, #0]       // *..............................
-        // ldp x9, x14, [x6, #16]       // *..............................
-        // ldp x17, x10, [x1, #0]       // *..............................
-        // ldp x12, x11, [x1, #16]      // *..............................
-        // cmp x4, #1                   // .*.............................
-        // sbcs x17, x16, x17           // .*.............................
-        // sbcs x15, x13, x10           // .*.............................
-        // sbcs x13, x9, x12            // .*.............................
-        // sbcs x11, x14, x11           // ..*............................
-        // cset x4, cs                  // ..*............................
-        // stp x17, x15, [x0, #0]       // ..*............................
-        // stp x13, x11, [x0, #16]      // ...*...........................
-        // ldp x16, x14, [x2, #0]       // ..*............................
-        // ldp x11, x9, [x2, #16]       // ...*...........................
-        // ldp x10, x13, [x7, #0]       // ...*...........................
-        // ldp x17, x12, [x7, #16]      // ....*..........................
-        // cmp x5, #1                   // ...*...........................
-        // sbcs x10, x16, x10           // ....*..........................
-        // sbcs x14, x14, x13           // ....*..........................
-        // sbcs x16, x11, x17           // ....*..........................
-        // sbcs x11, x9, x12            // .....*.........................
-        // cset x5, cs                  // .....*.........................
-        // stp x10, x14, [x8, #0]       // .....*.........................
-        // stp x16, x11, [x8, #16]      // .....*.........................
-
-        slothy_zone0_end:
+    ldp x16, x13, [x6, #0]
+    ldp x17, x10, [x1, #0]
+    ldp x12, x11, [x1, #16]
+    ldp x9, x14, [x6, #16]
+    cmp x4, #1
+    sbcs x17, x16, x17
+    sbcs x15, x13, x10
+    sbcs x13, x9, x12
+    stp x17, x15, [x0, #0]
+    sbcs x11, x14, x11
+    ldp x16, x14, [x2, #0]
+    cset x4, cs
+    stp x13, x11, [x0, #16]
+    ldp x11, x9, [x2, #16]
+    cmp x5, #1
+    ldp x10, x13, [x7, #0]
+    ldp x17, x12, [x7, #16]
+    sbcs x10, x16, x10
+    sbcs x14, x14, x13
+    sbcs x16, x11, x17
+    sbcs x11, x9, x12
+    cset x5, cs
+    stp x10, x14, [x8, #0]
+    stp x16, x11, [x8, #16]
     add x0, x0, #32
     add x1, x1, #32
     add x2, x2, #32
@@ -148,240 +95,115 @@ mul8192:
     add x8, x8, #32
     sub x3, x3, #32
     cbnz x3, .Lwide_dual_difference
-    // Return the two negative sign bits packed as A | (B << 1).
     eor x0, x4, #1
     eor x5, x5, #1
     orr x0, x0, x5, lsl #1
     ret
-
 .Lwide_recombine:
-    // x0 P0, x1 Q0, x2 difference, x3 current output, x8 half bytes.
-    // Keep the diagonal, signed product, and output carries separate.
     mov x5, #0
     and x6, x4, #1
     mov x7, #0
 .Lwide_fused_low:
-    // Preserve original P1 in the consumed low difference slots.
-        slothy_zone2_begin:
-                                       // Instructions:    34
-                                       // Expected cycles: 8
-                                       // Expected IPC:    4.25
-                                       //
-                                       // ----- cycle (expected) ------>
-                                       // 0                        25
-                                       // |------------------------|----
-        ldp x9, x10, [x1, #0]          // *.............................
-        cmp x5, #1                     // *.............................
-        ldp x16, x13, [x0, #0]         // *.............................
-        ldp x15, x11, [x1, #16]        // *.............................
-        ldp x17, x14, [x0, #16]        // .*............................
-        adcs x9, x16, x9               // .*............................
-        adcs x13, x13, x10             // .*............................
-        ldp x16, x10, [x2, #0]         // .*............................ // @slothy:reads=["wide8192_difference_0"]
-        adcs x12, x17, x15             // ..*...........................
-        adcs x17, x14, x11             // ..*...........................
-        cset x5, cs                    // ..*...........................
-        ldp x15, x14, [x2, #16]        // ..*........................... // @slothy:reads=["wide8192_difference_16"]
-        eor x11, x16, x4               // ...*..........................
-        eor x16, x10, x4               // ...*..........................
-        cmp x6, #1                     // ...*..........................
-        adcs x11, x9, x11              // ...*..........................
-        eor x10, x15, x4               // ....*.........................
-        eor x15, x14, x4               // ....*.........................
-        adcs x14, x13, x16             // ....*.........................
-        adcs x16, x12, x10             // ....*.........................
-        adcs x10, x17, x15             // .....*........................
-        ldp x13, x9, [x3, #0]          // .....*........................
-        cset x6, cs                    // .....*........................
-        ldp x17, x15, [x3, #16]        // .....*........................
-        cmp x7, #1                     // ......*.......................
-        stp x13, x9, [x2, #0]          // ......*....................... // @slothy:writes=["wide8192_difference_0"]
-        adcs x12, x11, x13             // ......*.......................
-        adcs x9, x14, x9               // ......*.......................
-        stp x17, x15, [x2, #16]        // .......*...................... // @slothy:writes=["wide8192_difference_16"]
-        adcs x14, x16, x17             // .......*......................
-        adcs x11, x10, x15             // .......*......................
-        cset x7, cs                    // .......*......................
-        stp x12, x9, [x3, #0]          // ........*.....................
-        stp x14, x11, [x3, #16]        // ........*.....................
-
-                                        // ------ cycle (expected) ------>
-                                        // 0                        25
-                                        // |------------------------|-----
-        // ldp x16, x13, [x0, #0]       // *..............................
-        // ldp x17, x14, [x0, #16]      // .*.............................
-        // ldp x9, x10, [x1, #0]        // *..............................
-        // ldp x15, x11, [x1, #16]      // *..............................
-        // cmp x5, #1                   // *..............................
-        // adcs x9, x16, x9             // .*.............................
-        // adcs x13, x13, x10           // .*.............................
-        // adcs x12, x17, x15           // ..*............................
-        // adcs x17, x14, x11           // ..*............................
-        // cset x5, cs                  // ..*............................
-        // ldp x16, x10, [x2, #0]       // .*.............................
-        // ldp x15, x14, [x2, #16]      // ..*............................
-        // eor x11, x16, x4             // ...*...........................
-        // eor x16, x10, x4             // ...*...........................
-        // eor x10, x15, x4             // ....*..........................
-        // eor x15, x14, x4             // ....*..........................
-        // cmp x6, #1                   // ...*...........................
-        // adcs x11, x9, x11            // ...*...........................
-        // adcs x14, x13, x16           // ....*..........................
-        // adcs x16, x12, x10           // ....*..........................
-        // adcs x10, x17, x15           // .....*.........................
-        // cset x6, cs                  // .....*.........................
-        // ldp x13, x9, [x3, #0]        // .....*.........................
-        // ldp x17, x15, [x3, #16]      // .....*.........................
-        // stp x13, x9, [x2, #0]        // ......*........................
-        // stp x17, x15, [x2, #16]      // .......*.......................
-        // cmp x7, #1                   // ......*........................
-        // adcs x12, x11, x13           // ......*........................
-        // adcs x9, x14, x9             // ......*........................
-        // adcs x14, x16, x17           // .......*.......................
-        // adcs x11, x10, x15           // .......*.......................
-        // cset x7, cs                  // .......*.......................
-        // stp x12, x9, [x3, #0]        // ........*......................
-        // stp x14, x11, [x3, #16]      // ........*......................
-
-        slothy_zone2_end:
+    ldp x9, x10, [x1, #0]
+    cmp x5, #1
+    ldp x16, x13, [x0, #0]
+    ldp x15, x11, [x1, #16]
+    ldp x17, x14, [x0, #16]
+    adcs x9, x16, x9
+    adcs x13, x13, x10
+    ldp x16, x10, [x2, #0]
+    adcs x12, x17, x15
+    adcs x17, x14, x11
+    cset x5, cs
+    ldp x15, x14, [x2, #16]
+    eor x11, x16, x4
+    eor x16, x10, x4
+    cmp x6, #1
+    adcs x11, x9, x11
+    eor x10, x15, x4
+    eor x15, x14, x4
+    adcs x14, x13, x16
+    adcs x16, x12, x10
+    adcs x10, x17, x15
+    ldp x13, x9, [x3, #0]
+    cset x6, cs
+    ldp x17, x15, [x3, #16]
+    cmp x7, #1
+    stp x13, x9, [x2, #0]
+    adcs x12, x11, x13
+    adcs x9, x14, x9
+    stp x17, x15, [x2, #16]
+    adcs x14, x16, x17
+    adcs x11, x10, x15
+    cset x7, cs
+    stp x12, x9, [x3, #0]
+    stp x14, x11, [x3, #16]
     add x0, x0, #32
     add x1, x1, #32
     add x2, x2, #32
     add x3, x3, #32
     sub x8, x8, #32
     cbnz x8, .Lwide_fused_low
-    // x3 and x0 now differ by one half. x2 points one half beyond the saved P1.
     sub x8, x3, x0
     sub x0, x2, x8
 .Lwide_fused_high:
-        slothy_zone3_begin:
-                                       // Instructions:    32
-                                       // Expected cycles: 8
-                                       // Expected IPC:    4.00
-                                       //
-                                       // ----- cycle (expected) ------>
-                                       // 0                        25
-                                       // |------------------------|----
-        ldp x16, x13, [x0, #0]         // *.............................
-        cmp x5, #1                     // *.............................
-        ldp x15, x10, [x1, #0]         // *.............................
-        ldp x9, x11, [x1, #16]         // *.............................
-        ldp x12, x14, [x0, #16]        // .*............................
-        adcs x15, x16, x15             // .*............................
-        adcs x13, x13, x10             // .*............................
-        adcs x10, x12, x9              // .*............................
-        adcs x11, x14, x11             // ..*...........................
-        ldp x12, x14, [x2, #0]         // ..*...........................
-        cset x5, cs                    // ..*...........................
-        ldp x16, x17, [x2, #16]        // ..*...........................
-        eor x9, x12, x4                // ...*..........................
-        eor x14, x14, x4               // ...*..........................
-        cmp x6, #1                     // ...*..........................
-        adcs x15, x15, x9              // ...*..........................
-        adcs x9, x13, x14              // ....*.........................
-        eor x12, x16, x4               // ....*.........................
-        adcs x16, x10, x12             // ....*.........................
-        eor x17, x17, x4               // ....*.........................
-        ldp x13, x12, [x3, #16]        // .....*........................
-        adcs x17, x11, x17             // .....*........................
-        ldp x10, x11, [x3, #0]         // .....*........................
-        cset x6, cs                    // .....*........................
-        cmp x7, #1                     // ......*.......................
-        adcs x14, x15, x10             // ......*.......................
-        adcs x11, x9, x11              // ......*.......................
-        adcs x10, x16, x13             // ......*.......................
-        adcs x12, x17, x12             // .......*......................
-        cset x7, cs                    // .......*......................
-        stp x14, x11, [x3, #0]         // .......*......................
-        stp x10, x12, [x3, #16]        // .......*......................
-
-                                        // ------ cycle (expected) ------>
-                                        // 0                        25
-                                        // |------------------------|-----
-        // ldp x16, x13, [x0, #0]       // *..............................
-        // ldp x12, x14, [x0, #16]      // .*.............................
-        // ldp x15, x10, [x1, #0]       // *..............................
-        // ldp x9, x11, [x1, #16]       // *..............................
-        // cmp x5, #1                   // *..............................
-        // adcs x15, x16, x15           // .*.............................
-        // adcs x13, x13, x10           // .*.............................
-        // adcs x10, x12, x9            // .*.............................
-        // adcs x11, x14, x11           // ..*............................
-        // cset x5, cs                  // ..*............................
-        // ldp x12, x14, [x2, #0]       // ..*............................
-        // ldp x16, x17, [x2, #16]      // ..*............................
-        // eor x9, x12, x4              // ...*...........................
-        // eor x14, x14, x4             // ...*...........................
-        // eor x12, x16, x4             // ....*..........................
-        // eor x17, x17, x4             // ....*..........................
-        // cmp x6, #1                   // ...*...........................
-        // adcs x15, x15, x9            // ...*...........................
-        // adcs x9, x13, x14            // ....*..........................
-        // adcs x16, x10, x12           // ....*..........................
-        // adcs x17, x11, x17           // .....*.........................
-        // cset x6, cs                  // .....*.........................
-        // ldp x10, x11, [x3, #0]       // .....*.........................
-        // ldp x13, x12, [x3, #16]      // .....*.........................
-        // cmp x7, #1                   // ......*........................
-        // adcs x14, x15, x10           // ......*........................
-        // adcs x11, x9, x11            // ......*........................
-        // adcs x10, x16, x13           // ......*........................
-        // adcs x12, x17, x12           // .......*.......................
-        // cset x7, cs                  // .......*.......................
-        // stp x14, x11, [x3, #0]       // .......*.......................
-        // stp x10, x12, [x3, #16]      // .......*.......................
-
-        slothy_zone3_end:
+    ldp x16, x13, [x0, #0]
+    cmp x5, #1
+    ldp x15, x10, [x1, #0]
+    ldp x9, x11, [x1, #16]
+    ldp x12, x14, [x0, #16]
+    adcs x15, x16, x15
+    adcs x13, x13, x10
+    adcs x10, x12, x9
+    adcs x11, x14, x11
+    ldp x12, x14, [x2, #0]
+    cset x5, cs
+    ldp x16, x17, [x2, #16]
+    eor x9, x12, x4
+    eor x14, x14, x4
+    cmp x6, #1
+    adcs x15, x15, x9
+    adcs x9, x13, x14
+    eor x12, x16, x4
+    adcs x16, x10, x12
+    eor x17, x17, x4
+    ldp x13, x12, [x3, #16]
+    adcs x17, x11, x17
+    ldp x10, x11, [x3, #0]
+    cset x6, cs
+    cmp x7, #1
+    adcs x14, x15, x10
+    adcs x11, x9, x11
+    adcs x10, x16, x13
+    adcs x12, x17, x12
+    cset x7, cs
+    stp x14, x11, [x3, #0]
+    stp x10, x12, [x3, #16]
     add x0, x0, #32
     add x1, x1, #32
     add x2, x2, #32
     add x3, x3, #32
     sub x8, x8, #32
     cbnz x8, .Lwide_fused_high
-    // Add both high carry contributions to Q1.
     add x7, x7, x5
     add x7, x7, x6
     add x7, x7, x4
     sub x7, x7, x23
     sub x8, x1, x3
 .Lwide_fused_tail:
-        slothy_zone4_begin:
-                                       // Instructions:    9
-                                       // Expected cycles: 2
-                                       // Expected IPC:    4.50
-                                       //
-                                       // ----- cycle (expected) ------>
-                                       // 0                        25
-                                       // |------------------------|----
-        ldp x16, x13, [x3, #0]         // *.............................
-        ldp x12, x14, [x3, #16]        // *.............................
-        adds x11, x16, x7              // *.............................
-        adcs x17, x13, xzr             // *.............................
-        adcs x10, x12, xzr             // .*............................
-        adcs x16, x14, xzr             // .*............................
-        stp x11, x17, [x3, #0]         // .*............................
-        cset x7, cs                    // .*............................
-        stp x10, x16, [x3, #16]        // ..*...........................
-
-                                        // ------ cycle (expected) ------>
-                                        // 0                        25
-                                        // |------------------------|-----
-        // ldp x16, x13, [x3, #0]       // *..............................
-        // ldp x12, x14, [x3, #16]      // *..............................
-        // adds x11, x16, x7            // *..............................
-        // adcs x17, x13, xzr           // *..............................
-        // adcs x10, x12, xzr           // .*.............................
-        // adcs x16, x14, xzr           // .*.............................
-        // cset x7, cs                  // .*.............................
-        // stp x11, x17, [x3, #0]       // .*.............................
-        // stp x10, x16, [x3, #16]      // ..*............................
-
-        slothy_zone4_end:
+    ldp x16, x13, [x3, #0]
+    ldp x12, x14, [x3, #16]
+    adds x11, x16, x7
+    adcs x17, x13, xzr
+    adcs x10, x12, xzr
+    adcs x16, x14, xzr
+    stp x11, x17, [x3, #0]
+    cset x7, cs
+    stp x10, x16, [x3, #16]
     add x3, x3, #32
     sub x8, x8, #32
     cbnz x8, .Lwide_fused_tail
     ret
-
 .text
 .p2align 6
 .type .Lwide_leaf4096, %function
@@ -414,48 +236,48 @@ mul8192:
     add x2, x22, #576
     add x0, x22, #2592
     str xzr, [x0, #840]
-    bl .Lwk_raw_streams
+    bl .Lwk_fused_short9
     add x1, x22, #144
     add x2, x22, #720
     add x0, x22, #3440
     str xzr, [x0, #840]
-    bl .Lwk_raw_streams
+    bl .Lwk_fused_short9
     add x1, x22, #1152
     add x2, x22, #1872
     add x0, x22, #1, lsl #12
     add x0, x0, #192
     str xzr, [x0, #840]
-    bl .Lwk_raw_streams
+    bl .Lwk_fused_short9
     add x1, x22, #288
     add x2, x22, #864
     add x0, x22, #1, lsl #12
     add x0, x0, #1040
     str xzr, [x0, #840]
-    bl .Lwk_raw_streams
+    bl .Lwk_fused_short9
     add x1, x22, #432
     add x2, x22, #1008
     add x0, x22, #1, lsl #12
     add x0, x0, #1888
     str xzr, [x0, #840]
-    bl .Lwk_raw_streams
+    bl .Lwk_fused_short9
     add x1, x22, #1296
     add x2, x22, #2016
     add x0, x22, #1, lsl #12
     add x0, x0, #2736
     str xzr, [x0, #840]
-    bl .Lwk_raw_streams
+    bl .Lwk_fused_short9
     add x1, x22, #1440
     add x2, x22, #2160
     add x0, x22, #1, lsl #12
     add x0, x0, #3584
     str xzr, [x0, #840]
-    bl .Lwk_raw_streams
+    bl .Lwk_fused_short9
     add x1, x22, #1584
     add x2, x22, #2304
     add x0, x22, #2, lsl #12
     add x0, x0, #336
     str xzr, [x0, #840]
-    bl .Lwk_raw_streams
+    bl .Lwk_fused_short9
     add x1, x22, #1728
     add x2, x22, #2448
     add x0, x22, #2, lsl #12
@@ -478,7 +300,6 @@ mul8192:
     bl .Lwk_carry
     b .Lwk_return
 .size .Lwide_leaf4096, .-.Lwide_leaf4096
-
 .Lwk_pack:
     adr x17, .Lwk_round_shifts
     ldr q31, [x17]
@@ -981,62 +802,57 @@ mul8192:
     add x2, x1, #288
     mov x3, #17
 .Lwk_recombine_even_odd_loop:
+    ldr q21, [x1, #4240]
+    ldr q20, [x1, #1696]
+    ldr q22, [x1, #6784]
+    ldr q6, [x1, #848]
+    ldr q23, [x2, #1696]
+    ldr q18, [x2, #3392]
+    ldr q16, [x1, #5936]
+    ldr q3, [x2, #0]
+    ldr q5, [x2, #5088]
+    ldr q7, [x1, #3392]
+    ldr q4, [x2, #2544]
+    ldr q1, [x1, #2544]
+    ldr q17, [x2, #848]
     ldr q0, [x1, #0]
-    ldr q1, [x1, #848]
-    ldr q2, [x1, #1696]
-    ldr q3, [x1, #2544]
-    ldr q4, [x1, #3392]
-    ldr q5, [x1, #4240]
-    ldr q6, [x1, #5088]
-    ldr q7, [x1, #5936]
-    ldr q8, [x1, #6784]
-    add v18.2d, v0.2d, v1.2d
-    add v20.2d, v3.2d, v4.2d
-    add v21.2d, v6.2d, v7.2d
-    sub v2.2d, v18.2d, v2.2d
-    sub v5.2d, v20.2d, v5.2d
-    add v18.2d, v18.2d, v3.2d
-    sub v6.2d, v18.2d, v6.2d
-    add v20.2d, v20.2d, v1.2d
-    sub v7.2d, v20.2d, v7.2d
-    add v18.2d, v2.2d, v5.2d
-    sub v18.2d, v18.2d, v21.2d
-    add v8.2d, v18.2d, v8.2d
-    ldr q9, [x2, #0]
-    ldr q10, [x2, #848]
-    ldr q11, [x2, #1696]
-    ldr q12, [x2, #2544]
-    ldr q13, [x2, #3392]
-    ldr q14, [x2, #4240]
-    ldr q15, [x2, #5088]
-    ldr q16, [x2, #5936]
-    ldr q17, [x2, #6784]
-    add v18.2d, v9.2d, v10.2d
-    add v20.2d, v12.2d, v13.2d
-    add v21.2d, v15.2d, v16.2d
-    sub v11.2d, v18.2d, v11.2d
-    sub v14.2d, v20.2d, v14.2d
-    add v18.2d, v18.2d, v12.2d
-    sub v15.2d, v18.2d, v15.2d
-    add v20.2d, v20.2d, v10.2d
-    sub v16.2d, v20.2d, v16.2d
-    add v18.2d, v11.2d, v14.2d
-    sub v18.2d, v18.2d, v21.2d
-    add v17.2d, v18.2d, v17.2d
-    str q0, [x0]
-    add v19.2d, v2.2d, v9.2d
-    str q19, [x0, #288]
-    add v19.2d, v6.2d, v11.2d
-    str q19, [x0, #576]
-    add v19.2d, v8.2d, v15.2d
-    str q19, [x0, #864]
-    add v19.2d, v7.2d, v17.2d
-    str q19, [x0, #1152]
-    add v19.2d, v5.2d, v16.2d
-    str q19, [x0, #1440]
-    add v19.2d, v4.2d, v14.2d
-    str q19, [x0, #1728]
-    str q13, [x0, #2016]
+    ldr q2, [x1, #5088]
+    ldr q19, [x2, #5936]
+    ldr q24, [x2, #4240]
+    add v5.2D, v5.2D, v16.2D
+    add v3.2D, v3.2D, v6.2D
+    ldr q25, [x2, #6784]
+    add v4.2D, v4.2D, v7.2D
+    add v6.2D, v3.2D, v0.2D
+    add v16.2D, v5.2D, v2.2D
+    add v7.2D, v4.2D, v1.2D
+    add v4.2D, v4.2D, v18.2D
+    sub v16.2D, v16.2D, v22.2D
+    add v5.2D, v5.2D, v19.2D
+    sub v4.2D, v4.2D, v24.2D
+    add v3.2D, v3.2D, v17.2D
+    sub v6.2D, v6.2D, v20.2D
+    sub v7.2D, v7.2D, v21.2D
+    str q0, [x0, #0]
+    str q4, [x0, #1728]
+    sub v5.2D, v5.2D, v25.2D
+    sub v3.2D, v3.2D, v23.2D
+    str q6, [x0, #288]
+    add v1.2D, v3.2D, v1.2D
+    add v3.2D, v1.2D, v0.2D
+    add v1.2D, v1.2D, v4.2D
+    add v0.2D, v17.2D, v7.2D
+    sub v1.2D, v1.2D, v5.2D
+    sub v2.2D, v3.2D, v2.2D
+    str q1, [x0, #1152]
+    add v1.2D, v0.2D, v6.2D
+    add v0.2D, v0.2D, v18.2D
+    str q2, [x0, #576]
+    str q18, [x0, #2016]
+    sub v0.2D, v0.2D, v19.2D
+    sub v1.2D, v1.2D, v16.2D
+    str q1, [x0, #864]
+    str q0, [x0, #1440]
     add x1, x1, #16
     add x2, x2, #16
     add x0, x0, #16
@@ -1077,62 +893,57 @@ mul8192:
     add x2, x1, #144
     mov x3, #9
 .Lwk_recombine_sum_loop:
+    ldr q21, [x1, #4240]
+    ldr q20, [x1, #1696]
+    ldr q22, [x1, #6784]
+    ldr q6, [x1, #848]
+    ldr q23, [x2, #1696]
+    ldr q18, [x2, #3392]
+    ldr q16, [x1, #5936]
+    ldr q3, [x2, #0]
+    ldr q5, [x2, #5088]
+    ldr q7, [x1, #3392]
+    ldr q4, [x2, #2544]
+    ldr q1, [x1, #2544]
+    ldr q17, [x2, #848]
     ldr q0, [x1, #0]
-    ldr q1, [x1, #848]
-    ldr q2, [x1, #1696]
-    ldr q3, [x1, #2544]
-    ldr q4, [x1, #3392]
-    ldr q5, [x1, #4240]
-    ldr q6, [x1, #5088]
-    ldr q7, [x1, #5936]
-    ldr q8, [x1, #6784]
-    add v18.2d, v0.2d, v1.2d
-    add v20.2d, v3.2d, v4.2d
-    add v21.2d, v6.2d, v7.2d
-    sub v2.2d, v18.2d, v2.2d
-    sub v5.2d, v20.2d, v5.2d
-    add v18.2d, v18.2d, v3.2d
-    sub v6.2d, v18.2d, v6.2d
-    add v20.2d, v20.2d, v1.2d
-    sub v7.2d, v20.2d, v7.2d
-    add v18.2d, v2.2d, v5.2d
-    sub v18.2d, v18.2d, v21.2d
-    add v8.2d, v18.2d, v8.2d
-    ldr q9, [x2, #0]
-    ldr q10, [x2, #848]
-    ldr q11, [x2, #1696]
-    ldr q12, [x2, #2544]
-    ldr q13, [x2, #3392]
-    ldr q14, [x2, #4240]
-    ldr q15, [x2, #5088]
-    ldr q16, [x2, #5936]
-    ldr q17, [x2, #6784]
-    add v18.2d, v9.2d, v10.2d
-    add v20.2d, v12.2d, v13.2d
-    add v21.2d, v15.2d, v16.2d
-    sub v11.2d, v18.2d, v11.2d
-    sub v14.2d, v20.2d, v14.2d
-    add v18.2d, v18.2d, v12.2d
-    sub v15.2d, v18.2d, v15.2d
-    add v20.2d, v20.2d, v10.2d
-    sub v16.2d, v20.2d, v16.2d
-    add v18.2d, v11.2d, v14.2d
-    sub v18.2d, v18.2d, v21.2d
-    add v17.2d, v18.2d, v17.2d
-    str q0, [x0]
-    add v19.2d, v2.2d, v9.2d
-    str q19, [x0, #144]
-    add v19.2d, v6.2d, v11.2d
-    str q19, [x0, #288]
-    add v19.2d, v8.2d, v15.2d
-    str q19, [x0, #432]
-    add v19.2d, v7.2d, v17.2d
-    str q19, [x0, #576]
-    add v19.2d, v5.2d, v16.2d
-    str q19, [x0, #720]
-    add v19.2d, v4.2d, v14.2d
-    str q19, [x0, #864]
-    str q13, [x0, #1008]
+    ldr q2, [x1, #5088]
+    ldr q19, [x2, #5936]
+    ldr q24, [x2, #4240]
+    add v5.2D, v5.2D, v16.2D
+    add v3.2D, v3.2D, v6.2D
+    ldr q25, [x2, #6784]
+    add v4.2D, v4.2D, v7.2D
+    add v6.2D, v3.2D, v0.2D
+    add v16.2D, v5.2D, v2.2D
+    add v7.2D, v4.2D, v1.2D
+    add v4.2D, v4.2D, v18.2D
+    sub v16.2D, v16.2D, v22.2D
+    add v5.2D, v5.2D, v19.2D
+    sub v4.2D, v4.2D, v24.2D
+    add v3.2D, v3.2D, v17.2D
+    sub v6.2D, v6.2D, v20.2D
+    sub v7.2D, v7.2D, v21.2D
+    str q0, [x0, #0]
+    str q4, [x0, #864]
+    sub v5.2D, v5.2D, v25.2D
+    sub v3.2D, v3.2D, v23.2D
+    str q6, [x0, #144]
+    add v1.2D, v3.2D, v1.2D
+    add v3.2D, v1.2D, v0.2D
+    add v1.2D, v1.2D, v4.2D
+    add v0.2D, v17.2D, v7.2D
+    sub v1.2D, v1.2D, v5.2D
+    sub v2.2D, v3.2D, v2.2D
+    str q1, [x0, #576]
+    add v1.2D, v0.2D, v6.2D
+    add v0.2D, v0.2D, v18.2D
+    str q2, [x0, #288]
+    str q18, [x0, #1008]
+    sub v0.2D, v0.2D, v19.2D
+    sub v1.2D, v1.2D, v16.2D
+    str q1, [x0, #432]
+    str q0, [x0, #720]
     add x1, x1, #16
     add x2, x2, #16
     add x0, x0, #16
@@ -3004,9 +2815,8 @@ mul8192:
 .section .rodata
 .p2align 4
 .Lwk_round_shifts:
-    .word -3, -4, -3, -4
+.word -3, -4, -3, -4
 .section .note.GNU-stack,"",%progbits
-
 .text
 .p2align 6
 .type .Lwk_raw_streams, %function
@@ -3902,3 +3712,1037 @@ mul8192:
     ret
 .size .Lwk_raw_streams, .-.Lwk_raw_streams
 .section .note.GNU-stack,"",%progbits
+.text
+.p2align 6
+.type .Lwk_fused_short9, %function
+.Lwk_fused_short9:
+    sub sp, sp, #288
+    mov x3, sp
+    mov x4, xzr
+    mov x6, xzr
+    add x5, x0, #560
+    movi v17.2d, #0
+    movi v18.2d, #0
+slothy_zone10_begin:
+    ldr q0, [x2, #0]
+    ldr q<a>, [x1, #0]
+    addp v<sums>.4s, v<a>.4s, v0.4s
+    str q<sums>, [x3, #0]
+    ext v<rot>.16b, v<a>.16b, v<a>.16b, #8
+    sub v<diff_left>.4s, v<rot>.4s, v<a>.4s
+    ext v<rot>.16b, v0.16b, v0.16b, #8
+    sub v<diff_right>.4s, v<rot>.4s, v0.4s
+    stp d<diff_left>, d<diff_right>, [x3, #144]
+    ldr q1, [x2, #16]
+    ldr q<a>, [x1, #16]
+    addp v<sums>.4s, v<a>.4s, v1.4s
+    str q<sums>, [x3, #16]
+    ext v<rot>.16b, v<a>.16b, v<a>.16b, #8
+    sub v<diff_left>.4s, v<rot>.4s, v<a>.4s
+    ext v<rot>.16b, v1.16b, v1.16b, #8
+    sub v<diff_right>.4s, v<rot>.4s, v1.4s
+    stp d<diff_left>, d<diff_right>, [x3, #160]
+    ldr q2, [x2, #32]
+    ldr q19, [x1, #32]
+    addp v<sums>.4s, v19.4s, v2.4s
+    str q<sums>, [x3, #32]
+    ext v<rot>.16b, v19.16b, v19.16b, #8
+    sub v<diff_left>.4s, v<rot>.4s, v19.4s
+    ext v<rot>.16b, v2.16b, v2.16b, #8
+    sub v<diff_right>.4s, v<rot>.4s, v2.4s
+    stp d<diff_left>, d<diff_right>, [x3, #176]
+    ldr q3, [x2, #48]
+    ldr q20, [x1, #48]
+    addp v<sums>.4s, v20.4s, v3.4s
+    str q<sums>, [x3, #48]
+    ext v<rot>.16b, v20.16b, v20.16b, #8
+    sub v<diff_left>.4s, v<rot>.4s, v20.4s
+    ext v<rot>.16b, v3.16b, v3.16b, #8
+    sub v<diff_right>.4s, v<rot>.4s, v3.4s
+    stp d<diff_left>, d<diff_right>, [x3, #192]
+    ldr q4, [x2, #64]
+    ldr q<a>, [x1, #64]
+    addp v<sums>.4s, v<a>.4s, v4.4s
+    str q<sums>, [x3, #64]
+    ext v<rot>.16b, v<a>.16b, v<a>.16b, #8
+    sub v<diff_left>.4s, v<rot>.4s, v<a>.4s
+    ext v<rot>.16b, v4.16b, v4.16b, #8
+    sub v<diff_right>.4s, v<rot>.4s, v4.4s
+    stp d<diff_left>, d<diff_right>, [x3, #208]
+    ldr q5, [x2, #80]
+    ldr q21, [x1, #80]
+    addp v<sums>.4s, v21.4s, v5.4s
+    str q<sums>, [x3, #80]
+    ext v<rot>.16b, v21.16b, v21.16b, #8
+    sub v<diff_left>.4s, v<rot>.4s, v21.4s
+    ext v<rot>.16b, v5.16b, v5.16b, #8
+    sub v<diff_right>.4s, v<rot>.4s, v5.4s
+    stp d<diff_left>, d<diff_right>, [x3, #224]
+    ldr q6, [x2, #96]
+    ldr q22, [x1, #96]
+    addp v<sums>.4s, v22.4s, v6.4s
+    str q<sums>, [x3, #96]
+    ext v<rot>.16b, v22.16b, v22.16b, #8
+    sub v<diff_left>.4s, v<rot>.4s, v22.4s
+    ext v<rot>.16b, v6.16b, v6.16b, #8
+    sub v<diff_right>.4s, v<rot>.4s, v6.4s
+    stp d<diff_left>, d<diff_right>, [x3, #240]
+    ldr q7, [x2, #112]
+    ldr q<a>, [x1, #112]
+    addp v<sums>.4s, v<a>.4s, v7.4s
+    str q<sums>, [x3, #112]
+    ext v<rot>.16b, v<a>.16b, v<a>.16b, #8
+    sub v<diff_left>.4s, v<rot>.4s, v<a>.4s
+    ext v<rot>.16b, v7.16b, v7.16b, #8
+    sub v<diff_right>.4s, v<rot>.4s, v7.4s
+    stp d<diff_left>, d<diff_right>, [x3, #256]
+    ldr q16, [x2, #128]
+    ldr q<a>, [x1, #128]
+    addp v<sums>.4s, v<a>.4s, v16.4s
+    str q<sums>, [x3, #128]
+    ext v<rot>.16b, v<a>.16b, v<a>.16b, #8
+    sub v<diff_left>.4s, v<rot>.4s, v<a>.4s
+    ext v<rot>.16b, v16.16b, v16.16b, #8
+    sub v<diff_right>.4s, v<rot>.4s, v16.4s
+    stp d<diff_left>, d<diff_right>, [x3, #272]
+slothy_zone10_end:
+slothy_zone11_begin:
+    ldr q<a>, [x1, #0]
+    ldr d<da>, [x3, #144]
+    ldp w<as0>, w<as1>, [x3, #0]
+    sub x<das>, x<as1>, x<as0>
+    ldr d<db_1>, [x3, #168]
+    ldp w<bs0_1>, w<bs1_1>, [x3, #24]
+    sub x<dbs_1>, x<bs1_1>, x<bs0_1>
+    smull v<u1>.2d, v<a>.2s, v1.2s
+    smull2 v18.2d, v<a>.4s, v1.4s
+    smull v<delta_1>.2d, v<da>.2s, v<db_1>.2s
+    smull x<us1>, w<as0>, w<bs0_1>
+    smull x6, w<as1>, w<bs1_1>
+    smull x<ds1>, w<das>, w<dbs_1>
+    ldr d<db_0>, [x3, #152]
+    ldp w<bs0_0>, w<bs1_0>, [x3, #8]
+    sub x<dbs_0>, x<bs1_0>, x<bs0_0>
+    smull v<u0>.2d, v<a>.2s, v0.2s
+    smull2 v<upper_0>.2d, v<a>.4s, v0.4s
+    smull v<delta_0>.2d, v<da>.2s, v<db_0>.2s
+    smull x<us0>, w<as0>, w<bs0_0>
+    smull x<vs0>, w<as1>, w<bs1_0>
+    smull x<ds0>, w<das>, w<dbs_0>
+    ldr q<a>, [x1, #16]
+    ldr d<da>, [x3, #160]
+    ldp w<as0>, w<as1>, [x3, #16]
+    sub x<das>, x<as1>, x<as0>
+    smlal v<u1>.2d, v<a>.2s, v0.2s
+    smlal2 v18.2d, v<a>.4s, v0.4s
+    smlal v<delta_1>.2d, v<da>.2s, v<db_0>.2s
+    smaddl x<us1>, w<as0>, w<bs0_0>, x<us1>
+    smaddl x6, w<as1>, w<bs1_0>, x6
+    smaddl x<ds1>, w<das>, w<dbs_0>, x<ds1>
+    add v<even>.2d, v<u0>.2d, v17.2d
+    add v<odd>.2d, v<u0>.2d, v<upper_0>.2d
+    sub v<odd>.2d, v<odd>.2d, v<delta_0>.2d
+    stp q<even>, q<odd>, [x0, #0]
+    add x<even_sum>, x<us0>, x4
+    add x<odd_sum>, x<us0>, x<vs0>
+    sub x<odd_sum>, x<odd_sum>, x<ds0>
+    stp x<even_sum>, x<odd_sum>, [x5, #0]
+    add v<even>.2d, v<u1>.2d, v<upper_0>.2d
+    add v<odd>.2d, v<u1>.2d, v18.2d
+    sub v<odd>.2d, v<odd>.2d, v<delta_1>.2d
+    stp q<even>, q<odd>, [x0, #32]
+    add x<even_sum>, x<us1>, x<vs0>
+    add x<odd_sum>, x<us1>, x6
+    sub x<odd_sum>, x<odd_sum>, x<ds1>
+    stp x<even_sum>, x<odd_sum>, [x5, #16]
+slothy_zone11_end:
+slothy_zone12_begin:
+    ldr q<a>, [x1, #0]
+    ldr d<da>, [x3, #144]
+    ldp w<as0>, w<as1>, [x3, #0]
+    sub x<das>, x<as1>, x<as0>
+    ldr d<db_3>, [x3, #200]
+    ldp w<bs0_3>, w<bs1_3>, [x3, #56]
+    sub x<dbs_3>, x<bs1_3>, x<bs0_3>
+    smull v<u3>.2d, v<a>.2s, v3.2s
+    smull2 v17.2d, v<a>.4s, v3.4s
+    smull v<delta_3>.2d, v<da>.2s, v<db_3>.2s
+    smull x<us3>, w<as0>, w<bs0_3>
+    smull x4, w<as1>, w<bs1_3>
+    smull x<ds3>, w<das>, w<dbs_3>
+    ldr d<db_2>, [x3, #184]
+    ldp w<bs0_2>, w<bs1_2>, [x3, #40]
+    sub x<dbs_2>, x<bs1_2>, x<bs0_2>
+    smull v<u2>.2d, v<a>.2s, v2.2s
+    smull2 v<upper_2>.2d, v<a>.4s, v2.4s
+    smull v<delta_2>.2d, v<da>.2s, v<db_2>.2s
+    smull x<us2>, w<as0>, w<bs0_2>
+    smull x<vs2>, w<as1>, w<bs1_2>
+    smull x<ds2>, w<das>, w<dbs_2>
+    ldr q<a>, [x1, #16]
+    ldr d<da>, [x3, #160]
+    ldp w<as0>, w<as1>, [x3, #16]
+    sub x<das>, x<as1>, x<as0>
+    smlal v<u3>.2d, v<a>.2s, v2.2s
+    smlal2 v17.2d, v<a>.4s, v2.4s
+    smlal v<delta_3>.2d, v<da>.2s, v<db_2>.2s
+    smaddl x<us3>, w<as0>, w<bs0_2>, x<us3>
+    smaddl x4, w<as1>, w<bs1_2>, x4
+    smaddl x<ds3>, w<das>, w<dbs_2>, x<ds3>
+    ldr d<db_1>, [x3, #168]
+    ldp w<bs0_1>, w<bs1_1>, [x3, #24]
+    sub x<dbs_1>, x<bs1_1>, x<bs0_1>
+    smlal v<u2>.2d, v<a>.2s, v1.2s
+    smlal2 v<upper_2>.2d, v<a>.4s, v1.4s
+    smlal v<delta_2>.2d, v<da>.2s, v<db_1>.2s
+    smaddl x<us2>, w<as0>, w<bs0_1>, x<us2>
+    smaddl x<vs2>, w<as1>, w<bs1_1>, x<vs2>
+    smaddl x<ds2>, w<das>, w<dbs_1>, x<ds2>
+    ldr d<da>, [x3, #176]
+    ldp w<as0>, w<as1>, [x3, #32]
+    sub x<das>, x<as1>, x<as0>
+    smlal v<u3>.2d, v19.2s, v1.2s
+    smlal2 v17.2d, v19.4s, v1.4s
+    smlal v<delta_3>.2d, v<da>.2s, v<db_1>.2s
+    smaddl x<us3>, w<as0>, w<bs0_1>, x<us3>
+    smaddl x4, w<as1>, w<bs1_1>, x4
+    smaddl x<ds3>, w<das>, w<dbs_1>, x<ds3>
+    ldr d<db_0>, [x3, #152]
+    ldp w<bs0_0>, w<bs1_0>, [x3, #8]
+    sub x<dbs_0>, x<bs1_0>, x<bs0_0>
+    smlal v<u2>.2d, v19.2s, v0.2s
+    smlal2 v<upper_2>.2d, v19.4s, v0.4s
+    smlal v<delta_2>.2d, v<da>.2s, v<db_0>.2s
+    smaddl x<us2>, w<as0>, w<bs0_0>, x<us2>
+    smaddl x<vs2>, w<as1>, w<bs1_0>, x<vs2>
+    smaddl x<ds2>, w<das>, w<dbs_0>, x<ds2>
+    ldr d<da>, [x3, #192]
+    ldp w<as0>, w<as1>, [x3, #48]
+    sub x<das>, x<as1>, x<as0>
+    smlal v<u3>.2d, v20.2s, v0.2s
+    smlal2 v17.2d, v20.4s, v0.4s
+    smlal v<delta_3>.2d, v<da>.2s, v<db_0>.2s
+    smaddl x<us3>, w<as0>, w<bs0_0>, x<us3>
+    smaddl x4, w<as1>, w<bs1_0>, x4
+    smaddl x<ds3>, w<das>, w<dbs_0>, x<ds3>
+    add v<even>.2d, v<u2>.2d, v18.2d
+    add v<odd>.2d, v<u2>.2d, v<upper_2>.2d
+    sub v<odd>.2d, v<odd>.2d, v<delta_2>.2d
+    stp q<even>, q<odd>, [x0, #64]
+    add x<even_sum>, x<us2>, x6
+    add x<odd_sum>, x<us2>, x<vs2>
+    sub x<odd_sum>, x<odd_sum>, x<ds2>
+    stp x<even_sum>, x<odd_sum>, [x5, #32]
+    add v<even>.2d, v<u3>.2d, v<upper_2>.2d
+    add v<odd>.2d, v<u3>.2d, v17.2d
+    sub v<odd>.2d, v<odd>.2d, v<delta_3>.2d
+    stp q<even>, q<odd>, [x0, #96]
+    add x<even_sum>, x<us3>, x<vs2>
+    add x<odd_sum>, x<us3>, x4
+    sub x<odd_sum>, x<odd_sum>, x<ds3>
+    stp x<even_sum>, x<odd_sum>, [x5, #48]
+slothy_zone12_end:
+slothy_zone13_begin:
+    ldr q<a>, [x1, #0]
+    ldr d<da>, [x3, #144]
+    ldp w<as0>, w<as1>, [x3, #0]
+    sub x<das>, x<as1>, x<as0>
+    ldr d<db_5>, [x3, #232]
+    ldp w<bs0_5>, w<bs1_5>, [x3, #88]
+    sub x<dbs_5>, x<bs1_5>, x<bs0_5>
+    smull v<u5>.2d, v<a>.2s, v5.2s
+    smull2 v18.2d, v<a>.4s, v5.4s
+    smull v<delta_5>.2d, v<da>.2s, v<db_5>.2s
+    smull x<us5>, w<as0>, w<bs0_5>
+    smull x6, w<as1>, w<bs1_5>
+    smull x<ds5>, w<das>, w<dbs_5>
+    ldr d<db_4>, [x3, #216]
+    ldp w<bs0_4>, w<bs1_4>, [x3, #72]
+    sub x<dbs_4>, x<bs1_4>, x<bs0_4>
+    smull v<u4>.2d, v<a>.2s, v4.2s
+    smull2 v<upper_4>.2d, v<a>.4s, v4.4s
+    smull v<delta_4>.2d, v<da>.2s, v<db_4>.2s
+    smull x<us4>, w<as0>, w<bs0_4>
+    smull x<vs4>, w<as1>, w<bs1_4>
+    smull x<ds4>, w<das>, w<dbs_4>
+    ldr q<a>, [x1, #16]
+    ldr d<da>, [x3, #160]
+    ldp w<as0>, w<as1>, [x3, #16]
+    sub x<das>, x<as1>, x<as0>
+    smlal v<u5>.2d, v<a>.2s, v4.2s
+    smlal2 v18.2d, v<a>.4s, v4.4s
+    smlal v<delta_5>.2d, v<da>.2s, v<db_4>.2s
+    smaddl x<us5>, w<as0>, w<bs0_4>, x<us5>
+    smaddl x6, w<as1>, w<bs1_4>, x6
+    smaddl x<ds5>, w<das>, w<dbs_4>, x<ds5>
+    ldr d<db_3>, [x3, #200]
+    ldp w<bs0_3>, w<bs1_3>, [x3, #56]
+    sub x<dbs_3>, x<bs1_3>, x<bs0_3>
+    smlal v<u4>.2d, v<a>.2s, v3.2s
+    smlal2 v<upper_4>.2d, v<a>.4s, v3.4s
+    smlal v<delta_4>.2d, v<da>.2s, v<db_3>.2s
+    smaddl x<us4>, w<as0>, w<bs0_3>, x<us4>
+    smaddl x<vs4>, w<as1>, w<bs1_3>, x<vs4>
+    smaddl x<ds4>, w<das>, w<dbs_3>, x<ds4>
+    ldr d<da>, [x3, #176]
+    ldp w<as0>, w<as1>, [x3, #32]
+    sub x<das>, x<as1>, x<as0>
+    smlal v<u5>.2d, v19.2s, v3.2s
+    smlal2 v18.2d, v19.4s, v3.4s
+    smlal v<delta_5>.2d, v<da>.2s, v<db_3>.2s
+    smaddl x<us5>, w<as0>, w<bs0_3>, x<us5>
+    smaddl x6, w<as1>, w<bs1_3>, x6
+    smaddl x<ds5>, w<das>, w<dbs_3>, x<ds5>
+    ldr d<db_2>, [x3, #184]
+    ldp w<bs0_2>, w<bs1_2>, [x3, #40]
+    sub x<dbs_2>, x<bs1_2>, x<bs0_2>
+    smlal v<u4>.2d, v19.2s, v2.2s
+    smlal2 v<upper_4>.2d, v19.4s, v2.4s
+    smlal v<delta_4>.2d, v<da>.2s, v<db_2>.2s
+    smaddl x<us4>, w<as0>, w<bs0_2>, x<us4>
+    smaddl x<vs4>, w<as1>, w<bs1_2>, x<vs4>
+    smaddl x<ds4>, w<das>, w<dbs_2>, x<ds4>
+    ldr d<da>, [x3, #192]
+    ldp w<as0>, w<as1>, [x3, #48]
+    sub x<das>, x<as1>, x<as0>
+    smlal v<u5>.2d, v20.2s, v2.2s
+    smlal2 v18.2d, v20.4s, v2.4s
+    smlal v<delta_5>.2d, v<da>.2s, v<db_2>.2s
+    smaddl x<us5>, w<as0>, w<bs0_2>, x<us5>
+    smaddl x6, w<as1>, w<bs1_2>, x6
+    smaddl x<ds5>, w<das>, w<dbs_2>, x<ds5>
+    ldr d<db_1>, [x3, #168]
+    ldp w<bs0_1>, w<bs1_1>, [x3, #24]
+    sub x<dbs_1>, x<bs1_1>, x<bs0_1>
+    smlal v<u4>.2d, v20.2s, v1.2s
+    smlal2 v<upper_4>.2d, v20.4s, v1.4s
+    smlal v<delta_4>.2d, v<da>.2s, v<db_1>.2s
+    smaddl x<us4>, w<as0>, w<bs0_1>, x<us4>
+    smaddl x<vs4>, w<as1>, w<bs1_1>, x<vs4>
+    smaddl x<ds4>, w<das>, w<dbs_1>, x<ds4>
+    ldr q<a>, [x1, #64]
+    ldr d<da>, [x3, #208]
+    ldp w<as0>, w<as1>, [x3, #64]
+    sub x<das>, x<as1>, x<as0>
+    smlal v<u5>.2d, v<a>.2s, v1.2s
+    smlal2 v18.2d, v<a>.4s, v1.4s
+    smlal v<delta_5>.2d, v<da>.2s, v<db_1>.2s
+    smaddl x<us5>, w<as0>, w<bs0_1>, x<us5>
+    smaddl x6, w<as1>, w<bs1_1>, x6
+    smaddl x<ds5>, w<das>, w<dbs_1>, x<ds5>
+    ldr d<db_0>, [x3, #152]
+    ldp w<bs0_0>, w<bs1_0>, [x3, #8]
+    sub x<dbs_0>, x<bs1_0>, x<bs0_0>
+    smlal v<u4>.2d, v<a>.2s, v0.2s
+    smlal2 v<upper_4>.2d, v<a>.4s, v0.4s
+    smlal v<delta_4>.2d, v<da>.2s, v<db_0>.2s
+    smaddl x<us4>, w<as0>, w<bs0_0>, x<us4>
+    smaddl x<vs4>, w<as1>, w<bs1_0>, x<vs4>
+    smaddl x<ds4>, w<das>, w<dbs_0>, x<ds4>
+    ldr d<da>, [x3, #224]
+    ldp w<as0>, w<as1>, [x3, #80]
+    sub x<das>, x<as1>, x<as0>
+    smlal v<u5>.2d, v21.2s, v0.2s
+    smlal2 v18.2d, v21.4s, v0.4s
+    smlal v<delta_5>.2d, v<da>.2s, v<db_0>.2s
+    smaddl x<us5>, w<as0>, w<bs0_0>, x<us5>
+    smaddl x6, w<as1>, w<bs1_0>, x6
+    smaddl x<ds5>, w<das>, w<dbs_0>, x<ds5>
+    add v<even>.2d, v<u4>.2d, v17.2d
+    add v<odd>.2d, v<u4>.2d, v<upper_4>.2d
+    sub v<odd>.2d, v<odd>.2d, v<delta_4>.2d
+    stp q<even>, q<odd>, [x0, #128]
+    add x<even_sum>, x<us4>, x4
+    add x<odd_sum>, x<us4>, x<vs4>
+    sub x<odd_sum>, x<odd_sum>, x<ds4>
+    stp x<even_sum>, x<odd_sum>, [x5, #64]
+    add v<even>.2d, v<u5>.2d, v<upper_4>.2d
+    add v<odd>.2d, v<u5>.2d, v18.2d
+    sub v<odd>.2d, v<odd>.2d, v<delta_5>.2d
+    stp q<even>, q<odd>, [x0, #160]
+    add x<even_sum>, x<us5>, x<vs4>
+    add x<odd_sum>, x<us5>, x6
+    sub x<odd_sum>, x<odd_sum>, x<ds5>
+    stp x<even_sum>, x<odd_sum>, [x5, #80]
+slothy_zone13_end:
+slothy_zone14_begin:
+    ldr q<a>, [x1, #0]
+    ldr d<da>, [x3, #144]
+    ldp w<as0>, w<as1>, [x3, #0]
+    sub x<das>, x<as1>, x<as0>
+    ldr d<db_7>, [x3, #264]
+    ldp w<bs0_7>, w<bs1_7>, [x3, #120]
+    sub x<dbs_7>, x<bs1_7>, x<bs0_7>
+    smull v<u7>.2d, v<a>.2s, v7.2s
+    smull2 v17.2d, v<a>.4s, v7.4s
+    smull v<delta_7>.2d, v<da>.2s, v<db_7>.2s
+    smull x<us7>, w<as0>, w<bs0_7>
+    smull x4, w<as1>, w<bs1_7>
+    smull x<ds7>, w<das>, w<dbs_7>
+    ldr d<db_6>, [x3, #248]
+    ldp w<bs0_6>, w<bs1_6>, [x3, #104]
+    sub x<dbs_6>, x<bs1_6>, x<bs0_6>
+    smull v<u6>.2d, v<a>.2s, v6.2s
+    smull2 v<upper_6>.2d, v<a>.4s, v6.4s
+    smull v<delta_6>.2d, v<da>.2s, v<db_6>.2s
+    smull x<us6>, w<as0>, w<bs0_6>
+    smull x<vs6>, w<as1>, w<bs1_6>
+    smull x<ds6>, w<das>, w<dbs_6>
+    ldr q<a>, [x1, #16]
+    ldr d<da>, [x3, #160]
+    ldp w<as0>, w<as1>, [x3, #16]
+    sub x<das>, x<as1>, x<as0>
+    smlal v<u7>.2d, v<a>.2s, v6.2s
+    smlal2 v17.2d, v<a>.4s, v6.4s
+    smlal v<delta_7>.2d, v<da>.2s, v<db_6>.2s
+    smaddl x<us7>, w<as0>, w<bs0_6>, x<us7>
+    smaddl x4, w<as1>, w<bs1_6>, x4
+    smaddl x<ds7>, w<das>, w<dbs_6>, x<ds7>
+    ldr d<db_5>, [x3, #232]
+    ldp w<bs0_5>, w<bs1_5>, [x3, #88]
+    sub x<dbs_5>, x<bs1_5>, x<bs0_5>
+    smlal v<u6>.2d, v<a>.2s, v5.2s
+    smlal2 v<upper_6>.2d, v<a>.4s, v5.4s
+    smlal v<delta_6>.2d, v<da>.2s, v<db_5>.2s
+    smaddl x<us6>, w<as0>, w<bs0_5>, x<us6>
+    smaddl x<vs6>, w<as1>, w<bs1_5>, x<vs6>
+    smaddl x<ds6>, w<das>, w<dbs_5>, x<ds6>
+    ldr d<da>, [x3, #176]
+    ldp w<as0>, w<as1>, [x3, #32]
+    sub x<das>, x<as1>, x<as0>
+    smlal v<u7>.2d, v19.2s, v5.2s
+    smlal2 v17.2d, v19.4s, v5.4s
+    smlal v<delta_7>.2d, v<da>.2s, v<db_5>.2s
+    smaddl x<us7>, w<as0>, w<bs0_5>, x<us7>
+    smaddl x4, w<as1>, w<bs1_5>, x4
+    smaddl x<ds7>, w<das>, w<dbs_5>, x<ds7>
+    ldr d<db_4>, [x3, #216]
+    ldp w<bs0_4>, w<bs1_4>, [x3, #72]
+    sub x<dbs_4>, x<bs1_4>, x<bs0_4>
+    smlal v<u6>.2d, v19.2s, v4.2s
+    smlal2 v<upper_6>.2d, v19.4s, v4.4s
+    smlal v<delta_6>.2d, v<da>.2s, v<db_4>.2s
+    smaddl x<us6>, w<as0>, w<bs0_4>, x<us6>
+    smaddl x<vs6>, w<as1>, w<bs1_4>, x<vs6>
+    smaddl x<ds6>, w<das>, w<dbs_4>, x<ds6>
+    ldr d<da>, [x3, #192]
+    ldp w<as0>, w<as1>, [x3, #48]
+    sub x<das>, x<as1>, x<as0>
+    smlal v<u7>.2d, v20.2s, v4.2s
+    smlal2 v17.2d, v20.4s, v4.4s
+    smlal v<delta_7>.2d, v<da>.2s, v<db_4>.2s
+    smaddl x<us7>, w<as0>, w<bs0_4>, x<us7>
+    smaddl x4, w<as1>, w<bs1_4>, x4
+    smaddl x<ds7>, w<das>, w<dbs_4>, x<ds7>
+    ldr d<db_3>, [x3, #200]
+    ldp w<bs0_3>, w<bs1_3>, [x3, #56]
+    sub x<dbs_3>, x<bs1_3>, x<bs0_3>
+    smlal v<u6>.2d, v20.2s, v3.2s
+    smlal2 v<upper_6>.2d, v20.4s, v3.4s
+    smlal v<delta_6>.2d, v<da>.2s, v<db_3>.2s
+    smaddl x<us6>, w<as0>, w<bs0_3>, x<us6>
+    smaddl x<vs6>, w<as1>, w<bs1_3>, x<vs6>
+    smaddl x<ds6>, w<das>, w<dbs_3>, x<ds6>
+    ldr q<a>, [x1, #64]
+    ldr d<da>, [x3, #208]
+    ldp w<as0>, w<as1>, [x3, #64]
+    sub x<das>, x<as1>, x<as0>
+    smlal v<u7>.2d, v<a>.2s, v3.2s
+    smlal2 v17.2d, v<a>.4s, v3.4s
+    smlal v<delta_7>.2d, v<da>.2s, v<db_3>.2s
+    smaddl x<us7>, w<as0>, w<bs0_3>, x<us7>
+    smaddl x4, w<as1>, w<bs1_3>, x4
+    smaddl x<ds7>, w<das>, w<dbs_3>, x<ds7>
+    ldr d<db_2>, [x3, #184]
+    ldp w<bs0_2>, w<bs1_2>, [x3, #40]
+    sub x<dbs_2>, x<bs1_2>, x<bs0_2>
+    smlal v<u6>.2d, v<a>.2s, v2.2s
+    smlal2 v<upper_6>.2d, v<a>.4s, v2.4s
+    smlal v<delta_6>.2d, v<da>.2s, v<db_2>.2s
+    smaddl x<us6>, w<as0>, w<bs0_2>, x<us6>
+    smaddl x<vs6>, w<as1>, w<bs1_2>, x<vs6>
+    smaddl x<ds6>, w<das>, w<dbs_2>, x<ds6>
+    ldr d<da>, [x3, #224]
+    ldp w<as0>, w<as1>, [x3, #80]
+    sub x<das>, x<as1>, x<as0>
+    smlal v<u7>.2d, v21.2s, v2.2s
+    smlal2 v17.2d, v21.4s, v2.4s
+    smlal v<delta_7>.2d, v<da>.2s, v<db_2>.2s
+    smaddl x<us7>, w<as0>, w<bs0_2>, x<us7>
+    smaddl x4, w<as1>, w<bs1_2>, x4
+    smaddl x<ds7>, w<das>, w<dbs_2>, x<ds7>
+    ldr d<db_1>, [x3, #168]
+    ldp w<bs0_1>, w<bs1_1>, [x3, #24]
+    sub x<dbs_1>, x<bs1_1>, x<bs0_1>
+    smlal v<u6>.2d, v21.2s, v1.2s
+    smlal2 v<upper_6>.2d, v21.4s, v1.4s
+    smlal v<delta_6>.2d, v<da>.2s, v<db_1>.2s
+    smaddl x<us6>, w<as0>, w<bs0_1>, x<us6>
+    smaddl x<vs6>, w<as1>, w<bs1_1>, x<vs6>
+    smaddl x<ds6>, w<das>, w<dbs_1>, x<ds6>
+    ldr d<da>, [x3, #240]
+    ldp w<as0>, w<as1>, [x3, #96]
+    sub x<das>, x<as1>, x<as0>
+    smlal v<u7>.2d, v22.2s, v1.2s
+    smlal2 v17.2d, v22.4s, v1.4s
+    smlal v<delta_7>.2d, v<da>.2s, v<db_1>.2s
+    smaddl x<us7>, w<as0>, w<bs0_1>, x<us7>
+    smaddl x4, w<as1>, w<bs1_1>, x4
+    smaddl x<ds7>, w<das>, w<dbs_1>, x<ds7>
+    ldr d<db_0>, [x3, #152]
+    ldp w<bs0_0>, w<bs1_0>, [x3, #8]
+    sub x<dbs_0>, x<bs1_0>, x<bs0_0>
+    smlal v<u6>.2d, v22.2s, v0.2s
+    smlal2 v<upper_6>.2d, v22.4s, v0.4s
+    smlal v<delta_6>.2d, v<da>.2s, v<db_0>.2s
+    smaddl x<us6>, w<as0>, w<bs0_0>, x<us6>
+    smaddl x<vs6>, w<as1>, w<bs1_0>, x<vs6>
+    smaddl x<ds6>, w<das>, w<dbs_0>, x<ds6>
+    ldr q<a>, [x1, #112]
+    ldr d<da>, [x3, #256]
+    ldp w<as0>, w<as1>, [x3, #112]
+    sub x<das>, x<as1>, x<as0>
+    smlal v<u7>.2d, v<a>.2s, v0.2s
+    smlal2 v17.2d, v<a>.4s, v0.4s
+    smlal v<delta_7>.2d, v<da>.2s, v<db_0>.2s
+    smaddl x<us7>, w<as0>, w<bs0_0>, x<us7>
+    smaddl x4, w<as1>, w<bs1_0>, x4
+    smaddl x<ds7>, w<das>, w<dbs_0>, x<ds7>
+    add v<even>.2d, v<u6>.2d, v18.2d
+    add v<odd>.2d, v<u6>.2d, v<upper_6>.2d
+    sub v<odd>.2d, v<odd>.2d, v<delta_6>.2d
+    stp q<even>, q<odd>, [x0, #192]
+    add x<even_sum>, x<us6>, x6
+    add x<odd_sum>, x<us6>, x<vs6>
+    sub x<odd_sum>, x<odd_sum>, x<ds6>
+    stp x<even_sum>, x<odd_sum>, [x5, #96]
+    add v<even>.2d, v<u7>.2d, v<upper_6>.2d
+    add v<odd>.2d, v<u7>.2d, v17.2d
+    sub v<odd>.2d, v<odd>.2d, v<delta_7>.2d
+    stp q<even>, q<odd>, [x0, #224]
+    add x<even_sum>, x<us7>, x<vs6>
+    add x<odd_sum>, x<us7>, x4
+    sub x<odd_sum>, x<odd_sum>, x<ds7>
+    stp x<even_sum>, x<odd_sum>, [x5, #112]
+slothy_zone14_end:
+slothy_zone15_begin:
+    ldr q<a>, [x1, #0]
+    ldr d<da>, [x3, #144]
+    ldp w<as0>, w<as1>, [x3, #0]
+    sub x<das>, x<as1>, x<as0>
+    ldr d<db_8>, [x3, #280]
+    ldp w<bs0_8>, w<bs1_8>, [x3, #136]
+    sub x<dbs_8>, x<bs1_8>, x<bs0_8>
+    smull v<u8>.2d, v<a>.2s, v16.2s
+    smull2 v<upper_8>.2d, v<a>.4s, v16.4s
+    smull v<delta_8>.2d, v<da>.2s, v<db_8>.2s
+    smull x<us8>, w<as0>, w<bs0_8>
+    smull x<vs8>, w<as1>, w<bs1_8>
+    smull x<ds8>, w<das>, w<dbs_8>
+    ldr q<a>, [x1, #16]
+    ldr d<da>, [x3, #160]
+    ldp w<as0>, w<as1>, [x3, #16]
+    sub x<das>, x<as1>, x<as0>
+    smull v<u9>.2d, v<a>.2s, v16.2s
+    smull2 v18.2d, v<a>.4s, v16.4s
+    smull v<delta_9>.2d, v<da>.2s, v<db_8>.2s
+    smull x<us9>, w<as0>, w<bs0_8>
+    smull x6, w<as1>, w<bs1_8>
+    smull x<ds9>, w<das>, w<dbs_8>
+    ldr d<db_7>, [x3, #264]
+    ldp w<bs0_7>, w<bs1_7>, [x3, #120]
+    sub x<dbs_7>, x<bs1_7>, x<bs0_7>
+    smlal v<u8>.2d, v<a>.2s, v7.2s
+    smlal2 v<upper_8>.2d, v<a>.4s, v7.4s
+    smlal v<delta_8>.2d, v<da>.2s, v<db_7>.2s
+    smaddl x<us8>, w<as0>, w<bs0_7>, x<us8>
+    smaddl x<vs8>, w<as1>, w<bs1_7>, x<vs8>
+    smaddl x<ds8>, w<das>, w<dbs_7>, x<ds8>
+    ldr d<da>, [x3, #176]
+    ldp w<as0>, w<as1>, [x3, #32]
+    sub x<das>, x<as1>, x<as0>
+    smlal v<u9>.2d, v19.2s, v7.2s
+    smlal2 v18.2d, v19.4s, v7.4s
+    smlal v<delta_9>.2d, v<da>.2s, v<db_7>.2s
+    smaddl x<us9>, w<as0>, w<bs0_7>, x<us9>
+    smaddl x6, w<as1>, w<bs1_7>, x6
+    smaddl x<ds9>, w<das>, w<dbs_7>, x<ds9>
+    ldr d<db_6>, [x3, #248]
+    ldp w<bs0_6>, w<bs1_6>, [x3, #104]
+    sub x<dbs_6>, x<bs1_6>, x<bs0_6>
+    smlal v<u8>.2d, v19.2s, v6.2s
+    smlal2 v<upper_8>.2d, v19.4s, v6.4s
+    smlal v<delta_8>.2d, v<da>.2s, v<db_6>.2s
+    smaddl x<us8>, w<as0>, w<bs0_6>, x<us8>
+    smaddl x<vs8>, w<as1>, w<bs1_6>, x<vs8>
+    smaddl x<ds8>, w<das>, w<dbs_6>, x<ds8>
+    ldr d<da>, [x3, #192]
+    ldp w<as0>, w<as1>, [x3, #48]
+    sub x<das>, x<as1>, x<as0>
+    smlal v<u9>.2d, v20.2s, v6.2s
+    smlal2 v18.2d, v20.4s, v6.4s
+    smlal v<delta_9>.2d, v<da>.2s, v<db_6>.2s
+    smaddl x<us9>, w<as0>, w<bs0_6>, x<us9>
+    smaddl x6, w<as1>, w<bs1_6>, x6
+    smaddl x<ds9>, w<das>, w<dbs_6>, x<ds9>
+    ldr d<db_5>, [x3, #232]
+    ldp w<bs0_5>, w<bs1_5>, [x3, #88]
+    sub x<dbs_5>, x<bs1_5>, x<bs0_5>
+    smlal v<u8>.2d, v20.2s, v5.2s
+    smlal2 v<upper_8>.2d, v20.4s, v5.4s
+    smlal v<delta_8>.2d, v<da>.2s, v<db_5>.2s
+    smaddl x<us8>, w<as0>, w<bs0_5>, x<us8>
+    smaddl x<vs8>, w<as1>, w<bs1_5>, x<vs8>
+    smaddl x<ds8>, w<das>, w<dbs_5>, x<ds8>
+    ldr q<a>, [x1, #64]
+    ldr d<da>, [x3, #208]
+    ldp w<as0>, w<as1>, [x3, #64]
+    sub x<das>, x<as1>, x<as0>
+    smlal v<u9>.2d, v<a>.2s, v5.2s
+    smlal2 v18.2d, v<a>.4s, v5.4s
+    smlal v<delta_9>.2d, v<da>.2s, v<db_5>.2s
+    smaddl x<us9>, w<as0>, w<bs0_5>, x<us9>
+    smaddl x6, w<as1>, w<bs1_5>, x6
+    smaddl x<ds9>, w<das>, w<dbs_5>, x<ds9>
+    ldr d<db_4>, [x3, #216]
+    ldp w<bs0_4>, w<bs1_4>, [x3, #72]
+    sub x<dbs_4>, x<bs1_4>, x<bs0_4>
+    smlal v<u8>.2d, v<a>.2s, v4.2s
+    smlal2 v<upper_8>.2d, v<a>.4s, v4.4s
+    smlal v<delta_8>.2d, v<da>.2s, v<db_4>.2s
+    smaddl x<us8>, w<as0>, w<bs0_4>, x<us8>
+    smaddl x<vs8>, w<as1>, w<bs1_4>, x<vs8>
+    smaddl x<ds8>, w<das>, w<dbs_4>, x<ds8>
+    ldr d<da>, [x3, #224]
+    ldp w<as0>, w<as1>, [x3, #80]
+    sub x<das>, x<as1>, x<as0>
+    smlal v<u9>.2d, v21.2s, v4.2s
+    smlal2 v18.2d, v21.4s, v4.4s
+    smlal v<delta_9>.2d, v<da>.2s, v<db_4>.2s
+    smaddl x<us9>, w<as0>, w<bs0_4>, x<us9>
+    smaddl x6, w<as1>, w<bs1_4>, x6
+    smaddl x<ds9>, w<das>, w<dbs_4>, x<ds9>
+    ldr d<db_3>, [x3, #200]
+    ldp w<bs0_3>, w<bs1_3>, [x3, #56]
+    sub x<dbs_3>, x<bs1_3>, x<bs0_3>
+    smlal v<u8>.2d, v21.2s, v3.2s
+    smlal2 v<upper_8>.2d, v21.4s, v3.4s
+    smlal v<delta_8>.2d, v<da>.2s, v<db_3>.2s
+    smaddl x<us8>, w<as0>, w<bs0_3>, x<us8>
+    smaddl x<vs8>, w<as1>, w<bs1_3>, x<vs8>
+    smaddl x<ds8>, w<das>, w<dbs_3>, x<ds8>
+    ldr d<da>, [x3, #240]
+    ldp w<as0>, w<as1>, [x3, #96]
+    sub x<das>, x<as1>, x<as0>
+    smlal v<u9>.2d, v22.2s, v3.2s
+    smlal2 v18.2d, v22.4s, v3.4s
+    smlal v<delta_9>.2d, v<da>.2s, v<db_3>.2s
+    smaddl x<us9>, w<as0>, w<bs0_3>, x<us9>
+    smaddl x6, w<as1>, w<bs1_3>, x6
+    smaddl x<ds9>, w<das>, w<dbs_3>, x<ds9>
+    ldr d<db_2>, [x3, #184]
+    ldp w<bs0_2>, w<bs1_2>, [x3, #40]
+    sub x<dbs_2>, x<bs1_2>, x<bs0_2>
+    smlal v<u8>.2d, v22.2s, v2.2s
+    smlal2 v<upper_8>.2d, v22.4s, v2.4s
+    smlal v<delta_8>.2d, v<da>.2s, v<db_2>.2s
+    smaddl x<us8>, w<as0>, w<bs0_2>, x<us8>
+    smaddl x<vs8>, w<as1>, w<bs1_2>, x<vs8>
+    smaddl x<ds8>, w<das>, w<dbs_2>, x<ds8>
+    ldr q<a>, [x1, #112]
+    ldr d<da>, [x3, #256]
+    ldp w<as0>, w<as1>, [x3, #112]
+    sub x<das>, x<as1>, x<as0>
+    smlal v<u9>.2d, v<a>.2s, v2.2s
+    smlal2 v18.2d, v<a>.4s, v2.4s
+    smlal v<delta_9>.2d, v<da>.2s, v<db_2>.2s
+    smaddl x<us9>, w<as0>, w<bs0_2>, x<us9>
+    smaddl x6, w<as1>, w<bs1_2>, x6
+    smaddl x<ds9>, w<das>, w<dbs_2>, x<ds9>
+    ldr d<db_1>, [x3, #168]
+    ldp w<bs0_1>, w<bs1_1>, [x3, #24]
+    sub x<dbs_1>, x<bs1_1>, x<bs0_1>
+    smlal v<u8>.2d, v<a>.2s, v1.2s
+    smlal2 v<upper_8>.2d, v<a>.4s, v1.4s
+    smlal v<delta_8>.2d, v<da>.2s, v<db_1>.2s
+    smaddl x<us8>, w<as0>, w<bs0_1>, x<us8>
+    smaddl x<vs8>, w<as1>, w<bs1_1>, x<vs8>
+    smaddl x<ds8>, w<das>, w<dbs_1>, x<ds8>
+    ldr q<a>, [x1, #128]
+    ldr d<da>, [x3, #272]
+    ldp w<as0>, w<as1>, [x3, #128]
+    sub x<das>, x<as1>, x<as0>
+    smlal v<u9>.2d, v<a>.2s, v1.2s
+    smlal2 v18.2d, v<a>.4s, v1.4s
+    smlal v<delta_9>.2d, v<da>.2s, v<db_1>.2s
+    smaddl x<us9>, w<as0>, w<bs0_1>, x<us9>
+    smaddl x6, w<as1>, w<bs1_1>, x6
+    smaddl x<ds9>, w<das>, w<dbs_1>, x<ds9>
+    ldr d<db_0>, [x3, #152]
+    ldp w<bs0_0>, w<bs1_0>, [x3, #8]
+    sub x<dbs_0>, x<bs1_0>, x<bs0_0>
+    smlal v<u8>.2d, v<a>.2s, v0.2s
+    smlal2 v<upper_8>.2d, v<a>.4s, v0.4s
+    smlal v<delta_8>.2d, v<da>.2s, v<db_0>.2s
+    smaddl x<us8>, w<as0>, w<bs0_0>, x<us8>
+    smaddl x<vs8>, w<as1>, w<bs1_0>, x<vs8>
+    smaddl x<ds8>, w<das>, w<dbs_0>, x<ds8>
+    add v<even>.2d, v<u8>.2d, v17.2d
+    add v<odd>.2d, v<u8>.2d, v<upper_8>.2d
+    sub v<odd>.2d, v<odd>.2d, v<delta_8>.2d
+    stp q<even>, q<odd>, [x0, #256]
+    add x<even_sum>, x<us8>, x4
+    add x<odd_sum>, x<us8>, x<vs8>
+    sub x<odd_sum>, x<odd_sum>, x<ds8>
+    stp x<even_sum>, x<odd_sum>, [x5, #128]
+    add v<even>.2d, v<u9>.2d, v<upper_8>.2d
+    add v<odd>.2d, v<u9>.2d, v18.2d
+    sub v<odd>.2d, v<odd>.2d, v<delta_9>.2d
+    stp q<even>, q<odd>, [x0, #288]
+    add x<even_sum>, x<us9>, x<vs8>
+    add x<odd_sum>, x<us9>, x6
+    sub x<odd_sum>, x<odd_sum>, x<ds9>
+    stp x<even_sum>, x<odd_sum>, [x5, #144]
+slothy_zone15_end:
+slothy_zone16_begin:
+    ldr d<da>, [x3, #176]
+    ldp w<as0>, w<as1>, [x3, #32]
+    sub x<das>, x<as1>, x<as0>
+    ldr d<db_8>, [x3, #280]
+    ldp w<bs0_8>, w<bs1_8>, [x3, #136]
+    sub x<dbs_8>, x<bs1_8>, x<bs0_8>
+    smull v<u10>.2d, v19.2s, v16.2s
+    smull2 v<upper_10>.2d, v19.4s, v16.4s
+    smull v<delta_10>.2d, v<da>.2s, v<db_8>.2s
+    smull x<us10>, w<as0>, w<bs0_8>
+    smull x<vs10>, w<as1>, w<bs1_8>
+    smull x<ds10>, w<das>, w<dbs_8>
+    ldr d<da>, [x3, #192]
+    ldp w<as0>, w<as1>, [x3, #48]
+    sub x<das>, x<as1>, x<as0>
+    smull v<u11>.2d, v20.2s, v16.2s
+    smull2 v17.2d, v20.4s, v16.4s
+    smull v<delta_11>.2d, v<da>.2s, v<db_8>.2s
+    smull x<us11>, w<as0>, w<bs0_8>
+    smull x4, w<as1>, w<bs1_8>
+    smull x<ds11>, w<das>, w<dbs_8>
+    ldr d<db_7>, [x3, #264]
+    ldp w<bs0_7>, w<bs1_7>, [x3, #120]
+    sub x<dbs_7>, x<bs1_7>, x<bs0_7>
+    smlal v<u10>.2d, v20.2s, v7.2s
+    smlal2 v<upper_10>.2d, v20.4s, v7.4s
+    smlal v<delta_10>.2d, v<da>.2s, v<db_7>.2s
+    smaddl x<us10>, w<as0>, w<bs0_7>, x<us10>
+    smaddl x<vs10>, w<as1>, w<bs1_7>, x<vs10>
+    smaddl x<ds10>, w<das>, w<dbs_7>, x<ds10>
+    ldr q<a>, [x1, #64]
+    ldr d<da>, [x3, #208]
+    ldp w<as0>, w<as1>, [x3, #64]
+    sub x<das>, x<as1>, x<as0>
+    smlal v<u11>.2d, v<a>.2s, v7.2s
+    smlal2 v17.2d, v<a>.4s, v7.4s
+    smlal v<delta_11>.2d, v<da>.2s, v<db_7>.2s
+    smaddl x<us11>, w<as0>, w<bs0_7>, x<us11>
+    smaddl x4, w<as1>, w<bs1_7>, x4
+    smaddl x<ds11>, w<das>, w<dbs_7>, x<ds11>
+    ldr d<db_6>, [x3, #248]
+    ldp w<bs0_6>, w<bs1_6>, [x3, #104]
+    sub x<dbs_6>, x<bs1_6>, x<bs0_6>
+    smlal v<u10>.2d, v<a>.2s, v6.2s
+    smlal2 v<upper_10>.2d, v<a>.4s, v6.4s
+    smlal v<delta_10>.2d, v<da>.2s, v<db_6>.2s
+    smaddl x<us10>, w<as0>, w<bs0_6>, x<us10>
+    smaddl x<vs10>, w<as1>, w<bs1_6>, x<vs10>
+    smaddl x<ds10>, w<das>, w<dbs_6>, x<ds10>
+    ldr d<da>, [x3, #224]
+    ldp w<as0>, w<as1>, [x3, #80]
+    sub x<das>, x<as1>, x<as0>
+    smlal v<u11>.2d, v21.2s, v6.2s
+    smlal2 v17.2d, v21.4s, v6.4s
+    smlal v<delta_11>.2d, v<da>.2s, v<db_6>.2s
+    smaddl x<us11>, w<as0>, w<bs0_6>, x<us11>
+    smaddl x4, w<as1>, w<bs1_6>, x4
+    smaddl x<ds11>, w<das>, w<dbs_6>, x<ds11>
+    ldr d<db_5>, [x3, #232]
+    ldp w<bs0_5>, w<bs1_5>, [x3, #88]
+    sub x<dbs_5>, x<bs1_5>, x<bs0_5>
+    smlal v<u10>.2d, v21.2s, v5.2s
+    smlal2 v<upper_10>.2d, v21.4s, v5.4s
+    smlal v<delta_10>.2d, v<da>.2s, v<db_5>.2s
+    smaddl x<us10>, w<as0>, w<bs0_5>, x<us10>
+    smaddl x<vs10>, w<as1>, w<bs1_5>, x<vs10>
+    smaddl x<ds10>, w<das>, w<dbs_5>, x<ds10>
+    ldr d<da>, [x3, #240]
+    ldp w<as0>, w<as1>, [x3, #96]
+    sub x<das>, x<as1>, x<as0>
+    smlal v<u11>.2d, v22.2s, v5.2s
+    smlal2 v17.2d, v22.4s, v5.4s
+    smlal v<delta_11>.2d, v<da>.2s, v<db_5>.2s
+    smaddl x<us11>, w<as0>, w<bs0_5>, x<us11>
+    smaddl x4, w<as1>, w<bs1_5>, x4
+    smaddl x<ds11>, w<das>, w<dbs_5>, x<ds11>
+    ldr d<db_4>, [x3, #216]
+    ldp w<bs0_4>, w<bs1_4>, [x3, #72]
+    sub x<dbs_4>, x<bs1_4>, x<bs0_4>
+    smlal v<u10>.2d, v22.2s, v4.2s
+    smlal2 v<upper_10>.2d, v22.4s, v4.4s
+    smlal v<delta_10>.2d, v<da>.2s, v<db_4>.2s
+    smaddl x<us10>, w<as0>, w<bs0_4>, x<us10>
+    smaddl x<vs10>, w<as1>, w<bs1_4>, x<vs10>
+    smaddl x<ds10>, w<das>, w<dbs_4>, x<ds10>
+    ldr q<a>, [x1, #112]
+    ldr d<da>, [x3, #256]
+    ldp w<as0>, w<as1>, [x3, #112]
+    sub x<das>, x<as1>, x<as0>
+    smlal v<u11>.2d, v<a>.2s, v4.2s
+    smlal2 v17.2d, v<a>.4s, v4.4s
+    smlal v<delta_11>.2d, v<da>.2s, v<db_4>.2s
+    smaddl x<us11>, w<as0>, w<bs0_4>, x<us11>
+    smaddl x4, w<as1>, w<bs1_4>, x4
+    smaddl x<ds11>, w<das>, w<dbs_4>, x<ds11>
+    ldr d<db_3>, [x3, #200]
+    ldp w<bs0_3>, w<bs1_3>, [x3, #56]
+    sub x<dbs_3>, x<bs1_3>, x<bs0_3>
+    smlal v<u10>.2d, v<a>.2s, v3.2s
+    smlal2 v<upper_10>.2d, v<a>.4s, v3.4s
+    smlal v<delta_10>.2d, v<da>.2s, v<db_3>.2s
+    smaddl x<us10>, w<as0>, w<bs0_3>, x<us10>
+    smaddl x<vs10>, w<as1>, w<bs1_3>, x<vs10>
+    smaddl x<ds10>, w<das>, w<dbs_3>, x<ds10>
+    ldr q<a>, [x1, #128]
+    ldr d<da>, [x3, #272]
+    ldp w<as0>, w<as1>, [x3, #128]
+    sub x<das>, x<as1>, x<as0>
+    smlal v<u11>.2d, v<a>.2s, v3.2s
+    smlal2 v17.2d, v<a>.4s, v3.4s
+    smlal v<delta_11>.2d, v<da>.2s, v<db_3>.2s
+    smaddl x<us11>, w<as0>, w<bs0_3>, x<us11>
+    smaddl x4, w<as1>, w<bs1_3>, x4
+    smaddl x<ds11>, w<das>, w<dbs_3>, x<ds11>
+    ldr d<db_2>, [x3, #184]
+    ldp w<bs0_2>, w<bs1_2>, [x3, #40]
+    sub x<dbs_2>, x<bs1_2>, x<bs0_2>
+    smlal v<u10>.2d, v<a>.2s, v2.2s
+    smlal2 v<upper_10>.2d, v<a>.4s, v2.4s
+    smlal v<delta_10>.2d, v<da>.2s, v<db_2>.2s
+    smaddl x<us10>, w<as0>, w<bs0_2>, x<us10>
+    smaddl x<vs10>, w<as1>, w<bs1_2>, x<vs10>
+    smaddl x<ds10>, w<das>, w<dbs_2>, x<ds10>
+    add v<even>.2d, v<u10>.2d, v18.2d
+    add v<odd>.2d, v<u10>.2d, v<upper_10>.2d
+    sub v<odd>.2d, v<odd>.2d, v<delta_10>.2d
+    stp q<even>, q<odd>, [x0, #320]
+    add x<even_sum>, x<us10>, x6
+    add x<odd_sum>, x<us10>, x<vs10>
+    sub x<odd_sum>, x<odd_sum>, x<ds10>
+    stp x<even_sum>, x<odd_sum>, [x5, #160]
+    add v<even>.2d, v<u11>.2d, v<upper_10>.2d
+    add v<odd>.2d, v<u11>.2d, v17.2d
+    sub v<odd>.2d, v<odd>.2d, v<delta_11>.2d
+    stp q<even>, q<odd>, [x0, #352]
+    add x<even_sum>, x<us11>, x<vs10>
+    add x<odd_sum>, x<us11>, x4
+    sub x<odd_sum>, x<odd_sum>, x<ds11>
+    stp x<even_sum>, x<odd_sum>, [x5, #176]
+slothy_zone16_end:
+slothy_zone17_begin:
+    ldr q<a>, [x1, #64]
+    ldr d<da>, [x3, #208]
+    ldp w<as0>, w<as1>, [x3, #64]
+    sub x<das>, x<as1>, x<as0>
+    ldr d<db_8>, [x3, #280]
+    ldp w<bs0_8>, w<bs1_8>, [x3, #136]
+    sub x<dbs_8>, x<bs1_8>, x<bs0_8>
+    smull v<u12>.2d, v<a>.2s, v16.2s
+    smull2 v<upper_12>.2d, v<a>.4s, v16.4s
+    smull v<delta_12>.2d, v<da>.2s, v<db_8>.2s
+    smull x<us12>, w<as0>, w<bs0_8>
+    smull x<vs12>, w<as1>, w<bs1_8>
+    smull x<ds12>, w<das>, w<dbs_8>
+    ldr d<da>, [x3, #224]
+    ldp w<as0>, w<as1>, [x3, #80]
+    sub x<das>, x<as1>, x<as0>
+    smull v<u13>.2d, v21.2s, v16.2s
+    smull2 v18.2d, v21.4s, v16.4s
+    smull v<delta_13>.2d, v<da>.2s, v<db_8>.2s
+    smull x<us13>, w<as0>, w<bs0_8>
+    smull x6, w<as1>, w<bs1_8>
+    smull x<ds13>, w<das>, w<dbs_8>
+    ldr d<db_7>, [x3, #264]
+    ldp w<bs0_7>, w<bs1_7>, [x3, #120]
+    sub x<dbs_7>, x<bs1_7>, x<bs0_7>
+    smlal v<u12>.2d, v21.2s, v7.2s
+    smlal2 v<upper_12>.2d, v21.4s, v7.4s
+    smlal v<delta_12>.2d, v<da>.2s, v<db_7>.2s
+    smaddl x<us12>, w<as0>, w<bs0_7>, x<us12>
+    smaddl x<vs12>, w<as1>, w<bs1_7>, x<vs12>
+    smaddl x<ds12>, w<das>, w<dbs_7>, x<ds12>
+    ldr d<da>, [x3, #240]
+    ldp w<as0>, w<as1>, [x3, #96]
+    sub x<das>, x<as1>, x<as0>
+    smlal v<u13>.2d, v22.2s, v7.2s
+    smlal2 v18.2d, v22.4s, v7.4s
+    smlal v<delta_13>.2d, v<da>.2s, v<db_7>.2s
+    smaddl x<us13>, w<as0>, w<bs0_7>, x<us13>
+    smaddl x6, w<as1>, w<bs1_7>, x6
+    smaddl x<ds13>, w<das>, w<dbs_7>, x<ds13>
+    ldr d<db_6>, [x3, #248]
+    ldp w<bs0_6>, w<bs1_6>, [x3, #104]
+    sub x<dbs_6>, x<bs1_6>, x<bs0_6>
+    smlal v<u12>.2d, v22.2s, v6.2s
+    smlal2 v<upper_12>.2d, v22.4s, v6.4s
+    smlal v<delta_12>.2d, v<da>.2s, v<db_6>.2s
+    smaddl x<us12>, w<as0>, w<bs0_6>, x<us12>
+    smaddl x<vs12>, w<as1>, w<bs1_6>, x<vs12>
+    smaddl x<ds12>, w<das>, w<dbs_6>, x<ds12>
+    ldr q<a>, [x1, #112]
+    ldr d<da>, [x3, #256]
+    ldp w<as0>, w<as1>, [x3, #112]
+    sub x<das>, x<as1>, x<as0>
+    smlal v<u13>.2d, v<a>.2s, v6.2s
+    smlal2 v18.2d, v<a>.4s, v6.4s
+    smlal v<delta_13>.2d, v<da>.2s, v<db_6>.2s
+    smaddl x<us13>, w<as0>, w<bs0_6>, x<us13>
+    smaddl x6, w<as1>, w<bs1_6>, x6
+    smaddl x<ds13>, w<das>, w<dbs_6>, x<ds13>
+    ldr d<db_5>, [x3, #232]
+    ldp w<bs0_5>, w<bs1_5>, [x3, #88]
+    sub x<dbs_5>, x<bs1_5>, x<bs0_5>
+    smlal v<u12>.2d, v<a>.2s, v5.2s
+    smlal2 v<upper_12>.2d, v<a>.4s, v5.4s
+    smlal v<delta_12>.2d, v<da>.2s, v<db_5>.2s
+    smaddl x<us12>, w<as0>, w<bs0_5>, x<us12>
+    smaddl x<vs12>, w<as1>, w<bs1_5>, x<vs12>
+    smaddl x<ds12>, w<das>, w<dbs_5>, x<ds12>
+    ldr q<a>, [x1, #128]
+    ldr d<da>, [x3, #272]
+    ldp w<as0>, w<as1>, [x3, #128]
+    sub x<das>, x<as1>, x<as0>
+    smlal v<u13>.2d, v<a>.2s, v5.2s
+    smlal2 v18.2d, v<a>.4s, v5.4s
+    smlal v<delta_13>.2d, v<da>.2s, v<db_5>.2s
+    smaddl x<us13>, w<as0>, w<bs0_5>, x<us13>
+    smaddl x6, w<as1>, w<bs1_5>, x6
+    smaddl x<ds13>, w<das>, w<dbs_5>, x<ds13>
+    ldr d<db_4>, [x3, #216]
+    ldp w<bs0_4>, w<bs1_4>, [x3, #72]
+    sub x<dbs_4>, x<bs1_4>, x<bs0_4>
+    smlal v<u12>.2d, v<a>.2s, v4.2s
+    smlal2 v<upper_12>.2d, v<a>.4s, v4.4s
+    smlal v<delta_12>.2d, v<da>.2s, v<db_4>.2s
+    smaddl x<us12>, w<as0>, w<bs0_4>, x<us12>
+    smaddl x<vs12>, w<as1>, w<bs1_4>, x<vs12>
+    smaddl x<ds12>, w<das>, w<dbs_4>, x<ds12>
+    add v<even>.2d, v<u12>.2d, v17.2d
+    add v<odd>.2d, v<u12>.2d, v<upper_12>.2d
+    sub v<odd>.2d, v<odd>.2d, v<delta_12>.2d
+    stp q<even>, q<odd>, [x0, #384]
+    add x<even_sum>, x<us12>, x4
+    add x<odd_sum>, x<us12>, x<vs12>
+    sub x<odd_sum>, x<odd_sum>, x<ds12>
+    stp x<even_sum>, x<odd_sum>, [x5, #192]
+    add v<even>.2d, v<u13>.2d, v<upper_12>.2d
+    add v<odd>.2d, v<u13>.2d, v18.2d
+    sub v<odd>.2d, v<odd>.2d, v<delta_13>.2d
+    stp q<even>, q<odd>, [x0, #416]
+    add x<even_sum>, x<us13>, x<vs12>
+    add x<odd_sum>, x<us13>, x6
+    sub x<odd_sum>, x<odd_sum>, x<ds13>
+    stp x<even_sum>, x<odd_sum>, [x5, #208]
+slothy_zone17_end:
+slothy_zone18_begin:
+    ldr d<da>, [x3, #240]
+    ldp w<as0>, w<as1>, [x3, #96]
+    sub x<das>, x<as1>, x<as0>
+    ldr d<db_8>, [x3, #280]
+    ldp w<bs0_8>, w<bs1_8>, [x3, #136]
+    sub x<dbs_8>, x<bs1_8>, x<bs0_8>
+    smull v<u14>.2d, v22.2s, v16.2s
+    smull2 v<upper_14>.2d, v22.4s, v16.4s
+    smull v<delta_14>.2d, v<da>.2s, v<db_8>.2s
+    smull x<us14>, w<as0>, w<bs0_8>
+    smull x<vs14>, w<as1>, w<bs1_8>
+    smull x<ds14>, w<das>, w<dbs_8>
+    ldr q<a>, [x1, #112]
+    ldr d<da>, [x3, #256]
+    ldp w<as0>, w<as1>, [x3, #112]
+    sub x<das>, x<as1>, x<as0>
+    smull v<u15>.2d, v<a>.2s, v16.2s
+    smull2 v17.2d, v<a>.4s, v16.4s
+    smull v<delta_15>.2d, v<da>.2s, v<db_8>.2s
+    smull x<us15>, w<as0>, w<bs0_8>
+    smull x4, w<as1>, w<bs1_8>
+    smull x<ds15>, w<das>, w<dbs_8>
+    ldr d<db_7>, [x3, #264]
+    ldp w<bs0_7>, w<bs1_7>, [x3, #120]
+    sub x<dbs_7>, x<bs1_7>, x<bs0_7>
+    smlal v<u14>.2d, v<a>.2s, v7.2s
+    smlal2 v<upper_14>.2d, v<a>.4s, v7.4s
+    smlal v<delta_14>.2d, v<da>.2s, v<db_7>.2s
+    smaddl x<us14>, w<as0>, w<bs0_7>, x<us14>
+    smaddl x<vs14>, w<as1>, w<bs1_7>, x<vs14>
+    smaddl x<ds14>, w<das>, w<dbs_7>, x<ds14>
+    ldr q<a>, [x1, #128]
+    ldr d<da>, [x3, #272]
+    ldp w<as0>, w<as1>, [x3, #128]
+    sub x<das>, x<as1>, x<as0>
+    smlal v<u15>.2d, v<a>.2s, v7.2s
+    smlal2 v17.2d, v<a>.4s, v7.4s
+    smlal v<delta_15>.2d, v<da>.2s, v<db_7>.2s
+    smaddl x<us15>, w<as0>, w<bs0_7>, x<us15>
+    smaddl x4, w<as1>, w<bs1_7>, x4
+    smaddl x<ds15>, w<das>, w<dbs_7>, x<ds15>
+    ldr d<db_6>, [x3, #248]
+    ldp w<bs0_6>, w<bs1_6>, [x3, #104]
+    sub x<dbs_6>, x<bs1_6>, x<bs0_6>
+    smlal v<u14>.2d, v<a>.2s, v6.2s
+    smlal2 v<upper_14>.2d, v<a>.4s, v6.4s
+    smlal v<delta_14>.2d, v<da>.2s, v<db_6>.2s
+    smaddl x<us14>, w<as0>, w<bs0_6>, x<us14>
+    smaddl x<vs14>, w<as1>, w<bs1_6>, x<vs14>
+    smaddl x<ds14>, w<das>, w<dbs_6>, x<ds14>
+    add v<even>.2d, v<u14>.2d, v18.2d
+    add v<odd>.2d, v<u14>.2d, v<upper_14>.2d
+    sub v<odd>.2d, v<odd>.2d, v<delta_14>.2d
+    stp q<even>, q<odd>, [x0, #448]
+    add x<even_sum>, x<us14>, x6
+    add x<odd_sum>, x<us14>, x<vs14>
+    sub x<odd_sum>, x<odd_sum>, x<ds14>
+    stp x<even_sum>, x<odd_sum>, [x5, #224]
+    add v<even>.2d, v<u15>.2d, v<upper_14>.2d
+    add v<odd>.2d, v<u15>.2d, v17.2d
+    sub v<odd>.2d, v<odd>.2d, v<delta_15>.2d
+    stp q<even>, q<odd>, [x0, #480]
+    add x<even_sum>, x<us15>, x<vs14>
+    add x<odd_sum>, x<us15>, x4
+    sub x<odd_sum>, x<odd_sum>, x<ds15>
+    stp x<even_sum>, x<odd_sum>, [x5, #240]
+slothy_zone18_end:
+slothy_zone19_begin:
+    ldr q<a>, [x1, #128]
+    ldr d<da>, [x3, #272]
+    ldp w<as0>, w<as1>, [x3, #128]
+    sub x<das>, x<as1>, x<as0>
+    ldr d<db_8>, [x3, #280]
+    ldp w<bs0_8>, w<bs1_8>, [x3, #136]
+    sub x<dbs_8>, x<bs1_8>, x<bs0_8>
+    smull v<u16>.2d, v<a>.2s, v16.2s
+    smull2 v18.2d, v<a>.4s, v16.4s
+    smull v<delta_16>.2d, v<da>.2s, v<db_8>.2s
+    smull x<us16>, w<as0>, w<bs0_8>
+    smull x6, w<as1>, w<bs1_8>
+    smull x<ds16>, w<das>, w<dbs_8>
+    add v<even>.2d, v<u16>.2d, v17.2d
+    add v<odd>.2d, v<u16>.2d, v18.2d
+    sub v<odd>.2d, v<odd>.2d, v<delta_16>.2d
+    stp q<even>, q<odd>, [x0, #512]
+    add x<even_sum>, x<us16>, x4
+    add x<odd_sum>, x<us16>, x6
+    sub x<odd_sum>, x<odd_sum>, x<ds16>
+    stp x<even_sum>, x<odd_sum>, [x5, #256]
+slothy_zone19_end:
+    str q18, [x0, #544]
+    str x6, [x5, #272]
+    add sp, sp, #288
+    ret
+.size .Lwk_fused_short9, .-.Lwk_fused_short9
