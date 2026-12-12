@@ -35,8 +35,8 @@ stores the real coefficient followed by the coefficient of $i$, with 8 little-en
 | CPU | Archived assembly | Hardware cycles/call |
 | --- | --- | ---: |
 | Cortex-A76 | [`__15.opt.fef7a6191c0b62dd.s`](opt/__15.opt.fef7a6191c0b62dd.s) | **423.303** |
-| Apple M4 P-core | [`__17.opt.221a126d60f7d6aa.s`](opt/__17.opt.221a126d60f7d6aa.s) | **111.359** |
-| Apple M4 E-core | [`__18.opt.1a29672d2de322fc.s`](opt/__18.opt.1a29672d2de322fc.s) | **227.119** |
+| Apple M4 P-core | [`__17.opt.221a126d60f7d6aa.s`](opt/__17.opt.221a126d60f7d6aa.s) | **111.323** |
+| Apple M4 E-core | [`__18.opt.1a29672d2de322fc.s`](opt/__18.opt.1a29672d2de322fc.s) | **228.569** |
 
 The Pi 5 row reports a standalone median. The Apple M4 rows report paired PMU scores.
 
@@ -47,22 +47,22 @@ An em dash marks an unavailable measurement.
 
 | Archived assembly | Cortex-A76 hardware cycles/call | Apple M4 P-core PMU cycles/call | Apple M4 E-core PMU cycles/call |
 | --- | ---: | ---: | ---: |
-| [`__0.opt.d4de2f3fe908f4ef.s`](opt/__0.opt.d4de2f3fe908f4ef.s) | 578.562 | — | — |
-| [`__1.opt.725a48ce2d6afce2.s`](opt/__1.opt.725a48ce2d6afce2.s) | 449.946 | — | — |
-| [`__2.opt.aa4a19c23ec0f7a1.s`](opt/__2.opt.aa4a19c23ec0f7a1.s) | 444.341 | — | — |
-| [`__3.opt.a26760bddf02b35a.s`](opt/__3.opt.a26760bddf02b35a.s) | 448.116 | — | — |
-| [`__4.opt.035f43c41b86d638.s`](opt/__4.opt.035f43c41b86d638.s) | 453.705 | — | — |
-| [`__5.opt.4d4aa7b250f6aaaf.s`](opt/__5.opt.4d4aa7b250f6aaaf.s) | 440.351 | — | — |
-| [`__6.opt.407dcd0529a5ea0e.s`](opt/__6.opt.407dcd0529a5ea0e.s) | 432.429 | — | — |
-| [`__7.opt.a065feef7fcd3841.s`](opt/__7.opt.a065feef7fcd3841.s) | 437.057 | — | — |
-| [`__8.opt.656a8ff746314a9d.s`](opt/__8.opt.656a8ff746314a9d.s) | 426.643 | — | — |
-| [`__9.opt.cc3415ed78e65a86.s`](opt/__9.opt.cc3415ed78e65a86.s) | 435.038 | 124.359 | — |
-| [`__10.opt.49a56a64ce1890a6.s`](opt/__10.opt.49a56a64ce1890a6.s) | 426.424 | — | — |
-| [`__11.opt.dac0666d5e375c94.s`](opt/__11.opt.dac0666d5e375c94.s) | 436.721 | — | — |
-| [`__12.opt.a2cd60e2438cfe24.s`](opt/__12.opt.a2cd60e2438cfe24.s) | 492.877 | — | — |
-| [`__13.opt.0e2101c358ebe897.s`](opt/__13.opt.0e2101c358ebe897.s) | 616.902 | — | — |
-| [`__14.opt.67d2f90b774f5138.s`](opt/__14.opt.67d2f90b774f5138.s) | 426.064 | — | — |
-| [`__15.opt.fef7a6191c0b62dd.s`](opt/__15.opt.fef7a6191c0b62dd.s) | 423.303 | — | 237.993 |
-| [`__16.opt.ab932da936e3d267.s`](opt/__16.opt.ab932da936e3d267.s) | — | 115.488 | — |
-| [`__17.opt.221a126d60f7d6aa.s`](opt/__17.opt.221a126d60f7d6aa.s) | — | 111.359 | — |
-| [`__18.opt.1a29672d2de322fc.s`](opt/__18.opt.1a29672d2de322fc.s) | — | — | 227.119 |
+| [`__0.opt.d4de2f3fe908f4ef.s`](opt/__0.opt.d4de2f3fe908f4ef.s) | 578.562 | 196.540 | 447.766 |
+| [`__1.opt.725a48ce2d6afce2.s`](opt/__1.opt.725a48ce2d6afce2.s) | 449.946 | 156.969 | 309.997 |
+| [`__2.opt.aa4a19c23ec0f7a1.s`](opt/__2.opt.aa4a19c23ec0f7a1.s) | 444.341 | 156.753 | 310.988 |
+| [`__3.opt.a26760bddf02b35a.s`](opt/__3.opt.a26760bddf02b35a.s) | 448.116 | 154.443 | 312.291 |
+| [`__4.opt.035f43c41b86d638.s`](opt/__4.opt.035f43c41b86d638.s) | 453.705 | 131.211 | 266.212 |
+| [`__5.opt.4d4aa7b250f6aaaf.s`](opt/__5.opt.4d4aa7b250f6aaaf.s) | 440.351 | 157.456 | 303.920 |
+| [`__6.opt.407dcd0529a5ea0e.s`](opt/__6.opt.407dcd0529a5ea0e.s) | 432.429 | 153.787 | 306.435 |
+| [`__7.opt.a065feef7fcd3841.s`](opt/__7.opt.a065feef7fcd3841.s) | 437.057 | 157.281 | 301.484 |
+| [`__8.opt.656a8ff746314a9d.s`](opt/__8.opt.656a8ff746314a9d.s) | 426.643 | 125.321 | 251.819 |
+| [`__9.opt.cc3415ed78e65a86.s`](opt/__9.opt.cc3415ed78e65a86.s) | 435.038 | 124.156 | 254.616 |
+| [`__10.opt.49a56a64ce1890a6.s`](opt/__10.opt.49a56a64ce1890a6.s) | 426.424 | 124.222 | 249.490 |
+| [`__11.opt.dac0666d5e375c94.s`](opt/__11.opt.dac0666d5e375c94.s) | 436.721 | 126.899 | 267.309 |
+| [`__12.opt.a2cd60e2438cfe24.s`](opt/__12.opt.a2cd60e2438cfe24.s) | 492.877 | 171.380 | 318.790 |
+| [`__13.opt.0e2101c358ebe897.s`](opt/__13.opt.0e2101c358ebe897.s) | 616.902 | 202.620 | 341.435 |
+| [`__14.opt.67d2f90b774f5138.s`](opt/__14.opt.67d2f90b774f5138.s) | 426.064 | 125.367 | 247.604 |
+| [`__15.opt.fef7a6191c0b62dd.s`](opt/__15.opt.fef7a6191c0b62dd.s) | 423.303 | 124.781 | 239.981 |
+| [`__16.opt.ab932da936e3d267.s`](opt/__16.opt.ab932da936e3d267.s) | — | 115.474 | 315.413 |
+| [`__17.opt.221a126d60f7d6aa.s`](opt/__17.opt.221a126d60f7d6aa.s) | — | 111.323 | 326.101 |
+| [`__18.opt.1a29672d2de322fc.s`](opt/__18.opt.1a29672d2de322fc.s) | — | 122.642 | 228.569 |

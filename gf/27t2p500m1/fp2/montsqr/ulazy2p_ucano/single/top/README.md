@@ -117,3 +117,23 @@ unscaled user-mode cycles from `perf_event_open`.
 | --- | ---: |
 | Apple M4 P-core | 116.217 |
 | Apple M4 E-core | 233.336 |
+
+<!-- BEGIN genReadme:selected-benchmark -->
+
+### Latest package benchmark
+
+Standalone PMU cycle measurements on Apple M4 P-core, 51 samples of 32,768 calls.
+Assembly SHA-256 `5958257a629795dd4d9ca6bd0e07ed1261130a4692f5368d841e998f99739b13`.
+
+| Min PMU cycles/call | Median PMU cycles/call | p90 PMU cycles/call | Correctness cases |
+| ---: | ---: | ---: | ---: |
+| 115.772 | 116.106 | 116.827 | 17,517 |
+
+Standalone PMU cycle measurements on Apple M4 E-core, 51 samples of 65,536 calls.
+Assembly SHA-256 `8f4258098f7adcd83039c214ed56b98cac526100c86883df9e67f5866207e317`.
+
+| Min PMU cycles/call | Median PMU cycles/call | p90 PMU cycles/call | Correctness cases |
+| ---: | ---: | ---: | ---: |
+| 233.236 | 234.894 | 236.041 | 17,517 |
+
+<!-- END genReadme:selected-benchmark -->

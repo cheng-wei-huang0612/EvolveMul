@@ -114,3 +114,23 @@ for core residency and retired instructions.
 
 The matched medians correspond to 555.372 cycles per product on Pi 5
 and 186.118 cycles per product on Apple M4.
+
+<!-- BEGIN genReadme:selected-benchmark -->
+
+### Latest package benchmark
+
+Standalone hardware cycle measurements on Pi 5 Cortex-A76, CPU 1, 31 samples of 32,768 calls.
+Assembly SHA-256 `774a72ca7e55c076bb8a686da8420ebde35de9886aee7f9949db11a5175f3eeb`.
+
+| Min hardware cycles/call | Median hardware cycles/call | p90 hardware cycles/call | Correctness cases |
+| ---: | ---: | ---: | ---: |
+| 2,221.957 | 2,222.238 | 2,222.470 | 89,863 |
+
+Standalone PMU cycle measurements on Apple M4 P-core, 51 samples of 32,768 calls.
+Assembly SHA-256 `d22c79deb3a7b7b329f9135b5ded1a76fb3459ec89e116e18dad0e943a1d5aa6`.
+
+| Min PMU cycles/call | Median PMU cycles/call | p90 PMU cycles/call | Correctness cases |
+| ---: | ---: | ---: | ---: |
+| 741.997 | 742.776 | 743.185 | 89,863 |
+
+<!-- END genReadme:selected-benchmark -->

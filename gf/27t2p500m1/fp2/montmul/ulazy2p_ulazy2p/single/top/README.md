@@ -111,3 +111,30 @@ time, and dependent-ADD estimates separately. Apple M4 uses 256
 deterministic pairs of independent inputs and the requested core's
 hardware cycles from `thread_selfcounts` with residency and
 retired-instruction filters.
+
+<!-- BEGIN genReadme:selected-benchmark -->
+
+### Latest package benchmark
+
+Standalone hardware cycle measurements on Pi 5 Cortex-A76, CPU 1, 31 samples of 32,768 calls.
+Assembly SHA-256 `4c0e38f3731f34afbdcc387b2f278860722175ca73455292fbf69b4c09a8ca24`.
+
+| Min hardware cycles/call | Median hardware cycles/call | p90 hardware cycles/call | Correctness cases |
+| ---: | ---: | ---: | ---: |
+| 476.120 | 476.280 | 476.409 | 297,510 |
+
+Standalone PMU cycle measurements on Apple M4 P-core, 51 samples of 32,768 calls.
+Assembly SHA-256 `7ab9ebf95ce962ecbfa86a20f7e13ef8aefcb2d4937f8a1ade26e06f9d6cd7f5`.
+
+| Min PMU cycles/call | Median PMU cycles/call | p90 PMU cycles/call | Correctness cases |
+| ---: | ---: | ---: | ---: |
+| 157.018 | 157.817 | 159.189 | 297,510 |
+
+Standalone PMU cycle measurements on Apple M4 E-core, 51 samples of 65,536 calls.
+Assembly SHA-256 `addf6c77f5b1b8fee263f0524ca93c0b3aee2d4ca3e89ea0f8c7e9de3a5f2d54`.
+
+| Min PMU cycles/call | Median PMU cycles/call | p90 PMU cycles/call | Correctness cases |
+| ---: | ---: | ---: | ---: |
+| 289.636 | 290.902 | 292.004 | 297,510 |
+
+<!-- END genReadme:selected-benchmark -->

@@ -116,3 +116,30 @@ instructions.
 
 The P-core selection scored 190.937 cycles/call in the paired
 comparison against the frozen SQIsign control.
+
+<!-- BEGIN genReadme:selected-benchmark -->
+
+### Latest package benchmark
+
+Standalone hardware cycle measurements on Pi 5 Cortex-A76, CPU 1, 31 samples of 32,768 calls.
+Assembly SHA-256 `4a753eb353a88c9c99846417792d9a69880b8b53e9b4a47e8e26ca83321ae720`.
+
+| Min hardware cycles/call | Median hardware cycles/call | p90 hardware cycles/call | Correctness cases |
+| ---: | ---: | ---: | ---: |
+| 580.276 | 581.029 | 581.414 | 18,357 |
+
+Standalone PMU cycle measurements on Apple M4 P-core, 51 samples of 32,768 calls.
+Assembly SHA-256 `65c54e05f2793cdbe921ab98a43462b95dcb3c38cf9c291c72d65f03d6567dd0`.
+
+| Min PMU cycles/call | Median PMU cycles/call | p90 PMU cycles/call | Correctness cases |
+| ---: | ---: | ---: | ---: |
+| 190.408 | 190.559 | 191.587 | 18,357 |
+
+Standalone PMU cycle measurements on Apple M4 E-core, 51 samples of 65,536 calls.
+Assembly SHA-256 `4e1dffd4f4e11cad714199363216a2b663a05247d0b27256664554da520ae0d0`.
+
+| Min PMU cycles/call | Median PMU cycles/call | p90 PMU cycles/call | Correctness cases |
+| ---: | ---: | ---: | ---: |
+| 350.021 | 352.741 | 354.291 | 18,357 |
+
+<!-- END genReadme:selected-benchmark -->

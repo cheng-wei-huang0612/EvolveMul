@@ -117,3 +117,30 @@ cross-core samples and anomalous retired-instruction counts.
 
 The Apple M4 selections passed on 2026-12-09 from a copy outside the
 repository using macOS 27.0.1, Apple Clang 21.0.0, and LLD 21.1.1.
+
+<!-- BEGIN genReadme:selected-benchmark -->
+
+### Latest package benchmark
+
+Standalone hardware cycle measurements on Pi 5 Cortex-A76, CPU 1, 31 samples of 32,768 calls.
+Assembly SHA-256 `a19c46c0f8923679b61cf493c9fd212a05d4ba80c18e5ab6242920cef97ed379`.
+
+| Min hardware cycles/call | Median hardware cycles/call | p90 hardware cycles/call | Correctness cases |
+| ---: | ---: | ---: | ---: |
+| 222.260 | 224.936 | 225.076 | 145,052 |
+
+Standalone PMU cycle measurements on Apple M4 P-core, 51 samples of 32,768 calls.
+Assembly SHA-256 `10bd2ddb2b83188a30c5ada616463f35bfdedecfc31ba0d10f03eb68c6bb68c0`.
+
+| Min PMU cycles/call | Median PMU cycles/call | p90 PMU cycles/call | Correctness cases |
+| ---: | ---: | ---: | ---: |
+| 86.892 | 87.071 | 87.193 | 145,052 |
+
+Standalone PMU cycle measurements on Apple M4 E-core, 51 samples of 65,536 calls.
+Assembly SHA-256 `0f766c22ab122f833addd019464affccca71f1b2931df8bfd137f55203904c40`.
+
+| Min PMU cycles/call | Median PMU cycles/call | p90 PMU cycles/call | Correctness cases |
+| ---: | ---: | ---: | ---: |
+| 148.736 | 149.188 | 149.965 | 145,052 |
+
+<!-- END genReadme:selected-benchmark -->

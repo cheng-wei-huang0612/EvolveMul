@@ -105,3 +105,30 @@ runner labels its elapsed-time estimate if the hardware event cannot
 be opened.
 The Apple M4 runner uses `thread_selfcounts` with core-residency and
 retired-instruction filters.
+
+<!-- BEGIN genReadme:selected-benchmark -->
+
+### Latest package benchmark
+
+Standalone hardware cycle measurements on Pi 5 Cortex-A76, CPU 1, 31 samples of 32,768 calls.
+Assembly SHA-256 `02998e12d1ab9327ef9fc08eee66d1a1d062b4e0dc25cb7d31df25025acfe29d`.
+
+| Min hardware cycles/call | Median hardware cycles/call | p90 hardware cycles/call | Correctness cases |
+| ---: | ---: | ---: | ---: |
+| 564.424 | 564.547 | 565.709 | 296,998 |
+
+Standalone PMU cycle measurements on Apple M4 P-core, 51 samples of 32,768 calls.
+Assembly SHA-256 `089be702c60e6075dffc9a407757f374130f87eecfef3020c73b21c82686d06d`.
+
+| Min PMU cycles/call | Median PMU cycles/call | p90 PMU cycles/call | Correctness cases |
+| ---: | ---: | ---: | ---: |
+| 159.340 | 160.512 | 162.386 | 296,998 |
+
+Standalone PMU cycle measurements on Apple M4 E-core, 51 samples of 65,536 calls.
+Assembly SHA-256 `188b4d9380c6b47f9663a8753bd5ef9c2e0b7e8087967d6719c214045861b4e7`.
+
+| Min PMU cycles/call | Median PMU cycles/call | p90 PMU cycles/call | Correctness cases |
+| ---: | ---: | ---: | ---: |
+| 298.254 | 299.548 | 300.798 | 296,998 |
+
+<!-- END genReadme:selected-benchmark -->

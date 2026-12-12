@@ -102,3 +102,23 @@ cross-core samples and anomalous retired-instruction counts.
 
 The correctness counts cover the expanded verification suite. The Cortex-A76
 archive passed 2,000,775 cases in arm64 Docker as well.
+
+<!-- BEGIN genReadme:selected-benchmark -->
+
+### Latest package benchmark
+
+Standalone PMU cycle measurements on Apple M4 P-core, 51 samples of 32,768 calls.
+Assembly SHA-256 `fc5a1dd9707ada6ee79af4e5a9e78dd20d12fb8646880e4b7c7e03883ec80cb5`.
+
+| Min PMU cycles/call | Median PMU cycles/call | p90 PMU cycles/call | Correctness cases |
+| ---: | ---: | ---: | ---: |
+| 70.811 | 71.140 | 72.037 | 2,000,775 |
+
+Standalone PMU cycle measurements on Apple M4 E-core, 51 samples of 65,536 calls.
+Assembly SHA-256 `bc65cc6880054d5f86a1db2a9a5fbf0971f360f5bf011c91a21578545d9d2302`.
+
+| Min PMU cycles/call | Median PMU cycles/call | p90 PMU cycles/call | Correctness cases |
+| ---: | ---: | ---: | ---: |
+| 126.260 | 127.015 | 127.485 | 17,159 |
+
+<!-- END genReadme:selected-benchmark -->

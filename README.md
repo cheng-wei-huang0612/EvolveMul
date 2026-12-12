@@ -82,8 +82,11 @@ across Levels 1, 3, and 5 compared with the upstream ARM64 baseline.
 [SQIsign integration and Raspberry Pi 5 results](https://github.com/cheng-wei-huang0612/the-sqisign/tree/arm64-fp2-inline#raspberry-pi-5-results)
 
 The 505-bit field example computes one product per call with lazy inputs
-and canonical outputs. Each selected archive passed 2,280,614 correctness
-cases in its native environment.
+and canonical outputs. The table shows the
+[original verification results](gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/top/README.md#standalone-verification).
+Each selected archive passed 2,280,614 correctness cases in its native
+environment. The [archive table](gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/README.md#archived-assembly-cycle-counts)
+shows the latest measurements for all candidates.
 
 | CPU | Archived assembly | Hardware cycles/call |
 | --- | --- | ---: |
@@ -223,6 +226,12 @@ only accept the packaged assembly.
 requested README tables. It leaves the assembly selection in `top/` unchanged.
 Each CPU has its own CSV with the sample count, calls per sample, correctness
 case count and SHA-256 digests of the archive and benchmark harness.
+
+| Target | Benchmark records |
+| --- | --- |
+| Raspberry Pi 5 Cortex-A76 | [`gen-readme-pi5.csv`](docs/benchmarks/gen-readme-pi5.csv) |
+| Apple M4 P-core | [`gen-readme-apple-m4-pcore.csv`](docs/benchmarks/gen-readme-apple-m4-pcore.csv) |
+| Apple M4 E-core | [`gen-readme-apple-m4-ecore.csv`](docs/benchmarks/gen-readme-apple-m4-ecore.csv) |
 
 If you measure in separate checkouts, bring the updated CSV for each CPU
 back to the main checkout and run `--recursive --write` on the same directories

@@ -108,3 +108,23 @@ The Pi 5 candidate leg of the paired comparison measured **255.079 hardware
 cycles/call**. The Apple M4 P-core score of **86.989 PMU cycles/call**
 is the geometric mean of matched panels using independent inputs and
 131,072 calls per leg.
+
+<!-- BEGIN genReadme:selected-benchmark -->
+
+### Latest package benchmark
+
+Standalone hardware cycle measurements on Pi 5 Cortex-A76, CPU 1, 31 samples of 32,768 calls.
+Assembly SHA-256 `ef1c39b050bc0ff737a4c7d441a5d5f8e0af387d0b6d75ad24465e7c45e6762a`.
+
+| Min hardware cycles/call | Median hardware cycles/call | p90 hardware cycles/call | Correctness cases |
+| ---: | ---: | ---: | ---: |
+| 254.574 | 255.016 | 255.385 | 144,540 |
+
+Standalone PMU cycle measurements on Apple M4 P-core, 51 samples of 32,768 calls.
+Assembly SHA-256 `889788493107889a80a9fc6a4fdcdad3cda42b6ac463d5634cb0cbfad069dfb0`.
+
+| Min PMU cycles/call | Median PMU cycles/call | p90 PMU cycles/call | Correctness cases |
+| ---: | ---: | ---: | ---: |
+| 86.602 | 87.355 | 89.052 | 144,540 |
+
+<!-- END genReadme:selected-benchmark -->

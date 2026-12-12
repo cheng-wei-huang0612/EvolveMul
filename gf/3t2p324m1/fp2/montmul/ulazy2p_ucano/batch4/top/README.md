@@ -104,3 +104,23 @@ The Pi 5 candidate leg of the paired comparison measured **989.600 hardware
 cycles/batch**. The Apple M4 P-core score of **349.380 PMU cycles/batch**
 is the geometric mean of matched panels using independent inputs and
 65,536 or 32,768 batches per leg.
+
+<!-- BEGIN genReadme:selected-benchmark -->
+
+### Latest package benchmark
+
+Standalone hardware cycle measurements on Pi 5 Cortex-A76, CPU 1, 31 samples of 32,768 calls.
+Assembly SHA-256 `21c85092e4a203a25e95a336b7ba7ed81faea1811402479d59cec2f797ec6d7f`.
+
+| Min hardware cycles/call | Median hardware cycles/call | p90 hardware cycles/call | Correctness cases |
+| ---: | ---: | ---: | ---: |
+| 988.959 | 989.545 | 990.035 | 52,415 |
+
+Standalone PMU cycle measurements on Apple M4 P-core, 51 samples of 32,768 calls.
+Assembly SHA-256 `8d656f3dc757e98b8d8f3902634d2b196fd1b00bf54153ee19426d0ad5181dc3`.
+
+| Min PMU cycles/call | Median PMU cycles/call | p90 PMU cycles/call | Correctness cases |
+| ---: | ---: | ---: | ---: |
+| 345.961 | 347.039 | 347.875 | 52,415 |
+
+<!-- END genReadme:selected-benchmark -->

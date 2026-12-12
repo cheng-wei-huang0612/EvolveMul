@@ -109,3 +109,23 @@ The paired comparison measured **1,493.837 PMU cycles/batch**, expressed
 as the geometric mean of the matched finalist panels. The Apple M4
 runner measures cycles using `thread_selfcounts` and filters timings
 for core residency and retired instructions.
+
+<!-- BEGIN genReadme:selected-benchmark -->
+
+### Latest package benchmark
+
+Standalone hardware cycle measurements on Pi 5 Cortex-A76, CPU 1, 31 samples of 32,768 calls.
+Assembly SHA-256 `8b71fb5edbbaab6fa145b3876701e85e10aa79755b001c478b2127143997b95d`.
+
+| Min hardware cycles/call | Median hardware cycles/call | p90 hardware cycles/call | Correctness cases |
+| ---: | ---: | ---: | ---: |
+| 3,721.932 | 3,723.349 | 3,724.133 | 138,161 |
+
+Standalone PMU cycle measurements on Apple M4 P-core, 51 samples of 32,768 calls.
+Assembly SHA-256 `07029129cce5de939513d4a536d5087c3a3be9860df7b90a678afe1022a9fab0`.
+
+| Min PMU cycles/call | Median PMU cycles/call | p90 PMU cycles/call | Correctness cases |
+| ---: | ---: | ---: | ---: |
+| 1,482.964 | 1,492.294 | 1,499.318 | 138,161 |
+
+<!-- END genReadme:selected-benchmark -->

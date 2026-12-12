@@ -115,3 +115,23 @@ and on native Apple M4.
 | --- | ---: |
 | Apple M4 P-core | 111.359 |
 | Apple M4 E-core | 227.119 |
+
+<!-- BEGIN genReadme:selected-benchmark -->
+
+### Latest package benchmark
+
+Standalone PMU cycle measurements on Apple M4 P-core, 51 samples of 32,768 calls.
+Assembly SHA-256 `221a126d60f7d6aade83fdc0f4abfb1d70738e538221814b2afbce7b44dfe809`.
+
+| Min PMU cycles/call | Median PMU cycles/call | p90 PMU cycles/call | Correctness cases |
+| ---: | ---: | ---: | ---: |
+| 111.209 | 111.323 | 111.425 | 18,029 |
+
+Standalone PMU cycle measurements on Apple M4 E-core, 51 samples of 65,536 calls.
+Assembly SHA-256 `1a29672d2de322fc8a10f65ab77775b2b4db9ee5dd40d98732600ecad6443709`.
+
+| Min PMU cycles/call | Median PMU cycles/call | p90 PMU cycles/call | Correctness cases |
+| ---: | ---: | ---: | ---: |
+| 226.783 | 228.569 | 229.138 | 18,029 |
+
+<!-- END genReadme:selected-benchmark -->
