@@ -1,0 +1,264 @@
+// @id: gf_sat64_633t2p308m1_fp_montmul__6
+// @tags: sat64, fp, montmul, ucano-ucano, fixed-scratch, neon, fmov-pack
+// @parent: gf_sat64_633t2p308m1_fp_montmul__5
+// @sat64-recipe: neon-direct-tail-quotient-compact-centered-fold-digits29-pair-windows-tail-pair-windows-block2
+// @note: Keep the folded product and the quotient in registers.
+// @sat64-frame: 112
+// @sat64-save-d8-d15: yes
+// @region-live-gprs: x3, x4
+
+// ABI: x0 = out, x1 = a, x2 = b. Each buffer holds 5 little-endian words.
+// Coefficients are canonical modulo 633*2^308-1.
+// R is 2^320. Buffers may have identical starts or be disjoint.
+
+.text
+.p2align 4
+.global fe633t2p308m1_montmul
+.type fe633t2p308m1_montmul, %function
+fe633t2p308m1_montmul:
+    sub sp, sp, #112
+    stp d8, d9, [sp, #0]
+    stp d10, d11, [sp, #16]
+    stp d12, d13, [sp, #32]
+    stp d14, d15, [sp, #48]
+
+// Fold, cancel the small power of two, and canonicalize the resident quotient.
+slothy_zone0_begin:
+    mvni v<neon_left_mask>.4s, #224, lsl #24
+    ldr d<digit_pair_low>, [x1, #0] // @slothy:reads=[field_buffers]
+    ldr d<digit_pair_high>, [x1, #7] // @slothy:reads=[field_buffers]
+    ushr v<digit_pair_high>.2d, v<digit_pair_high>.2d, #2
+    zip1 v<digits>.2d, v<digit_pair_low>.2d, v<digit_pair_high>.2d
+    ushr v<odd_digits>.2d, v<digits>.2d, #29
+    trn1 v<digits>.4s, v<digits>.4s, v<odd_digits>.4s
+    and v<neon_left0>.16b, v<digits>.16b, v<neon_left_mask>.16b
+    ldr d<digit_pair_low>, [x1, #14] // @slothy:reads=[field_buffers]
+    ldr d<digit_pair_high>, [x1, #21] // @slothy:reads=[field_buffers]
+    ushr v<digit_pair_low>.2d, v<digit_pair_low>.2d, #4
+    ushr v<digit_pair_high>.2d, v<digit_pair_high>.2d, #6
+    zip1 v<digits>.2d, v<digit_pair_low>.2d, v<digit_pair_high>.2d
+    ushr v<odd_digits>.2d, v<digits>.2d, #29
+    trn1 v<digits>.4s, v<digits>.4s, v<odd_digits>.4s
+    and v<neon_left1>.16b, v<digits>.16b, v<neon_left_mask>.16b
+    ldr d<digit_tail_low>, [x1, #29] // @slothy:reads=[field_buffers]
+    ldr d<digit_tail_high>, [x1, #32] // @slothy:reads=[field_buffers]
+    ushr v<digit_tail_high>.2d, v<digit_tail_high>.2d, #34
+    zip1 v<digits>.2d, v<digit_tail_low>.2d, v<digit_tail_high>.2d
+    ushr v<odd_digits>.2d, v<digits>.2d, #29
+    trn1 v<digits>.4s, v<digits>.4s, v<odd_digits>.4s
+    and v<neon_left2>.16b, v<digits>.16b, v<neon_left_mask>.16b
+    mvni v<neon_right_mask>.4s, #224, lsl #24
+    ldr d<digit_pair_low>, [x2, #0] // @slothy:reads=[field_buffers]
+    ldr d<digit_pair_high>, [x2, #7] // @slothy:reads=[field_buffers]
+    ushr v<digit_pair_high>.2d, v<digit_pair_high>.2d, #2
+    zip1 v<digits>.2d, v<digit_pair_low>.2d, v<digit_pair_high>.2d
+    ushr v<odd_digits>.2d, v<digits>.2d, #29
+    trn1 v<digits>.4s, v<digits>.4s, v<odd_digits>.4s
+    and v<neon_right0>.16b, v<digits>.16b, v<neon_right_mask>.16b
+    ldr d<digit_pair_low>, [x2, #14] // @slothy:reads=[field_buffers]
+    ldr d<digit_pair_high>, [x2, #21] // @slothy:reads=[field_buffers]
+    ushr v<digit_pair_low>.2d, v<digit_pair_low>.2d, #4
+    ushr v<digit_pair_high>.2d, v<digit_pair_high>.2d, #6
+    zip1 v<digits>.2d, v<digit_pair_low>.2d, v<digit_pair_high>.2d
+    ushr v<odd_digits>.2d, v<digits>.2d, #29
+    trn1 v<digits>.4s, v<digits>.4s, v<odd_digits>.4s
+    and v<neon_right1>.16b, v<digits>.16b, v<neon_right_mask>.16b
+    ldr d<digit_tail_low>, [x2, #29] // @slothy:reads=[field_buffers]
+    ldr d<digit_tail_high>, [x2, #32] // @slothy:reads=[field_buffers]
+    ushr v<digit_tail_high>.2d, v<digit_tail_high>.2d, #34
+    zip1 v<digits>.2d, v<digit_tail_low>.2d, v<digit_tail_high>.2d
+    ushr v<odd_digits>.2d, v<digits>.2d, #29
+    trn1 v<digits>.4s, v<digits>.4s, v<odd_digits>.4s
+    and v<neon_right2>.16b, v<digits>.16b, v<neon_right_mask>.16b
+    movi v<neon_zero>.16b, #0
+    ext v<neon_first>.16b, v<neon_zero>.16b, v<neon_left0>.16b, #12
+    ext v<neon_shift0>.16b, v<neon_left0>.16b, v<neon_left1>.16b, #4
+    ext v<neon_shift1>.16b, v<neon_left1>.16b, v<neon_left2>.16b, #4
+    ext v<neon_shift2>.16b, v<neon_left2>.16b, v<neon_zero>.16b, #4
+    movz x<fold_scalar_factor>, #2532, lsl #16
+    dup v<fold_factor>.2s, w<fold_scalar_factor>
+    umull v<blocked_coeff0>.2d, v<neon_left0>.2s, v<neon_right0>.s[0]
+    umlal v<blocked_coeff0>.2d, v<neon_first>.2s, v<neon_right0>.s[1]
+    umull2 v<blocked_coeff1>.2d, v<neon_left0>.4s, v<neon_right0>.s[0]
+    umlal v<blocked_coeff1>.2d, v<neon_shift0>.2s, v<neon_right0>.s[1]
+    umlal v<blocked_coeff1>.2d, v<neon_left0>.2s, v<neon_right0>.s[2]
+    umlal v<blocked_coeff1>.2d, v<neon_first>.2s, v<neon_right0>.s[3]
+    umov x<fold_even>, v<blocked_coeff0>.d[0]
+    umov x<fold_odd>, v<blocked_coeff0>.d[1]
+    add x<fold_odd>, x<fold_odd>, x<fold_even>, lsr #29
+    and x<fold_chunk>, x<fold_even>, #0x1fffffff
+    bfi x<fold_chunk>, x<fold_odd>, #32, #29
+    lsr x<fold_carry>, x<fold_odd>, #29
+    str x<fold_chunk>, [sp, #64] // @slothy:writes=[scratch_word8]
+    umov x<fold_even>, v<blocked_coeff1>.d[0]
+    add x<fold_even>, x<fold_even>, x<fold_carry>
+    umov x<fold_odd>, v<blocked_coeff1>.d[1]
+    add x<fold_odd>, x<fold_odd>, x<fold_even>, lsr #29
+    and x<fold_chunk>, x<fold_even>, #0x1fffffff
+    bfi x<fold_chunk>, x<fold_odd>, #32, #29
+    lsr x<fold_carry>, x<fold_odd>, #29
+    str x<fold_chunk>, [sp, #72] // @slothy:writes=[scratch_word9]
+    umull v<blocked_coeff0>.2d, v<neon_left1>.2s, v<neon_right0>.s[0]
+    umlal2 v<blocked_coeff0>.2d, v<neon_shift0>.4s, v<neon_right0>.s[1]
+    umlal2 v<blocked_coeff0>.2d, v<neon_left0>.4s, v<neon_right0>.s[2]
+    umlal v<blocked_coeff0>.2d, v<neon_shift0>.2s, v<neon_right0>.s[3]
+    umlal v<blocked_coeff0>.2d, v<neon_left0>.2s, v<neon_right1>.s[0]
+    umlal v<blocked_coeff0>.2d, v<neon_first>.2s, v<neon_right1>.s[1]
+    umull2 v<blocked_coeff1>.2d, v<neon_left1>.4s, v<neon_right0>.s[0]
+    umlal v<blocked_coeff1>.2d, v<neon_shift1>.2s, v<neon_right0>.s[1]
+    umlal v<blocked_coeff1>.2d, v<neon_left1>.2s, v<neon_right0>.s[2]
+    umlal2 v<blocked_coeff1>.2d, v<neon_shift0>.4s, v<neon_right0>.s[3]
+    umlal2 v<blocked_coeff1>.2d, v<neon_left0>.4s, v<neon_right1>.s[0]
+    umlal v<blocked_coeff1>.2d, v<neon_shift0>.2s, v<neon_right1>.s[1]
+    umlal v<blocked_coeff1>.2d, v<neon_left0>.2s, v<neon_right1>.s[2]
+    umlal v<blocked_coeff1>.2d, v<neon_first>.2s, v<neon_right1>.s[3]
+    umov x<fold_even>, v<blocked_coeff0>.d[0]
+    add x<fold_even>, x<fold_even>, x<fold_carry>
+    umov x<fold_odd>, v<blocked_coeff0>.d[1]
+    add x<fold_odd>, x<fold_odd>, x<fold_even>, lsr #29
+    and x<fold_chunk>, x<fold_even>, #0x1fffffff
+    bfi x<fold_chunk>, x<fold_odd>, #32, #29
+    lsr x<fold_carry>, x<fold_odd>, #29
+    str x<fold_chunk>, [sp, #80] // @slothy:writes=[scratch_word10]
+    umov x<fold_even>, v<blocked_coeff1>.d[0]
+    add x<fold_even>, x<fold_even>, x<fold_carry>
+    umov x<fold_odd>, v<blocked_coeff1>.d[1]
+    add x<fold_odd>, x<fold_odd>, x<fold_even>, lsr #29
+    and x<fold_chunk>, x<fold_even>, #0x1fffffff
+    bfi x<fold_chunk>, x<fold_odd>, #32, #29
+    lsr x<fold_carry>, x<fold_odd>, #29
+    str x<fold_chunk>, [sp, #88] // @slothy:writes=[scratch_word11]
+    umull v<blocked_coeff0>.2d, v<neon_left2>.2s, v<neon_right0>.s[0]
+    umlal2 v<blocked_coeff0>.2d, v<neon_shift1>.4s, v<neon_right0>.s[1]
+    umlal2 v<blocked_coeff0>.2d, v<neon_left1>.4s, v<neon_right0>.s[2]
+    umlal v<blocked_coeff0>.2d, v<neon_shift1>.2s, v<neon_right0>.s[3]
+    umlal v<blocked_coeff0>.2d, v<neon_left1>.2s, v<neon_right1>.s[0]
+    umlal2 v<blocked_coeff0>.2d, v<neon_shift0>.4s, v<neon_right1>.s[1]
+    umlal2 v<blocked_coeff0>.2d, v<neon_left0>.4s, v<neon_right1>.s[2]
+    umlal v<blocked_coeff0>.2d, v<neon_shift0>.2s, v<neon_right1>.s[3]
+    umlal v<blocked_coeff0>.2d, v<neon_left0>.2s, v<neon_right2>.s[0]
+    umlal v<blocked_coeff0>.2d, v<neon_first>.2s, v<neon_right2>.s[1]
+    umull2 v<blocked_coeff1>.2d, v<neon_left2>.4s, v<neon_right0>.s[0]
+    umlal v<blocked_coeff1>.2d, v<neon_shift2>.2s, v<neon_right0>.s[1]
+    umlal v<blocked_coeff1>.2d, v<neon_left2>.2s, v<neon_right0>.s[2]
+    umlal2 v<blocked_coeff1>.2d, v<neon_shift1>.4s, v<neon_right0>.s[3]
+    umlal2 v<blocked_coeff1>.2d, v<neon_left1>.4s, v<neon_right1>.s[0]
+    umlal v<blocked_coeff1>.2d, v<neon_shift1>.2s, v<neon_right1>.s[1]
+    umlal v<blocked_coeff1>.2d, v<neon_left1>.2s, v<neon_right1>.s[2]
+    umlal2 v<blocked_coeff1>.2d, v<neon_shift0>.4s, v<neon_right1>.s[3]
+    umlal2 v<blocked_coeff1>.2d, v<neon_left0>.4s, v<neon_right2>.s[0]
+    umlal v<blocked_coeff1>.2d, v<neon_shift0>.2s, v<neon_right2>.s[1]
+    umlal v<blocked_coeff1>.2d, v<neon_left0>.2s, v<neon_right2>.s[2]
+    umov x<fold_even>, v<blocked_coeff0>.d[0]
+    add x<fold_even>, x<fold_even>, x<fold_carry>
+    umov x<fold_odd>, v<blocked_coeff0>.d[1]
+    add x<fold_odd>, x<fold_odd>, x<fold_even>, lsr #29
+    and x<fold_chunk>, x<fold_even>, #0x1fffffff
+    bfi x<fold_chunk>, x<fold_odd>, #32, #29
+    lsr x<fold_carry>, x<fold_odd>, #29
+    str x<fold_chunk>, [sp, #96] // @slothy:writes=[scratch_word12]
+    ldr d<fold_lower_digits>, [sp, #64] // @slothy:reads=[scratch_word8]
+    umlal v<blocked_coeff1>.2d, v<fold_lower_digits>.2s, v<fold_factor>.2s
+    umov x<fold_even>, v<blocked_coeff1>.d[0]
+    add x<fold_even>, x<fold_even>, x<fold_carry>
+    umov x<fold_odd>, v<blocked_coeff1>.d[1]
+    add x<fold_odd>, x<fold_odd>, #0x1
+    add x<fold_chunk>, x<fold_even>, x<fold_odd>, lsl #29
+    add x<fold_odd>, x<fold_odd>, x<fold_even>, lsr #29
+    lsr x<fold_carry>, x<fold_odd>, #29
+    lsl x<fold_remainder>, x<fold_chunk>, #34
+    lsr x<fold_word0>, x<fold_chunk>, #30
+    umull2 v<blocked_coeff0>.2d, v<neon_left2>.4s, v<neon_right0>.s[2]
+    umlal v<blocked_coeff0>.2d, v<neon_shift2>.2s, v<neon_right0>.s[3]
+    umlal v<blocked_coeff0>.2d, v<neon_left2>.2s, v<neon_right1>.s[0]
+    umlal2 v<blocked_coeff0>.2d, v<neon_shift1>.4s, v<neon_right1>.s[1]
+    umlal2 v<blocked_coeff0>.2d, v<neon_left1>.4s, v<neon_right1>.s[2]
+    umlal v<blocked_coeff0>.2d, v<neon_shift1>.2s, v<neon_right1>.s[3]
+    umlal v<blocked_coeff0>.2d, v<neon_left1>.2s, v<neon_right2>.s[0]
+    umlal2 v<blocked_coeff0>.2d, v<neon_shift0>.4s, v<neon_right2>.s[1]
+    umlal2 v<blocked_coeff0>.2d, v<neon_left0>.4s, v<neon_right2>.s[2]
+    umull2 v<blocked_coeff1>.2d, v<neon_left2>.4s, v<neon_right1>.s[0]
+    umlal v<blocked_coeff1>.2d, v<neon_shift2>.2s, v<neon_right1>.s[1]
+    umlal v<blocked_coeff1>.2d, v<neon_left2>.2s, v<neon_right1>.s[2]
+    umlal2 v<blocked_coeff1>.2d, v<neon_shift1>.4s, v<neon_right1>.s[3]
+    umlal2 v<blocked_coeff1>.2d, v<neon_left1>.4s, v<neon_right2>.s[0]
+    umlal v<blocked_coeff1>.2d, v<neon_shift1>.2s, v<neon_right2>.s[1]
+    umlal v<blocked_coeff1>.2d, v<neon_left1>.2s, v<neon_right2>.s[2]
+    ldr d<fold_lower_digits>, [sp, #72] // @slothy:reads=[scratch_word9]
+    umlal v<blocked_coeff0>.2d, v<fold_lower_digits>.2s, v<fold_factor>.2s
+    umov x<fold_even>, v<blocked_coeff0>.d[0]
+    add x<fold_even>, x<fold_even>, x<fold_carry>
+    umov x<fold_odd>, v<blocked_coeff0>.d[1]
+    add x<fold_chunk>, x<fold_even>, x<fold_odd>, lsl #29
+    add x<fold_odd>, x<fold_odd>, x<fold_even>, lsr #29
+    lsr x<fold_carry>, x<fold_odd>, #29
+    bfi x<fold_word0>, x<fold_chunk>, #28, #36
+    lsr x<fold_word1>, x<fold_chunk>, #36
+    ldr d<fold_lower_digits>, [sp, #80] // @slothy:reads=[scratch_word10]
+    umlal v<blocked_coeff1>.2d, v<fold_lower_digits>.2s, v<fold_factor>.2s
+    umov x<fold_even>, v<blocked_coeff1>.d[0]
+    add x<fold_even>, x<fold_even>, x<fold_carry>
+    umov x<fold_odd>, v<blocked_coeff1>.d[1]
+    add x<fold_chunk>, x<fold_even>, x<fold_odd>, lsl #29
+    add x<fold_odd>, x<fold_odd>, x<fold_even>, lsr #29
+    lsr x<fold_carry>, x<fold_odd>, #29
+    bfi x<fold_word1>, x<fold_chunk>, #22, #42
+    lsr x<fold_word2>, x<fold_chunk>, #42
+    umull2 v<blocked_coeff0>.2d, v<neon_left2>.4s, v<neon_right1>.s[2]
+    umlal v<blocked_coeff0>.2d, v<neon_shift2>.2s, v<neon_right1>.s[3]
+    umlal v<blocked_coeff0>.2d, v<neon_left2>.2s, v<neon_right2>.s[0]
+    umlal2 v<blocked_coeff0>.2d, v<neon_shift1>.4s, v<neon_right2>.s[1]
+    umlal2 v<blocked_coeff0>.2d, v<neon_left1>.4s, v<neon_right2>.s[2]
+    umull2 v<blocked_coeff1>.2d, v<neon_left2>.4s, v<neon_right2>.s[0]
+    umlal v<blocked_coeff1>.2d, v<neon_shift2>.2s, v<neon_right2>.s[1]
+    umlal v<blocked_coeff1>.2d, v<neon_left2>.2s, v<neon_right2>.s[2]
+    ldr d<fold_lower_digits>, [sp, #88] // @slothy:reads=[scratch_word11]
+    umlal v<blocked_coeff0>.2d, v<fold_lower_digits>.2s, v<fold_factor>.2s
+    umov x<fold_even>, v<blocked_coeff0>.d[0]
+    add x<fold_even>, x<fold_even>, x<fold_carry>
+    umov x<fold_odd>, v<blocked_coeff0>.d[1]
+    add x<fold_chunk>, x<fold_even>, x<fold_odd>, lsl #29
+    add x<fold_odd>, x<fold_odd>, x<fold_even>, lsr #29
+    lsr x<fold_carry>, x<fold_odd>, #29
+    bfi x<fold_word2>, x<fold_chunk>, #16, #48
+    lsr x<fold_word3>, x<fold_chunk>, #48
+    ldr d<fold_lower_digits>, [sp, #96] // @slothy:reads=[scratch_word12]
+    umlal v<blocked_coeff1>.2d, v<fold_lower_digits>.2s, v<fold_factor>.2s
+    umov x<fold_even>, v<blocked_coeff1>.d[0]
+    add x<fold_even>, x<fold_even>, x<fold_carry>
+    umov x<fold_odd>, v<blocked_coeff1>.d[1]
+    add x<fold_chunk>, x<fold_even>, x<fold_odd>, lsl #29
+    add x<fold_odd>, x<fold_odd>, x<fold_even>, lsr #29
+    lsr x<fold_carry>, x<fold_odd>, #29
+    bfi x<fold_word3>, x<fold_chunk>, #10, #54
+    lsr x<fold_word4>, x<fold_chunk>, #54
+    umull2 v<blocked_coeff0>.2d, v<neon_left2>.4s, v<neon_right2>.s[2]
+    umov x<fold_even>, v<blocked_coeff0>.d[0]
+    add x<fold_even>, x<fold_even>, x<fold_carry>
+    bfi x<fold_word4>, x<fold_even>, #4, #60
+    eor x<last_multiplier>, x<fold_remainder>, #0x8000000000000000
+    asr x<last_multiplier>, x<last_multiplier>, #34
+    movz x<quotient_factor>, #633
+    mul x<correction_lo>, x<last_multiplier>, x<quotient_factor>
+    add x<fold_word4>, x<fold_word4>, x<correction_lo>, lsl #22
+    movz x4, #55408, lsl #48
+    and x4, x4, x<fold_word4>, asr #63
+    lsr x3, x<fold_word4>, #63
+    subs x<fold_word0>, x<fold_word0>, x3
+    sbcs x<fold_word1>, x<fold_word1>, xzr
+    stp x<fold_word0>, x<fold_word1>, [x0, #0] // @slothy:writes=[field_buffers]
+    sbcs x<fold_word2>, x<fold_word2>, xzr
+    sbcs x<fold_word3>, x<fold_word3>, xzr
+    stp x<fold_word2>, x<fold_word3>, [x0, #16] // @slothy:writes=[field_buffers]
+    sbc x<fold_word4>, x<fold_word4>, x4
+    str x<fold_word4>, [x0, #32] // @slothy:writes=[field_buffers]
+slothy_zone0_end:
+
+    ldp d8, d9, [sp, #0]
+    ldp d10, d11, [sp, #16]
+    ldp d12, d13, [sp, #32]
+    ldp d14, d15, [sp, #48]
+    add sp, sp, #112
+    ret
+.size fe633t2p308m1_montmul, .-fe633t2p308m1_montmul
+.section .note.GNU-stack,"",%progbits
