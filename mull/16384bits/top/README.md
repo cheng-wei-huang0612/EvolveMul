@@ -26,7 +26,7 @@ The operands are unsigned 16384-bit integers in little-endian 64-bit limbs.
 
 | Architecture | Runner | Selected assembly | Full SHA-256 |
 | --- | --- | --- | --- |
-| `cortex-a76` | [`cortex-a76/do`](cortex-a76/do) | [`__10.opt.5c064ee6875081f7.s`](cortex-a76/__10.opt.5c064ee6875081f7.s) | `5c064ee6875081f7bc6090457d32b1708ca75a98d23c9cb1c8e73eb19bf6c9a2` |
+| `cortex-a76` | [`cortex-a76/do`](cortex-a76/do) | [`__25.opt.7725f460bfa96fd6.s`](cortex-a76/__25.opt.7725f460bfa96fd6.s) | `7725f460bfa96fd64ab6c5955e3621f9501041516f930a702227e3490ceff8c3` |
 
 ## Run
 
@@ -39,6 +39,7 @@ The runner removes its temporary build directory.
 
 ```sh
 ./do
+./do --help
 CPU=1 REPS=31 CALLS=4096 ./do
 TEST_ONLY=1 CPU_FLAGS=-march=armv8-a+simd ./do
 ```
@@ -49,7 +50,31 @@ benchmark to a Linux CPU. `REPS` accepts 3–101 and defaults to 31.
 `RANDOM_CASES` changes the random case count while keeping the directed tests.
 `TEST_ONLY=1` runs the correctness and ABI checks.
 
+When `valgrind` and `valgrind/memcheck.h` are available, `./do` runs both
+Valgrind checks before the native tests and benchmark. Otherwise it reports
+`SKIP` and continues natively. Use the following commands to require Valgrind
+and run only the requested checks. Each accepts an optional assembly path.
+
+```sh
+./do --checktools
+./do --memcheck
+./do --ctgrind
+```
+
 ## Verification and benchmarks
+
+### Valgrind checks
+
+[`common/run_checktools.c`](common/run_checktools.c) checks 36 boundary pairs
+and 16 deterministic random pairs at all eight combinations of input and
+output alignment modulo 16. Both modes guard the buffer boundaries, check
+input preservation and compare the full product with the C baseline.
+
+- `--memcheck` checks that the kernel defines every output bit.
+- `--ctgrind` marks both operands secret during the assembly call. Memcheck
+  flags secret-dependent branches and memory addresses on the paths exercised.
+
+`--checktools` runs both modes. Valgrind errors return exit status 99.
 
 ### Correctness
 
@@ -75,9 +100,9 @@ The performance governor held the CPU at 2.4 GHz.
 
 | Target | Min cycles/call | Median cycles/call | p90 cycles/call | Median ns/call |
 | --- | ---: | ---: | ---: | ---: |
-| Nussbaumer NTT and weighted FFT | 49,484.373 | 49,494.883 | 49,543.444 | 20,640.512 |
-| C schoolbook | 460,252.992 | 460,267.829 | 460,283.945 | 191,880.588 |
-| Empty call | 3.062 | 3.063 | 3.063 | 1.261 |
+| Biased positive overlap with continuous final carry | 35,322.163 | 35,340.971 | 35,359.429 | 14,733.846 |
+| C schoolbook | 460,250.061 | 460,269.043 | 460,282.856 | 191,880.398 |
+| Empty call | — | 3.063 | — | 1.261 |
 
 The standalone [benchmark harness](cortex-a76/speed.c) measures each
 target over 256 deterministic input pairs after a 20,000-call warmup.
@@ -86,3 +111,16 @@ the indirect call, loop, and output stores. The harness reports empty-call
 cost separately and rejects multiplexed or zero-running samples. If opening
 the event fails, the harness labels estimates calibrated at one dependent ADD
 per cycle.
+
+<!-- BEGIN genReadme:selected-benchmark -->
+
+### Latest package benchmark
+
+Standalone hardware cycle measurements on Pi 5 Cortex-A76, CPU 1, 31 samples of 4,096 calls.
+Assembly SHA-256 `7725f460bfa96fd64ab6c5955e3621f9501041516f930a702227e3490ceff8c3`.
+
+| Min hardware cycles/call | Median hardware cycles/call | p90 hardware cycles/call | Correctness cases |
+| ---: | ---: | ---: | ---: |
+| 35,322.163 | 35,340.971 | 35,359.429 | 87,028 |
+
+<!-- END genReadme:selected-benchmark -->

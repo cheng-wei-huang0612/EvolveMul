@@ -1,4 +1,4 @@
-# Unsigned 16384-bit multiplication on Raspberry Pi 5
+# mul16384
 
 ## ABI
 
@@ -22,15 +22,27 @@ The operands are unsigned 16384-bit integers in little-endian 64-bit limbs.
 - `out` receives all 512 limbs of the full 32768-bit unsigned product.
   Both inputs and AAPCS64 callee-saved state are preserved.
 
-## Fastest measured assembly
+## Selected assembly
+
+[Standalone package](top/README.md)
 
 | CPU | Archived assembly | Hardware cycles/call |
 | --- | --- | ---: |
-| Cortex-A76 | [`__10.opt.5c064ee6875081f7.s`](opt/__10.opt.5c064ee6875081f7.s) | **49,494.883** |
+| Cortex-A76 | [`__25.opt.7725f460bfa96fd6.s`](opt/__25.opt.7725f460bfa96fd6.s) | **35,340.971** |
+
+The biased overlap feeds the second middle band directly into the final carry.
+
+The standalone package passed 87,028 reference cases
+and both ABI checks on Pi 5 and in ARM64 Docker.
+
+The optimized archive SHA-256 is `7725f460bfa96fd64ab6c5955e3621f9501041516f930a702227e3490ceff8c3`.
+The [symbolic source](sym/__25.sym.s) has SHA-256
+`ccb0ea170af0cd3f666c1e56e17fd5a740054edf8341c7b3cb2a6e3df07af46a`.
 
 ## Archived assembly cycle counts
 
-Hardware columns report independent-call medians or matched measurements.
+The selected row reports the standalone measurement. Other rows report
+independent-call medians or matched measurements.
 
 | Archived assembly | Cortex-A76 hardware cycles/call |
 | --- | ---: |
@@ -45,3 +57,22 @@ Hardware columns report independent-call medians or matched measurements.
 | [`__8.opt.0c0b8095b0d3f4d7.s`](opt/__8.opt.0c0b8095b0d3f4d7.s) | 58,049.507 |
 | [`__9.opt.aad0b811cef8e598.s`](opt/__9.opt.aad0b811cef8e598.s) | 54,537.904 |
 | [`__10.opt.5c064ee6875081f7.s`](opt/__10.opt.5c064ee6875081f7.s) | 49,494.883 |
+| [`__11.opt.6aec8e730e51f330.s`](opt/__11.opt.6aec8e730e51f330.s) | 47,375.771 |
+| [`__12.opt.62862715a0f847c0.s`](opt/__12.opt.62862715a0f847c0.s) | 43,640.043 |
+| [`__13.opt.59fd0006df8640cb.s`](opt/__13.opt.59fd0006df8640cb.s) | 43,277.691 |
+| [`__14.opt.2531dcf939acc232.s`](opt/__14.opt.2531dcf939acc232.s) | 43,153.231 |
+| [`__15.opt.51f8cd80940cffd2.s`](opt/__15.opt.51f8cd80940cffd2.s) | 43,174.256 |
+| [`__16.opt.ae2cd923101fa892.s`](opt/__16.opt.ae2cd923101fa892.s) | 42,779.662 |
+| [`__17.opt.ca5adc6df429d641.s`](opt/__17.opt.ca5adc6df429d641.s) | 41,005.898 |
+| [`__18.opt.fe3af2a89a714a6e.s`](opt/__18.opt.fe3af2a89a714a6e.s) | 40,296.354 |
+| [`__19.opt.ab16e88d20df08a7.s`](opt/__19.opt.ab16e88d20df08a7.s) | 39,810.979 |
+| [`__20.opt.873d337524a39182.s`](opt/__20.opt.873d337524a39182.s) | 39,672.264 |
+| [`__21.opt.0216fe518a0d2755.s`](opt/__21.opt.0216fe518a0d2755.s) | 39,106.990 |
+| [`__22.opt.e4ac04bd891c7691.s`](opt/__22.opt.e4ac04bd891c7691.s) | 38,630.559 |
+| [`__23.opt.ddee059560af2f1e.s`](opt/__23.opt.ddee059560af2f1e.s) | 38,349.630 |
+| [`__24.opt.5acc9f60ce0757a6.s`](opt/__24.opt.5acc9f60ce0757a6.s) | 38,147.515 |
+| [`__25.opt.7725f460bfa96fd6.s`](opt/__25.opt.7725f460bfa96fd6.s) | 35,340.971 |
+
+The `__12` through `__14` rows record runs with the original Pi 5
+linker mapping. Their embedded raw helpers landed in `.rodata`.
+The executable-section correction begins with `__15`.
