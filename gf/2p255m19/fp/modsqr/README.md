@@ -24,13 +24,23 @@ Work modulo $p=2^{255} - 19$. A field element uses 4 little-endian 64-bit limbs.
 - The function writes the full output buffer. Input-only buffers and AAPCS64
   callee-saved state are preserved.
 
+## Selected assembly
+
+[Standalone package](top/README.md)
+
+| CPU | Archived assembly | Hardware cycles/call |
+| --- | --- | ---: |
+| Cortex-A76 | [`__6.opt.5da45cd9e5bcb0c4.s`](opt/__6.opt.5da45cd9e5bcb0c4.s) | **66.962** |
+
 ## Archived assembly cycle counts
 
 | Archived assembly | Cortex-A76 hardware cycles/call |
 | --- | ---: |
-| [`__0.opt.d5aefbff15478cc3.s`](opt/__0.opt.d5aefbff15478cc3.s) | 107.021 |
-| [`__1.opt.f40576646c3c307b.s`](opt/__1.opt.f40576646c3c307b.s) | 90.715 |
-| [`__2.opt.5f01895f065d6372.s`](opt/__2.opt.5f01895f065d6372.s) | 96.764 |
-| [`__3.opt.cd02de28f8ae3e72.s`](opt/__3.opt.cd02de28f8ae3e72.s) | 85.278 |
-| [`__4.opt.abba1810fddc0f61.s`](opt/__4.opt.abba1810fddc0f61.s) | 82.768 |
-| [`__4.opt.ded48abfdd81bc8f.s`](opt/__4.opt.ded48abfdd81bc8f.s) (selected) | 76.900 |
+| [`__0.opt.d5aefbff15478cc3.s`](opt/__0.opt.d5aefbff15478cc3.s) | 107.296 |
+| [`__1.opt.f40576646c3c307b.s`](opt/__1.opt.f40576646c3c307b.s) | 90.692 |
+| [`__2.opt.5f01895f065d6372.s`](opt/__2.opt.5f01895f065d6372.s) | 96.316 |
+| [`__3.opt.cd02de28f8ae3e72.s`](opt/__3.opt.cd02de28f8ae3e72.s) | 85.274 |
+| [`__4.opt.abba1810fddc0f61.s`](opt/__4.opt.abba1810fddc0f61.s) | 82.798 |
+| [`__4.opt.ded48abfdd81bc8f.s`](opt/__4.opt.ded48abfdd81bc8f.s) | 76.622 |
+| [`__5.opt.aa83e41afb177643.s`](opt/__5.opt.aa83e41afb177643.s) | 70.544 |
+| [`__6.opt.5da45cd9e5bcb0c4.s`](opt/__6.opt.5da45cd9e5bcb0c4.s) | 66.962 |

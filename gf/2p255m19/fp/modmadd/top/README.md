@@ -32,7 +32,7 @@ Work modulo $p=2^{255} - 19$. A field element uses 4 little-endian 64-bit limbs.
 
 | Architecture | Runner | Selected assembly | Full SHA-256 |
 | --- | --- | --- | --- |
-| `cortex-a76` | [`cortex-a76/do`](cortex-a76/do) | [`__6.opt.c693de7d3b895561.s`](cortex-a76/__6.opt.c693de7d3b895561.s) | `c693de7d3b8955614f822f48ed8a6bf8cfa44915d129a6884b97e86fbcfe2dd6` |
+| `cortex-a76` | [`cortex-a76/do`](cortex-a76/do) | [`__9.opt.c48f9d5e2804ce19.s`](cortex-a76/__9.opt.c48f9d5e2804ce19.s) | `c48f9d5e2804ce199e3f74d282d27e45f60d5e73ef54a174cfe7565cc4f57cb0` |
 
 ## Run
 
@@ -48,6 +48,18 @@ compiler and assembler, Linux development headers, a POSIX shell, and `sha256sum
 `CC` and `CPU_FLAGS` override the compiler and target flags. An optional assembly
 path selects an archive with the same ABI.
 
+When Valgrind and `valgrind/memcheck.h` are available, `./do` runs both
+Valgrind checks before the native tests. Otherwise it reports `SKIP` and
+continues natively. The following commands require Valgrind and skip the
+native tests and benchmark. Each accepts an optional assembly
+file with the same ABI. Relative paths start in this directory.
+
+```sh
+./do --checktools
+./do --memcheck
+./do --ctgrind
+```
+
 ## Verification and benchmarks
 
 The runner prints the archive digest and checks the assembly against an
@@ -59,15 +71,34 @@ Pi 5 timings use pinned, unscaled user-mode hardware cycles from `perf_event_ope
 and include call and loop overhead. If the hardware counter cannot open, the
 runner labels its dependent-ADD cycle estimates separately.
 
+### Valgrind checks
+
+[`common/run_checktools.c`](common/run_checktools.c) makes 25,104 calls per mode
+using boundary values and deterministic random inputs.
+It tests all 15 ways the three inputs and output can share buffers.
+Each distinct buffer starts at offset 0 or 8 modulo 16. Both modes test all
+combinations of these offsets, guard buffer boundaries, verify that input-only
+buffers are unchanged and compare the full result.
+The reference uses modular doubling and addition to compute the canonical
+result independently of the assembly.
+
+- `--memcheck` checks that every output bit is defined. A disjoint output
+  starts undefined. An in-place output retains its input value.
+- `--ctgrind` marks all three field inputs as secret during the assembly
+  call. Memcheck flags secret-dependent branches and memory addresses on
+  the paths exercised.
+
+`--checktools` runs both modes. Valgrind errors return exit status 99.
+
 <!-- BEGIN genReadme:selected-benchmark -->
 
 ### Latest package benchmark
 
 Standalone hardware cycle measurements on Pi 5 Cortex-A76, CPU 1, 31 samples of 200,000 calls.
-Assembly SHA-256 `c693de7d3b8955614f822f48ed8a6bf8cfa44915d129a6884b97e86fbcfe2dd6`.
+Assembly SHA-256 `c48f9d5e2804ce199e3f74d282d27e45f60d5e73ef54a174cfe7565cc4f57cb0`.
 
 | Min hardware cycles/call | Median hardware cycles/call | p90 hardware cycles/call | Correctness cases |
 | ---: | ---: | ---: | ---: |
-| 102.795 | 103.395 | 103.662 | 282,646 |
+| 81.302 | 81.757 | 81.930 | 282,646 |
 
 <!-- END genReadme:selected-benchmark -->
