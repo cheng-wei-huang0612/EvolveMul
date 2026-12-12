@@ -33,5 +33,6 @@ the executed paths and does not prove constant-time behavior for every input.
 - [`3t2p324m1`](3t2p324m1/README.md)
 - [`593t2p474m1`](593t2p474m1/README.md)
 - [`633t2p308m1`](633t2p308m1/README.md)
+- [`77t2p566m1`](77t2p566m1/README.md)
 
 <!-- END genReadme:aggregate-children -->

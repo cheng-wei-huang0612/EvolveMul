@@ -1,0 +1,713 @@
+// @id: gf_sat64_77t2p566m1_fp_montmul__2
+// @tags: sat64, fp, montmul, ucano-ucano, fixed-scratch, neon, fmov-pack
+// @parent: gf_sat64_77t2p566m1_fp_montmul__1
+// @sat64-recipe: neon-resident-parity
+// @note: Full Comba product and sparse Montgomery reduction.
+// @sat64-frame: 208
+// @sat64-save-d8-d15: yes
+// @region-live-gprs: x3, x4
+
+// ABI: x0 = out, x1 = a, x2 = b. Each buffer holds 9 little-endian words.
+// Coefficients are canonical modulo 77*2^566-1.
+// R is 2^576. Buffers may have identical starts or be disjoint.
+
+.text
+.p2align 4
+.global fe77t2p566m1_montmul
+.type fe77t2p566m1_montmul, %function
+fe77t2p566m1_montmul:
+    sub sp, sp, #208
+    stp d8, d9, [sp, #0]
+    stp d10, d11, [sp, #16]
+    stp d12, d13, [sp, #32]
+    stp d14, d15, [sp, #48]
+
+// Form the full product with paired radix-2^29 AdvSIMD columns.
+slothy_zone0_begin:
+    movi v<poly_zero>.16b, #0
+    movi v<par_a_mask>.16b, #255
+    ushr v<par_a_mask>.4s, v<par_a_mask>.4s, #3
+    ldr q<par_a_raw0>, [x1, #0] // @slothy:reads=[field_buffers]
+    ext v<upper_data>.16b, v<par_a_raw0>.16b, v<par_a_raw0>.16b, #7
+    ushr v<upper_data>.2d, v<upper_data>.2d, #2
+    zip1 v<digits>.2d, v<par_a_raw0>.2d, v<upper_data>.2d
+    ushr v<odd_digits>.2d, v<digits>.2d, #29
+    trn1 v<digits>.4s, v<digits>.4s, v<odd_digits>.4s
+    and v<par_a0>.16b, v<digits>.16b, v<par_a_mask>.16b
+    ldr q<par_a_raw1>, [x1, #16] // @slothy:reads=[field_buffers]
+    ext v<group_data>.16b, v<par_a_raw0>.16b, v<par_a_raw1>.16b, #14
+    ext v<upper_data>.16b, v<group_data>.16b, v<group_data>.16b, #7
+    ushr v<lower_data>.2d, v<group_data>.2d, #4
+    ushr v<upper_data>.2d, v<upper_data>.2d, #6
+    zip1 v<digits>.2d, v<lower_data>.2d, v<upper_data>.2d
+    ushr v<odd_digits>.2d, v<digits>.2d, #29
+    trn1 v<digits>.4s, v<digits>.4s, v<odd_digits>.4s
+    and v<par_a1>.16b, v<digits>.16b, v<par_a_mask>.16b
+    ldr q<par_a_raw2>, [x1, #32] // @slothy:reads=[field_buffers]
+    ext v<group_data>.16b, v<par_a_raw1>.16b, v<par_a_raw2>.16b, #13
+    ext v<upper_data>.16b, v<group_data>.16b, v<group_data>.16b, #7
+    ushr v<upper_data>.2d, v<upper_data>.2d, #2
+    zip1 v<digits>.2d, v<group_data>.2d, v<upper_data>.2d
+    ushr v<odd_digits>.2d, v<digits>.2d, #29
+    trn1 v<digits>.4s, v<digits>.4s, v<odd_digits>.4s
+    and v<par_a2>.16b, v<digits>.16b, v<par_a_mask>.16b
+    ldr q<par_a_raw3>, [x1, #48] // @slothy:reads=[field_buffers]
+    ext v<group_data>.16b, v<par_a_raw2>.16b, v<par_a_raw3>.16b, #11
+    ext v<upper_data>.16b, v<group_data>.16b, v<group_data>.16b, #7
+    ushr v<lower_data>.2d, v<group_data>.2d, #4
+    ushr v<upper_data>.2d, v<upper_data>.2d, #6
+    zip1 v<digits>.2d, v<lower_data>.2d, v<upper_data>.2d
+    ushr v<odd_digits>.2d, v<digits>.2d, #29
+    trn1 v<digits>.4s, v<digits>.4s, v<odd_digits>.4s
+    and v<par_a3>.16b, v<digits>.16b, v<par_a_mask>.16b
+    ldr x<block_lo>, [x1, #64] // @slothy:reads=[field_buffers]
+    mov x<block_hi>, #0
+    fmov d<par_a_raw4>, x<block_lo>
+    ins v<par_a_raw4>.d[1], x<block_hi>
+    ext v<group_data>.16b, v<par_a_raw3>.16b, v<par_a_raw4>.16b, #10
+    ext v<upper_data>.16b, v<group_data>.16b, v<group_data>.16b, #7
+    ushr v<upper_data>.2d, v<upper_data>.2d, #2
+    zip1 v<digits>.2d, v<group_data>.2d, v<upper_data>.2d
+    ushr v<odd_digits>.2d, v<digits>.2d, #29
+    trn1 v<digits>.4s, v<digits>.4s, v<odd_digits>.4s
+    and v<par_a4>.16b, v<digits>.16b, v<par_a_mask>.16b
+    movi v<par_b_mask>.16b, #255
+    ushr v<par_b_mask>.4s, v<par_b_mask>.4s, #3
+    ldr q<par_b_raw0>, [x2, #0] // @slothy:reads=[field_buffers]
+    ext v<upper_data>.16b, v<par_b_raw0>.16b, v<par_b_raw0>.16b, #7
+    ushr v<upper_data>.2d, v<upper_data>.2d, #2
+    zip1 v<digits>.2d, v<par_b_raw0>.2d, v<upper_data>.2d
+    ushr v<odd_digits>.2d, v<digits>.2d, #29
+    trn1 v<digits>.4s, v<digits>.4s, v<odd_digits>.4s
+    and v<par_b0>.16b, v<digits>.16b, v<par_b_mask>.16b
+    ldr q<par_b_raw1>, [x2, #16] // @slothy:reads=[field_buffers]
+    ext v<group_data>.16b, v<par_b_raw0>.16b, v<par_b_raw1>.16b, #14
+    ext v<upper_data>.16b, v<group_data>.16b, v<group_data>.16b, #7
+    ushr v<lower_data>.2d, v<group_data>.2d, #4
+    ushr v<upper_data>.2d, v<upper_data>.2d, #6
+    zip1 v<digits>.2d, v<lower_data>.2d, v<upper_data>.2d
+    ushr v<odd_digits>.2d, v<digits>.2d, #29
+    trn1 v<digits>.4s, v<digits>.4s, v<odd_digits>.4s
+    and v<par_b1>.16b, v<digits>.16b, v<par_b_mask>.16b
+    ldr q<par_b_raw2>, [x2, #32] // @slothy:reads=[field_buffers]
+    ext v<group_data>.16b, v<par_b_raw1>.16b, v<par_b_raw2>.16b, #13
+    ext v<upper_data>.16b, v<group_data>.16b, v<group_data>.16b, #7
+    ushr v<upper_data>.2d, v<upper_data>.2d, #2
+    zip1 v<digits>.2d, v<group_data>.2d, v<upper_data>.2d
+    ushr v<odd_digits>.2d, v<digits>.2d, #29
+    trn1 v<digits>.4s, v<digits>.4s, v<odd_digits>.4s
+    and v<par_b2>.16b, v<digits>.16b, v<par_b_mask>.16b
+    ldr q<par_b_raw3>, [x2, #48] // @slothy:reads=[field_buffers]
+    ext v<group_data>.16b, v<par_b_raw2>.16b, v<par_b_raw3>.16b, #11
+    ext v<upper_data>.16b, v<group_data>.16b, v<group_data>.16b, #7
+    ushr v<lower_data>.2d, v<group_data>.2d, #4
+    ushr v<upper_data>.2d, v<upper_data>.2d, #6
+    zip1 v<digits>.2d, v<lower_data>.2d, v<upper_data>.2d
+    ushr v<odd_digits>.2d, v<digits>.2d, #29
+    trn1 v<digits>.4s, v<digits>.4s, v<odd_digits>.4s
+    and v<par_b3>.16b, v<digits>.16b, v<par_b_mask>.16b
+    ldr x<block_lo>, [x2, #64] // @slothy:reads=[field_buffers]
+    mov x<block_hi>, #0
+    fmov d<par_b_raw4>, x<block_lo>
+    ins v<par_b_raw4>.d[1], x<block_hi>
+    ext v<group_data>.16b, v<par_b_raw3>.16b, v<par_b_raw4>.16b, #10
+    ext v<upper_data>.16b, v<group_data>.16b, v<group_data>.16b, #7
+    ushr v<upper_data>.2d, v<upper_data>.2d, #2
+    zip1 v<digits>.2d, v<group_data>.2d, v<upper_data>.2d
+    ushr v<odd_digits>.2d, v<digits>.2d, #29
+    trn1 v<digits>.4s, v<digits>.4s, v<odd_digits>.4s
+    and v<par_b4>.16b, v<digits>.16b, v<par_b_mask>.16b
+    uzp1 v<par_even>.4s, v<par_a0>.4s, v<par_a1>.4s
+    uzp2 v<par_odd>.4s, v<par_a0>.4s, v<par_a1>.4s
+    sub v<par_delta0_0>.4s, v<par_even>.4s, v<par_odd>.4s
+    uzp1 v<par_even>.4s, v<par_a2>.4s, v<par_a3>.4s
+    uzp2 v<par_odd>.4s, v<par_a2>.4s, v<par_a3>.4s
+    sub v<par_delta0_1>.4s, v<par_even>.4s, v<par_odd>.4s
+    uzp1 v<par_even>.4s, v<par_a4>.4s, v<poly_zero>.4s
+    uzp2 v<par_odd>.4s, v<par_a4>.4s, v<poly_zero>.4s
+    sub v<par_delta0_2>.4s, v<par_even>.4s, v<par_odd>.4s
+    uzp1 v<par_even>.4s, v<par_b0>.4s, v<par_b1>.4s
+    uzp2 v<par_odd>.4s, v<par_b0>.4s, v<par_b1>.4s
+    sub v<par_delta1_0>.4s, v<par_even>.4s, v<par_odd>.4s
+    uzp1 v<par_even>.4s, v<par_b2>.4s, v<par_b3>.4s
+    uzp2 v<par_odd>.4s, v<par_b2>.4s, v<par_b3>.4s
+    sub v<par_delta1_1>.4s, v<par_even>.4s, v<par_odd>.4s
+    uzp1 v<par_even>.4s, v<par_b4>.4s, v<poly_zero>.4s
+    uzp2 v<par_odd>.4s, v<par_b4>.4s, v<poly_zero>.4s
+    sub v<par_delta1_2>.4s, v<par_even>.4s, v<par_odd>.4s
+    ext v<parity_delta_first>.16b, v<poly_zero>.16b, v<par_delta0_0>.16b, #12
+    ext v<parity_delta_shift0>.16b, v<par_delta0_0>.16b, v<par_delta0_1>.16b, #4
+    ext v<parity_delta_shift1>.16b, v<par_delta0_1>.16b, v<par_delta0_2>.16b, #4
+    ext v<parity_delta_shift2>.16b, v<par_delta0_2>.16b, v<poly_zero>.16b, #4
+    ext v<parity_rot0>.16b, v<par_b0>.16b, v<par_b0>.16b, #8
+    ext v<parity_rot1>.16b, v<par_b1>.16b, v<par_b1>.16b, #8
+    ext v<parity_rot2>.16b, v<par_b2>.16b, v<par_b2>.16b, #8
+    ext v<parity_rot3>.16b, v<par_b3>.16b, v<par_b3>.16b, #8
+    ext v<parity_rot4>.16b, v<par_b4>.16b, v<par_b4>.16b, #8
+    mov x<carry>, #0
+    smull v<par_difference>.2d, v<par_delta0_0>.2s, v<par_delta1_0>.s[0]
+    smlal v<par_difference>.2d, v<parity_delta_first>.2s, v<par_delta1_0>.s[1]
+    smull v<par_diagonal0>.2d, v<par_a0>.2s, v<par_b0>.2s
+    ext v<par_overlap>.16b, v<poly_zero>.16b, v<par_diagonal0>.16b, #8
+    add v<par_combined>.2d, v<par_diagonal0>.2d, v<par_overlap>.2d
+    zip1 v<par_correction>.2d, v<poly_zero>.2d, v<par_difference>.2d
+    sub v<par_combined>.2d, v<par_combined>.2d, v<par_correction>.2d
+    umov x<even>, v<par_combined>.d[0]
+    add x<even>, x<even>, x<carry>
+    umov x<odd>, v<par_combined>.d[1]
+    add x<odd>, x<odd>, x<even>, lsr #29
+    and x<chunk>, x<even>, #0x1fffffff
+    bfi x<chunk>, x<odd>, #29, #29
+    lsr x<carry>, x<odd>, #29
+    mov x<partial>, x<chunk>
+    smull v<par_diagonal1>.2d, v<par_a0>.2s, v<parity_rot0>.2s
+    smlal2 v<par_diagonal1>.2d, v<par_a0>.4s, v<parity_rot0>.4s
+    ext v<par_overlap>.16b, v<par_diagonal0>.16b, v<par_diagonal1>.16b, #8
+    add v<par_combined>.2d, v<par_diagonal1>.2d, v<par_overlap>.2d
+    zip2 v<par_correction>.2d, v<poly_zero>.2d, v<par_difference>.2d
+    sub v<par_combined>.2d, v<par_combined>.2d, v<par_correction>.2d
+    umov x<even>, v<par_combined>.d[0]
+    add x<even>, x<even>, x<carry>
+    umov x<odd>, v<par_combined>.d[1]
+    add x<odd>, x<odd>, x<even>, lsr #29
+    and x<chunk>, x<even>, #0x1fffffff
+    bfi x<chunk>, x<odd>, #29, #29
+    lsr x<carry>, x<odd>, #29
+    orr x<partial>, x<partial>, x<chunk>, lsl #58
+    str x<partial>, [sp, #64] // @slothy:writes=[scratch_word8]
+    lsr x<partial>, x<chunk>, #6
+    smull2 v<par_difference>.2d, v<par_delta0_0>.4s, v<par_delta1_0>.s[0]
+    smlal v<par_difference>.2d, v<parity_delta_shift0>.2s, v<par_delta1_0>.s[1]
+    smlal v<par_difference>.2d, v<par_delta0_0>.2s, v<par_delta1_0>.s[2]
+    smlal v<par_difference>.2d, v<parity_delta_first>.2s, v<par_delta1_0>.s[3]
+    smull v<par_diagonal0>.2d, v<par_a0>.2s, v<par_b1>.2s
+    smlal2 v<par_diagonal0>.2d, v<par_a0>.4s, v<par_b0>.4s
+    smlal v<par_diagonal0>.2d, v<par_a1>.2s, v<par_b0>.2s
+    ext v<par_overlap>.16b, v<par_diagonal1>.16b, v<par_diagonal0>.16b, #8
+    add v<par_combined>.2d, v<par_diagonal0>.2d, v<par_overlap>.2d
+    zip1 v<par_correction>.2d, v<poly_zero>.2d, v<par_difference>.2d
+    sub v<par_combined>.2d, v<par_combined>.2d, v<par_correction>.2d
+    umov x<even>, v<par_combined>.d[0]
+    add x<even>, x<even>, x<carry>
+    umov x<odd>, v<par_combined>.d[1]
+    add x<odd>, x<odd>, x<even>, lsr #29
+    and x<chunk>, x<even>, #0x1fffffff
+    bfi x<chunk>, x<odd>, #29, #29
+    lsr x<carry>, x<odd>, #29
+    orr x<partial>, x<partial>, x<chunk>, lsl #52
+    str x<partial>, [sp, #72] // @slothy:writes=[scratch_word9]
+    lsr x<partial>, x<chunk>, #12
+    smull v<par_diagonal1>.2d, v<par_a0>.2s, v<parity_rot1>.2s
+    smlal2 v<par_diagonal1>.2d, v<par_a0>.4s, v<parity_rot1>.4s
+    smlal v<par_diagonal1>.2d, v<par_a1>.2s, v<parity_rot0>.2s
+    smlal2 v<par_diagonal1>.2d, v<par_a1>.4s, v<parity_rot0>.4s
+    ext v<par_overlap>.16b, v<par_diagonal0>.16b, v<par_diagonal1>.16b, #8
+    add v<par_combined>.2d, v<par_diagonal1>.2d, v<par_overlap>.2d
+    zip2 v<par_correction>.2d, v<poly_zero>.2d, v<par_difference>.2d
+    sub v<par_combined>.2d, v<par_combined>.2d, v<par_correction>.2d
+    umov x<even>, v<par_combined>.d[0]
+    add x<even>, x<even>, x<carry>
+    umov x<odd>, v<par_combined>.d[1]
+    add x<odd>, x<odd>, x<even>, lsr #29
+    and x<chunk>, x<even>, #0x1fffffff
+    bfi x<chunk>, x<odd>, #29, #29
+    lsr x<carry>, x<odd>, #29
+    orr x<partial>, x<partial>, x<chunk>, lsl #46
+    str x<partial>, [sp, #80] // @slothy:writes=[scratch_word10]
+    lsr x<partial>, x<chunk>, #18
+    smull v<par_difference>.2d, v<par_delta0_1>.2s, v<par_delta1_0>.s[0]
+    smlal2 v<par_difference>.2d, v<parity_delta_shift0>.4s, v<par_delta1_0>.s[1]
+    smlal2 v<par_difference>.2d, v<par_delta0_0>.4s, v<par_delta1_0>.s[2]
+    smlal v<par_difference>.2d, v<parity_delta_shift0>.2s, v<par_delta1_0>.s[3]
+    smlal v<par_difference>.2d, v<par_delta0_0>.2s, v<par_delta1_1>.s[0]
+    smlal v<par_difference>.2d, v<parity_delta_first>.2s, v<par_delta1_1>.s[1]
+    smull v<par_diagonal0>.2d, v<par_a0>.2s, v<par_b2>.2s
+    smlal2 v<par_diagonal0>.2d, v<par_a0>.4s, v<par_b1>.4s
+    smlal v<par_diagonal0>.2d, v<par_a1>.2s, v<par_b1>.2s
+    smlal2 v<par_diagonal0>.2d, v<par_a1>.4s, v<par_b0>.4s
+    smlal v<par_diagonal0>.2d, v<par_a2>.2s, v<par_b0>.2s
+    ext v<par_overlap>.16b, v<par_diagonal1>.16b, v<par_diagonal0>.16b, #8
+    add v<par_combined>.2d, v<par_diagonal0>.2d, v<par_overlap>.2d
+    zip1 v<par_correction>.2d, v<poly_zero>.2d, v<par_difference>.2d
+    sub v<par_combined>.2d, v<par_combined>.2d, v<par_correction>.2d
+    umov x<even>, v<par_combined>.d[0]
+    add x<even>, x<even>, x<carry>
+    umov x<odd>, v<par_combined>.d[1]
+    add x<odd>, x<odd>, x<even>, lsr #29
+    and x<chunk>, x<even>, #0x1fffffff
+    bfi x<chunk>, x<odd>, #29, #29
+    lsr x<carry>, x<odd>, #29
+    orr x<partial>, x<partial>, x<chunk>, lsl #40
+    str x<partial>, [sp, #88] // @slothy:writes=[scratch_word11]
+    lsr x<partial>, x<chunk>, #24
+    smull v<par_diagonal1>.2d, v<par_a0>.2s, v<parity_rot2>.2s
+    smlal2 v<par_diagonal1>.2d, v<par_a0>.4s, v<parity_rot2>.4s
+    smlal v<par_diagonal1>.2d, v<par_a1>.2s, v<parity_rot1>.2s
+    smlal2 v<par_diagonal1>.2d, v<par_a1>.4s, v<parity_rot1>.4s
+    smlal v<par_diagonal1>.2d, v<par_a2>.2s, v<parity_rot0>.2s
+    smlal2 v<par_diagonal1>.2d, v<par_a2>.4s, v<parity_rot0>.4s
+    ext v<par_overlap>.16b, v<par_diagonal0>.16b, v<par_diagonal1>.16b, #8
+    add v<par_combined>.2d, v<par_diagonal1>.2d, v<par_overlap>.2d
+    zip2 v<par_correction>.2d, v<poly_zero>.2d, v<par_difference>.2d
+    sub v<par_combined>.2d, v<par_combined>.2d, v<par_correction>.2d
+    umov x<even>, v<par_combined>.d[0]
+    add x<even>, x<even>, x<carry>
+    umov x<odd>, v<par_combined>.d[1]
+    add x<odd>, x<odd>, x<even>, lsr #29
+    and x<chunk>, x<even>, #0x1fffffff
+    bfi x<chunk>, x<odd>, #29, #29
+    lsr x<carry>, x<odd>, #29
+    orr x<partial>, x<partial>, x<chunk>, lsl #34
+    str x<partial>, [sp, #96] // @slothy:writes=[scratch_word12]
+    lsr x<partial>, x<chunk>, #30
+    smull2 v<par_difference>.2d, v<par_delta0_1>.4s, v<par_delta1_0>.s[0]
+    smlal v<par_difference>.2d, v<parity_delta_shift1>.2s, v<par_delta1_0>.s[1]
+    smlal v<par_difference>.2d, v<par_delta0_1>.2s, v<par_delta1_0>.s[2]
+    smlal2 v<par_difference>.2d, v<parity_delta_shift0>.4s, v<par_delta1_0>.s[3]
+    smlal2 v<par_difference>.2d, v<par_delta0_0>.4s, v<par_delta1_1>.s[0]
+    smlal v<par_difference>.2d, v<parity_delta_shift0>.2s, v<par_delta1_1>.s[1]
+    smlal v<par_difference>.2d, v<par_delta0_0>.2s, v<par_delta1_1>.s[2]
+    smlal v<par_difference>.2d, v<parity_delta_first>.2s, v<par_delta1_1>.s[3]
+    smull v<par_diagonal0>.2d, v<par_a0>.2s, v<par_b3>.2s
+    smlal2 v<par_diagonal0>.2d, v<par_a0>.4s, v<par_b2>.4s
+    smlal v<par_diagonal0>.2d, v<par_a1>.2s, v<par_b2>.2s
+    smlal2 v<par_diagonal0>.2d, v<par_a1>.4s, v<par_b1>.4s
+    smlal v<par_diagonal0>.2d, v<par_a2>.2s, v<par_b1>.2s
+    smlal2 v<par_diagonal0>.2d, v<par_a2>.4s, v<par_b0>.4s
+    smlal v<par_diagonal0>.2d, v<par_a3>.2s, v<par_b0>.2s
+    ext v<par_overlap>.16b, v<par_diagonal1>.16b, v<par_diagonal0>.16b, #8
+    add v<par_combined>.2d, v<par_diagonal0>.2d, v<par_overlap>.2d
+    zip1 v<par_correction>.2d, v<poly_zero>.2d, v<par_difference>.2d
+    sub v<par_combined>.2d, v<par_combined>.2d, v<par_correction>.2d
+    umov x<even>, v<par_combined>.d[0]
+    add x<even>, x<even>, x<carry>
+    umov x<odd>, v<par_combined>.d[1]
+    add x<odd>, x<odd>, x<even>, lsr #29
+    and x<chunk>, x<even>, #0x1fffffff
+    bfi x<chunk>, x<odd>, #29, #29
+    lsr x<carry>, x<odd>, #29
+    orr x<partial>, x<partial>, x<chunk>, lsl #28
+    str x<partial>, [sp, #104] // @slothy:writes=[scratch_word13]
+    lsr x<partial>, x<chunk>, #36
+    smull v<par_diagonal1>.2d, v<par_a0>.2s, v<parity_rot3>.2s
+    smlal2 v<par_diagonal1>.2d, v<par_a0>.4s, v<parity_rot3>.4s
+    smlal v<par_diagonal1>.2d, v<par_a1>.2s, v<parity_rot2>.2s
+    smlal2 v<par_diagonal1>.2d, v<par_a1>.4s, v<parity_rot2>.4s
+    smlal v<par_diagonal1>.2d, v<par_a2>.2s, v<parity_rot1>.2s
+    smlal2 v<par_diagonal1>.2d, v<par_a2>.4s, v<parity_rot1>.4s
+    smlal v<par_diagonal1>.2d, v<par_a3>.2s, v<parity_rot0>.2s
+    smlal2 v<par_diagonal1>.2d, v<par_a3>.4s, v<parity_rot0>.4s
+    ext v<par_overlap>.16b, v<par_diagonal0>.16b, v<par_diagonal1>.16b, #8
+    add v<par_combined>.2d, v<par_diagonal1>.2d, v<par_overlap>.2d
+    zip2 v<par_correction>.2d, v<poly_zero>.2d, v<par_difference>.2d
+    sub v<par_combined>.2d, v<par_combined>.2d, v<par_correction>.2d
+    umov x<even>, v<par_combined>.d[0]
+    add x<even>, x<even>, x<carry>
+    umov x<odd>, v<par_combined>.d[1]
+    add x<odd>, x<odd>, x<even>, lsr #29
+    and x<chunk>, x<even>, #0x1fffffff
+    bfi x<chunk>, x<odd>, #29, #29
+    lsr x<carry>, x<odd>, #29
+    orr x<partial>, x<partial>, x<chunk>, lsl #22
+    str x<partial>, [sp, #112] // @slothy:writes=[scratch_word14]
+    lsr x<partial>, x<chunk>, #42
+    smull v<par_difference>.2d, v<par_delta0_2>.2s, v<par_delta1_0>.s[0]
+    smlal2 v<par_difference>.2d, v<parity_delta_shift1>.4s, v<par_delta1_0>.s[1]
+    smlal2 v<par_difference>.2d, v<par_delta0_1>.4s, v<par_delta1_0>.s[2]
+    smlal v<par_difference>.2d, v<parity_delta_shift1>.2s, v<par_delta1_0>.s[3]
+    smlal v<par_difference>.2d, v<par_delta0_1>.2s, v<par_delta1_1>.s[0]
+    smlal2 v<par_difference>.2d, v<parity_delta_shift0>.4s, v<par_delta1_1>.s[1]
+    smlal2 v<par_difference>.2d, v<par_delta0_0>.4s, v<par_delta1_1>.s[2]
+    smlal v<par_difference>.2d, v<parity_delta_shift0>.2s, v<par_delta1_1>.s[3]
+    smlal v<par_difference>.2d, v<par_delta0_0>.2s, v<par_delta1_2>.s[0]
+    smlal v<par_difference>.2d, v<parity_delta_first>.2s, v<par_delta1_2>.s[1]
+    smull v<par_diagonal0>.2d, v<par_a0>.2s, v<par_b4>.2s
+    smlal2 v<par_diagonal0>.2d, v<par_a0>.4s, v<par_b3>.4s
+    smlal v<par_diagonal0>.2d, v<par_a1>.2s, v<par_b3>.2s
+    smlal2 v<par_diagonal0>.2d, v<par_a1>.4s, v<par_b2>.4s
+    smlal v<par_diagonal0>.2d, v<par_a2>.2s, v<par_b2>.2s
+    smlal2 v<par_diagonal0>.2d, v<par_a2>.4s, v<par_b1>.4s
+    smlal v<par_diagonal0>.2d, v<par_a3>.2s, v<par_b1>.2s
+    smlal2 v<par_diagonal0>.2d, v<par_a3>.4s, v<par_b0>.4s
+    smlal v<par_diagonal0>.2d, v<par_a4>.2s, v<par_b0>.2s
+    ext v<par_overlap>.16b, v<par_diagonal1>.16b, v<par_diagonal0>.16b, #8
+    add v<par_combined>.2d, v<par_diagonal0>.2d, v<par_overlap>.2d
+    zip1 v<par_correction>.2d, v<poly_zero>.2d, v<par_difference>.2d
+    sub v<par_combined>.2d, v<par_combined>.2d, v<par_correction>.2d
+    umov x<even>, v<par_combined>.d[0]
+    add x<even>, x<even>, x<carry>
+    umov x<odd>, v<par_combined>.d[1]
+    add x<odd>, x<odd>, x<even>, lsr #29
+    and x<chunk>, x<even>, #0x1fffffff
+    bfi x<chunk>, x<odd>, #29, #29
+    lsr x<carry>, x<odd>, #29
+    orr x<partial>, x<partial>, x<chunk>, lsl #16
+    str x<partial>, [sp, #120] // @slothy:writes=[scratch_word15]
+    lsr x<partial>, x<chunk>, #48
+    smull v<par_diagonal1>.2d, v<par_a0>.2s, v<parity_rot4>.2s
+    smlal2 v<par_diagonal1>.2d, v<par_a0>.4s, v<parity_rot4>.4s
+    smlal v<par_diagonal1>.2d, v<par_a1>.2s, v<parity_rot3>.2s
+    smlal2 v<par_diagonal1>.2d, v<par_a1>.4s, v<parity_rot3>.4s
+    smlal v<par_diagonal1>.2d, v<par_a2>.2s, v<parity_rot2>.2s
+    smlal2 v<par_diagonal1>.2d, v<par_a2>.4s, v<parity_rot2>.4s
+    smlal v<par_diagonal1>.2d, v<par_a3>.2s, v<parity_rot1>.2s
+    smlal2 v<par_diagonal1>.2d, v<par_a3>.4s, v<parity_rot1>.4s
+    smlal v<par_diagonal1>.2d, v<par_a4>.2s, v<parity_rot0>.2s
+    smlal2 v<par_diagonal1>.2d, v<par_a4>.4s, v<parity_rot0>.4s
+    ext v<par_overlap>.16b, v<par_diagonal0>.16b, v<par_diagonal1>.16b, #8
+    add v<par_combined>.2d, v<par_diagonal1>.2d, v<par_overlap>.2d
+    zip2 v<par_correction>.2d, v<poly_zero>.2d, v<par_difference>.2d
+    sub v<par_combined>.2d, v<par_combined>.2d, v<par_correction>.2d
+    umov x<even>, v<par_combined>.d[0]
+    add x<even>, x<even>, x<carry>
+    umov x<odd>, v<par_combined>.d[1]
+    add x<odd>, x<odd>, x<even>, lsr #29
+    and x<chunk>, x<even>, #0x1fffffff
+    bfi x<chunk>, x<odd>, #29, #29
+    lsr x<carry>, x<odd>, #29
+    orr x<partial>, x<partial>, x<chunk>, lsl #10
+    str x<partial>, [sp, #128] // @slothy:writes=[scratch_word16]
+    lsr x<partial>, x<chunk>, #54
+    smull v<par_difference>.2d, v<parity_delta_shift2>.2s, v<par_delta1_0>.s[1]
+    smlal v<par_difference>.2d, v<par_delta0_2>.2s, v<par_delta1_0>.s[2]
+    smlal2 v<par_difference>.2d, v<parity_delta_shift1>.4s, v<par_delta1_0>.s[3]
+    smlal2 v<par_difference>.2d, v<par_delta0_1>.4s, v<par_delta1_1>.s[0]
+    smlal v<par_difference>.2d, v<parity_delta_shift1>.2s, v<par_delta1_1>.s[1]
+    smlal v<par_difference>.2d, v<par_delta0_1>.2s, v<par_delta1_1>.s[2]
+    smlal2 v<par_difference>.2d, v<parity_delta_shift0>.4s, v<par_delta1_1>.s[3]
+    smlal2 v<par_difference>.2d, v<par_delta0_0>.4s, v<par_delta1_2>.s[0]
+    smlal v<par_difference>.2d, v<parity_delta_shift0>.2s, v<par_delta1_2>.s[1]
+    smull2 v<par_diagonal0>.2d, v<par_a0>.4s, v<par_b4>.4s
+    smlal v<par_diagonal0>.2d, v<par_a1>.2s, v<par_b4>.2s
+    smlal2 v<par_diagonal0>.2d, v<par_a1>.4s, v<par_b3>.4s
+    smlal v<par_diagonal0>.2d, v<par_a2>.2s, v<par_b3>.2s
+    smlal2 v<par_diagonal0>.2d, v<par_a2>.4s, v<par_b2>.4s
+    smlal v<par_diagonal0>.2d, v<par_a3>.2s, v<par_b2>.2s
+    smlal2 v<par_diagonal0>.2d, v<par_a3>.4s, v<par_b1>.4s
+    smlal v<par_diagonal0>.2d, v<par_a4>.2s, v<par_b1>.2s
+    smlal2 v<par_diagonal0>.2d, v<par_a4>.4s, v<par_b0>.4s
+    ext v<par_overlap>.16b, v<par_diagonal1>.16b, v<par_diagonal0>.16b, #8
+    add v<par_combined>.2d, v<par_diagonal0>.2d, v<par_overlap>.2d
+    zip1 v<par_correction>.2d, v<poly_zero>.2d, v<par_difference>.2d
+    sub v<par_combined>.2d, v<par_combined>.2d, v<par_correction>.2d
+    umov x<even>, v<par_combined>.d[0]
+    add x<even>, x<even>, x<carry>
+    umov x<odd>, v<par_combined>.d[1]
+    add x<odd>, x<odd>, x<even>, lsr #29
+    and x<chunk>, x<even>, #0x1fffffff
+    bfi x<chunk>, x<odd>, #29, #29
+    lsr x<carry>, x<odd>, #29
+    orr x<partial>, x<partial>, x<chunk>, lsl #4
+    smull v<par_diagonal1>.2d, v<par_a1>.2s, v<parity_rot4>.2s
+    smlal2 v<par_diagonal1>.2d, v<par_a1>.4s, v<parity_rot4>.4s
+    smlal v<par_diagonal1>.2d, v<par_a2>.2s, v<parity_rot3>.2s
+    smlal2 v<par_diagonal1>.2d, v<par_a2>.4s, v<parity_rot3>.4s
+    smlal v<par_diagonal1>.2d, v<par_a3>.2s, v<parity_rot2>.2s
+    smlal2 v<par_diagonal1>.2d, v<par_a3>.4s, v<parity_rot2>.4s
+    smlal v<par_diagonal1>.2d, v<par_a4>.2s, v<parity_rot1>.2s
+    smlal2 v<par_diagonal1>.2d, v<par_a4>.4s, v<parity_rot1>.4s
+    ext v<par_overlap>.16b, v<par_diagonal0>.16b, v<par_diagonal1>.16b, #8
+    add v<par_combined>.2d, v<par_diagonal1>.2d, v<par_overlap>.2d
+    zip2 v<par_correction>.2d, v<poly_zero>.2d, v<par_difference>.2d
+    sub v<par_combined>.2d, v<par_combined>.2d, v<par_correction>.2d
+    umov x<even>, v<par_combined>.d[0]
+    add x<even>, x<even>, x<carry>
+    umov x<odd>, v<par_combined>.d[1]
+    add x<odd>, x<odd>, x<even>, lsr #29
+    and x<chunk>, x<even>, #0x1fffffff
+    bfi x<chunk>, x<odd>, #29, #29
+    lsr x<carry>, x<odd>, #29
+    orr x<partial>, x<partial>, x<chunk>, lsl #62
+    str x<partial>, [sp, #136] // @slothy:writes=[scratch_word17]
+    lsr x<partial>, x<chunk>, #2
+    smull v<par_difference>.2d, v<parity_delta_shift2>.2s, v<par_delta1_0>.s[3]
+    smlal v<par_difference>.2d, v<par_delta0_2>.2s, v<par_delta1_1>.s[0]
+    smlal2 v<par_difference>.2d, v<parity_delta_shift1>.4s, v<par_delta1_1>.s[1]
+    smlal2 v<par_difference>.2d, v<par_delta0_1>.4s, v<par_delta1_1>.s[2]
+    smlal v<par_difference>.2d, v<parity_delta_shift1>.2s, v<par_delta1_1>.s[3]
+    smlal v<par_difference>.2d, v<par_delta0_1>.2s, v<par_delta1_2>.s[0]
+    smlal2 v<par_difference>.2d, v<parity_delta_shift0>.4s, v<par_delta1_2>.s[1]
+    smull2 v<par_diagonal0>.2d, v<par_a1>.4s, v<par_b4>.4s
+    smlal v<par_diagonal0>.2d, v<par_a2>.2s, v<par_b4>.2s
+    smlal2 v<par_diagonal0>.2d, v<par_a2>.4s, v<par_b3>.4s
+    smlal v<par_diagonal0>.2d, v<par_a3>.2s, v<par_b3>.2s
+    smlal2 v<par_diagonal0>.2d, v<par_a3>.4s, v<par_b2>.4s
+    smlal v<par_diagonal0>.2d, v<par_a4>.2s, v<par_b2>.2s
+    smlal2 v<par_diagonal0>.2d, v<par_a4>.4s, v<par_b1>.4s
+    ext v<par_overlap>.16b, v<par_diagonal1>.16b, v<par_diagonal0>.16b, #8
+    add v<par_combined>.2d, v<par_diagonal0>.2d, v<par_overlap>.2d
+    zip1 v<par_correction>.2d, v<poly_zero>.2d, v<par_difference>.2d
+    sub v<par_combined>.2d, v<par_combined>.2d, v<par_correction>.2d
+    umov x<even>, v<par_combined>.d[0]
+    add x<even>, x<even>, x<carry>
+    umov x<odd>, v<par_combined>.d[1]
+    add x<odd>, x<odd>, x<even>, lsr #29
+    and x<chunk>, x<even>, #0x1fffffff
+    bfi x<chunk>, x<odd>, #29, #29
+    lsr x<carry>, x<odd>, #29
+    orr x<partial>, x<partial>, x<chunk>, lsl #56
+    str x<partial>, [sp, #144] // @slothy:writes=[scratch_word18]
+    lsr x<partial>, x<chunk>, #8
+    smull v<par_diagonal1>.2d, v<par_a2>.2s, v<parity_rot4>.2s
+    smlal2 v<par_diagonal1>.2d, v<par_a2>.4s, v<parity_rot4>.4s
+    smlal v<par_diagonal1>.2d, v<par_a3>.2s, v<parity_rot3>.2s
+    smlal2 v<par_diagonal1>.2d, v<par_a3>.4s, v<parity_rot3>.4s
+    smlal v<par_diagonal1>.2d, v<par_a4>.2s, v<parity_rot2>.2s
+    smlal2 v<par_diagonal1>.2d, v<par_a4>.4s, v<parity_rot2>.4s
+    ext v<par_overlap>.16b, v<par_diagonal0>.16b, v<par_diagonal1>.16b, #8
+    add v<par_combined>.2d, v<par_diagonal1>.2d, v<par_overlap>.2d
+    zip2 v<par_correction>.2d, v<poly_zero>.2d, v<par_difference>.2d
+    sub v<par_combined>.2d, v<par_combined>.2d, v<par_correction>.2d
+    umov x<even>, v<par_combined>.d[0]
+    add x<even>, x<even>, x<carry>
+    umov x<odd>, v<par_combined>.d[1]
+    add x<odd>, x<odd>, x<even>, lsr #29
+    and x<chunk>, x<even>, #0x1fffffff
+    bfi x<chunk>, x<odd>, #29, #29
+    lsr x<carry>, x<odd>, #29
+    orr x<partial>, x<partial>, x<chunk>, lsl #50
+    str x<partial>, [sp, #152] // @slothy:writes=[scratch_word19]
+    lsr x<partial>, x<chunk>, #14
+    smull v<par_difference>.2d, v<parity_delta_shift2>.2s, v<par_delta1_1>.s[1]
+    smlal v<par_difference>.2d, v<par_delta0_2>.2s, v<par_delta1_1>.s[2]
+    smlal2 v<par_difference>.2d, v<parity_delta_shift1>.4s, v<par_delta1_1>.s[3]
+    smlal2 v<par_difference>.2d, v<par_delta0_1>.4s, v<par_delta1_2>.s[0]
+    smlal v<par_difference>.2d, v<parity_delta_shift1>.2s, v<par_delta1_2>.s[1]
+    smull2 v<par_diagonal0>.2d, v<par_a2>.4s, v<par_b4>.4s
+    smlal v<par_diagonal0>.2d, v<par_a3>.2s, v<par_b4>.2s
+    smlal2 v<par_diagonal0>.2d, v<par_a3>.4s, v<par_b3>.4s
+    smlal v<par_diagonal0>.2d, v<par_a4>.2s, v<par_b3>.2s
+    smlal2 v<par_diagonal0>.2d, v<par_a4>.4s, v<par_b2>.4s
+    ext v<par_overlap>.16b, v<par_diagonal1>.16b, v<par_diagonal0>.16b, #8
+    add v<par_combined>.2d, v<par_diagonal0>.2d, v<par_overlap>.2d
+    zip1 v<par_correction>.2d, v<poly_zero>.2d, v<par_difference>.2d
+    sub v<par_combined>.2d, v<par_combined>.2d, v<par_correction>.2d
+    umov x<even>, v<par_combined>.d[0]
+    add x<even>, x<even>, x<carry>
+    umov x<odd>, v<par_combined>.d[1]
+    add x<odd>, x<odd>, x<even>, lsr #29
+    and x<chunk>, x<even>, #0x1fffffff
+    bfi x<chunk>, x<odd>, #29, #29
+    lsr x<carry>, x<odd>, #29
+    orr x<partial>, x<partial>, x<chunk>, lsl #44
+    str x<partial>, [sp, #160] // @slothy:writes=[scratch_word20]
+    lsr x<partial>, x<chunk>, #20
+    smull v<par_diagonal1>.2d, v<par_a3>.2s, v<parity_rot4>.2s
+    smlal2 v<par_diagonal1>.2d, v<par_a3>.4s, v<parity_rot4>.4s
+    smlal v<par_diagonal1>.2d, v<par_a4>.2s, v<parity_rot3>.2s
+    smlal2 v<par_diagonal1>.2d, v<par_a4>.4s, v<parity_rot3>.4s
+    ext v<par_overlap>.16b, v<par_diagonal0>.16b, v<par_diagonal1>.16b, #8
+    add v<par_combined>.2d, v<par_diagonal1>.2d, v<par_overlap>.2d
+    zip2 v<par_correction>.2d, v<poly_zero>.2d, v<par_difference>.2d
+    sub v<par_combined>.2d, v<par_combined>.2d, v<par_correction>.2d
+    umov x<even>, v<par_combined>.d[0]
+    add x<even>, x<even>, x<carry>
+    umov x<odd>, v<par_combined>.d[1]
+    add x<odd>, x<odd>, x<even>, lsr #29
+    and x<chunk>, x<even>, #0x1fffffff
+    bfi x<chunk>, x<odd>, #29, #29
+    lsr x<carry>, x<odd>, #29
+    orr x<partial>, x<partial>, x<chunk>, lsl #38
+    str x<partial>, [sp, #168] // @slothy:writes=[scratch_word21]
+    lsr x<partial>, x<chunk>, #26
+    smull v<par_difference>.2d, v<parity_delta_shift2>.2s, v<par_delta1_1>.s[3]
+    smlal v<par_difference>.2d, v<par_delta0_2>.2s, v<par_delta1_2>.s[0]
+    smlal2 v<par_difference>.2d, v<parity_delta_shift1>.4s, v<par_delta1_2>.s[1]
+    smull2 v<par_diagonal0>.2d, v<par_a3>.4s, v<par_b4>.4s
+    smlal v<par_diagonal0>.2d, v<par_a4>.2s, v<par_b4>.2s
+    smlal2 v<par_diagonal0>.2d, v<par_a4>.4s, v<par_b3>.4s
+    ext v<par_overlap>.16b, v<par_diagonal1>.16b, v<par_diagonal0>.16b, #8
+    add v<par_combined>.2d, v<par_diagonal0>.2d, v<par_overlap>.2d
+    zip1 v<par_correction>.2d, v<poly_zero>.2d, v<par_difference>.2d
+    sub v<par_combined>.2d, v<par_combined>.2d, v<par_correction>.2d
+    umov x<even>, v<par_combined>.d[0]
+    add x<even>, x<even>, x<carry>
+    umov x<odd>, v<par_combined>.d[1]
+    add x<odd>, x<odd>, x<even>, lsr #29
+    and x<chunk>, x<even>, #0x1fffffff
+    bfi x<chunk>, x<odd>, #29, #29
+    lsr x<carry>, x<odd>, #29
+    orr x<partial>, x<partial>, x<chunk>, lsl #32
+    str x<partial>, [sp, #176] // @slothy:writes=[scratch_word22]
+    lsr x<partial>, x<chunk>, #32
+    smull v<par_diagonal1>.2d, v<par_a4>.2s, v<parity_rot4>.2s
+    smlal2 v<par_diagonal1>.2d, v<par_a4>.4s, v<parity_rot4>.4s
+    ext v<par_overlap>.16b, v<par_diagonal0>.16b, v<par_diagonal1>.16b, #8
+    add v<par_combined>.2d, v<par_diagonal1>.2d, v<par_overlap>.2d
+    zip2 v<par_correction>.2d, v<poly_zero>.2d, v<par_difference>.2d
+    sub v<par_combined>.2d, v<par_combined>.2d, v<par_correction>.2d
+    umov x<even>, v<par_combined>.d[0]
+    add x<even>, x<even>, x<carry>
+    umov x<odd>, v<par_combined>.d[1]
+    add x<odd>, x<odd>, x<even>, lsr #29
+    and x<chunk>, x<even>, #0x1fffffff
+    bfi x<chunk>, x<odd>, #29, #29
+    lsr x<carry>, x<odd>, #29
+    orr x<partial>, x<partial>, x<chunk>, lsl #26
+    str x<partial>, [sp, #184] // @slothy:writes=[scratch_word23]
+    lsr x<partial>, x<chunk>, #38
+    smull v<par_difference>.2d, v<parity_delta_shift2>.2s, v<par_delta1_2>.s[1]
+    smull2 v<par_diagonal0>.2d, v<par_a4>.4s, v<par_b4>.4s
+    ext v<par_overlap>.16b, v<par_diagonal1>.16b, v<par_diagonal0>.16b, #8
+    add v<par_combined>.2d, v<par_diagonal0>.2d, v<par_overlap>.2d
+    zip1 v<par_correction>.2d, v<poly_zero>.2d, v<par_difference>.2d
+    sub v<par_combined>.2d, v<par_combined>.2d, v<par_correction>.2d
+    umov x<even>, v<par_combined>.d[0]
+    add x<even>, x<even>, x<carry>
+    umov x<odd>, v<par_combined>.d[1]
+    add x<odd>, x<odd>, x<even>, lsr #29
+    and x<chunk>, x<even>, #0x1fffffff
+    bfi x<chunk>, x<odd>, #29, #29
+    lsr x<carry>, x<odd>, #29
+    orr x<partial>, x<partial>, x<chunk>, lsl #20
+    str x<partial>, [sp, #192] // @slothy:writes=[scratch_word24]
+    lsr x<partial>, x<chunk>, #44
+    movi v<par_diagonal1>.16b, #0
+    ext v<par_overlap>.16b, v<par_diagonal0>.16b, v<par_diagonal1>.16b, #8
+    add v<par_combined>.2d, v<par_diagonal1>.2d, v<par_overlap>.2d
+    zip2 v<par_correction>.2d, v<poly_zero>.2d, v<par_difference>.2d
+    sub v<par_combined>.2d, v<par_combined>.2d, v<par_correction>.2d
+    umov x<even>, v<par_combined>.d[0]
+    add x<even>, x<even>, x<carry>
+    orr x<partial>, x<partial>, x<even>, lsl #14
+    str x<partial>, [sp, #200] // @slothy:writes=[scratch_word25]
+slothy_zone0_end:
+
+// Form the sparse Montgomery product halves two limbs at a time.
+slothy_zone1_begin:
+    movz x3, #77
+    ldr x<low_digit>, [sp, #64] // @slothy:reads=[scratch_word8]
+    ldr x<top_digit>, [sp, #128] // @slothy:reads=[scratch_word16]
+    mul x4, x<low_digit>, x3
+    adds x<top_digit>, x<top_digit>, x4, lsl #54
+    str x<top_digit>, [sp, #128] // @slothy:writes=[scratch_word16]
+    orr x3, x3, x3, lsl #32
+    dup v<factor>.2d, x3
+    ldr q<digits>, [sp, #64] // @slothy:reads=[scratch_word8,scratch_word9]
+    umull v<wide0>.2d, v<digits>.2s, v<factor>.2s
+    umull2 v<wide1>.2d, v<digits>.4s, v<factor>.4s
+    uzp1 v<bottom>.2d, v<wide0>.2d, v<wide1>.2d
+    uzp2 v<top>.2d, v<wide0>.2d, v<wide1>.2d
+    shl v<low_pair0>.2d, v<bottom>.2d, #54
+    ushr v<high_pair0>.2d, v<bottom>.2d, #10
+    shl v<top>.2d, v<top>.2d, #22
+    add v<high_pair0>.2d, v<high_pair0>.2d, v<top>.2d
+    ldr q<digits>, [sp, #80] // @slothy:reads=[scratch_word10,scratch_word11]
+    umull v<wide0>.2d, v<digits>.2s, v<factor>.2s
+    umull2 v<wide1>.2d, v<digits>.4s, v<factor>.4s
+    uzp1 v<bottom>.2d, v<wide0>.2d, v<wide1>.2d
+    uzp2 v<top>.2d, v<wide0>.2d, v<wide1>.2d
+    shl v<low_pair1>.2d, v<bottom>.2d, #54
+    ushr v<high_pair1>.2d, v<bottom>.2d, #10
+    shl v<top>.2d, v<top>.2d, #22
+    add v<high_pair1>.2d, v<high_pair1>.2d, v<top>.2d
+    ldr q<digits>, [sp, #96] // @slothy:reads=[scratch_word12,scratch_word13]
+    umull v<wide0>.2d, v<digits>.2s, v<factor>.2s
+    umull2 v<wide1>.2d, v<digits>.4s, v<factor>.4s
+    uzp1 v<bottom>.2d, v<wide0>.2d, v<wide1>.2d
+    uzp2 v<top>.2d, v<wide0>.2d, v<wide1>.2d
+    shl v<low_pair2>.2d, v<bottom>.2d, #54
+    ushr v<high_pair2>.2d, v<bottom>.2d, #10
+    shl v<top>.2d, v<top>.2d, #22
+    add v<high_pair2>.2d, v<high_pair2>.2d, v<top>.2d
+    ldr q<digits>, [sp, #112] // @slothy:reads=[scratch_word14,scratch_word15]
+    umull v<wide0>.2d, v<digits>.2s, v<factor>.2s
+    umull2 v<wide1>.2d, v<digits>.4s, v<factor>.4s
+    uzp1 v<bottom>.2d, v<wide0>.2d, v<wide1>.2d
+    uzp2 v<top>.2d, v<wide0>.2d, v<wide1>.2d
+    shl v<low_pair3>.2d, v<bottom>.2d, #54
+    ushr v<high_pair3>.2d, v<bottom>.2d, #10
+    shl v<top>.2d, v<top>.2d, #22
+    add v<high_pair3>.2d, v<high_pair3>.2d, v<top>.2d
+    ldr q<digits>, [sp, #128] // @slothy:reads=[scratch_word16,scratch_word17]
+    umull v<wide0>.2d, v<digits>.2s, v<factor>.2s
+    umull2 v<wide1>.2d, v<digits>.4s, v<factor>.4s
+    uzp1 v<bottom>.2d, v<wide0>.2d, v<wide1>.2d
+    uzp2 v<top>.2d, v<wide0>.2d, v<wide1>.2d
+    shl v<low_pair4>.2d, v<bottom>.2d, #54
+    ushr v<high_pair4>.2d, v<bottom>.2d, #10
+    shl v<top>.2d, v<top>.2d, #22
+    add v<high_pair4>.2d, v<high_pair4>.2d, v<top>.2d
+    umov x4, v<low_pair0>.d[1]
+    ldr x<high_0>, [sp, #136] // @slothy:reads=[scratch_word17]
+    adcs x<high_0>, x<high_0>, x4
+    umov x4, v<low_pair1>.d[0]
+    ldr x<high_1>, [sp, #144] // @slothy:reads=[scratch_word18]
+    adcs x<high_1>, x<high_1>, x4
+    umov x4, v<low_pair1>.d[1]
+    ldr x<high_2>, [sp, #152] // @slothy:reads=[scratch_word19]
+    adcs x<high_2>, x<high_2>, x4
+    umov x4, v<low_pair2>.d[0]
+    ldr x<high_3>, [sp, #160] // @slothy:reads=[scratch_word20]
+    adcs x<high_3>, x<high_3>, x4
+    umov x4, v<low_pair2>.d[1]
+    ldr x<high_4>, [sp, #168] // @slothy:reads=[scratch_word21]
+    adcs x<high_4>, x<high_4>, x4
+    umov x4, v<low_pair3>.d[0]
+    ldr x<high_5>, [sp, #176] // @slothy:reads=[scratch_word22]
+    adcs x<high_5>, x<high_5>, x4
+    umov x4, v<low_pair3>.d[1]
+    ldr x<high_6>, [sp, #184] // @slothy:reads=[scratch_word23]
+    adcs x<high_6>, x<high_6>, x4
+    umov x4, v<low_pair4>.d[0]
+    ldr x<high_7>, [sp, #192] // @slothy:reads=[scratch_word24]
+    adcs x<high_7>, x<high_7>, x4
+    ldr x<high_8>, [sp, #200] // @slothy:reads=[scratch_word25]
+    adc x<high_8>, x<high_8>, xzr
+    umov x4, v<high_pair0>.d[0]
+    adds x<high_0>, x<high_0>, x4
+    umov x4, v<high_pair0>.d[1]
+    adcs x<high_1>, x<high_1>, x4
+    umov x4, v<high_pair1>.d[0]
+    adcs x<high_2>, x<high_2>, x4
+    umov x4, v<high_pair1>.d[1]
+    adcs x<high_3>, x<high_3>, x4
+    umov x4, v<high_pair2>.d[0]
+    adcs x<high_4>, x<high_4>, x4
+    umov x4, v<high_pair2>.d[1]
+    adcs x<high_5>, x<high_5>, x4
+    umov x4, v<high_pair3>.d[0]
+    adcs x<high_6>, x<high_6>, x4
+    umov x4, v<high_pair3>.d[1]
+    adcs x<high_7>, x<high_7>, x4
+    umov x4, v<high_pair4>.d[0]
+    adc x<high_8>, x<high_8>, x4
+    and x3, x<high_0>, x<high_1>
+    and x3, x3, x<high_2>
+    and x3, x3, x<high_3>
+    and x3, x3, x<high_4>
+    and x3, x3, x<high_5>
+    and x3, x3, x<high_6>
+    and x3, x3, x<high_7>
+    adds x3, x3, #1
+    adc x4, x<high_8>, xzr
+    movz x3, #4928, lsl #48
+    subs x4, x4, x3
+    csel x<high_8>, x4, x<high_8>, cs
+    adcs x<high_0>, x<high_0>, xzr
+    str x<high_0>, [x0, #0] // @slothy:writes=[field_buffers]
+    adcs x<high_1>, x<high_1>, xzr
+    str x<high_1>, [x0, #8] // @slothy:writes=[field_buffers]
+    adcs x<high_2>, x<high_2>, xzr
+    str x<high_2>, [x0, #16] // @slothy:writes=[field_buffers]
+    adcs x<high_3>, x<high_3>, xzr
+    str x<high_3>, [x0, #24] // @slothy:writes=[field_buffers]
+    adcs x<high_4>, x<high_4>, xzr
+    str x<high_4>, [x0, #32] // @slothy:writes=[field_buffers]
+    adcs x<high_5>, x<high_5>, xzr
+    str x<high_5>, [x0, #40] // @slothy:writes=[field_buffers]
+    adcs x<high_6>, x<high_6>, xzr
+    str x<high_6>, [x0, #48] // @slothy:writes=[field_buffers]
+    adc x<high_7>, x<high_7>, xzr
+    str x<high_7>, [x0, #56] // @slothy:writes=[field_buffers]
+    str x<high_8>, [x0, #64] // @slothy:writes=[field_buffers]
+slothy_zone1_end:
+
+    ldp d8, d9, [sp, #0]
+    ldp d10, d11, [sp, #16]
+    ldp d12, d13, [sp, #32]
+    ldp d14, d15, [sp, #48]
+    add sp, sp, #208
+    ret
+.size fe77t2p566m1_montmul, .-fe77t2p566m1_montmul
+.section .note.GNU-stack,"",%progbits
