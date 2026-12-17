@@ -1,4 +1,4 @@
-# Standalone Fp2 batch4 Montgomery multiplication
+# Standalone fe3t2p324m1_xp2a1_montmul4_ulazy2p_ucano
 
 ## ABI
 
@@ -31,96 +31,131 @@ limbs each. The Montgomery radix is $R=2^{384}$.
 - The function writes the full output buffer. Input-only buffers and AAPCS64
   callee-saved state are preserved.
 
-## Selected assembly
+## Selected assembly and benchmarks
 
-| Architecture | Runner | Selected assembly | Full SHA-256 |
-| --- | --- | --- | --- |
-| `apple-m4-pcore` | [`apple-m4-pcore/do`](apple-m4-pcore/do) | [`__9.opt.8d656f3dc757e98b.s`](apple-m4-pcore/__9.opt.8d656f3dc757e98b.s) | `8d656f3dc757e98b8d8f3902634d2b196fd1b00bf54153ee19426d0ad5181dc3` |
-| `cortex-a76` | [`cortex-a76/do`](cortex-a76/do) | [`__15.opt.21c85092e4a203a2.s`](cortex-a76/__15.opt.21c85092e4a203a2.s) | `21c85092e4a203a25e95a336b7ba7ed81faea1811402479d59cec2f797ec6d7f` |
+| CPU | Runner | Selected assembly | Median cycles/call |
+| --- | --- | --- | ---: |
+| Cortex-A76 | [`cortex-a76/do`](cortex-a76/do) | [`__15.opt.21c85092e4a203a2.s`](cortex-a76/__15.opt.21c85092e4a203a2.s) | **989.545** |
+| Apple M4 P-core | [`apple-m4-pcore/do`](apple-m4-pcore/do) | [`__9.opt.8d656f3dc757e98b.s`](apple-m4-pcore/__9.opt.8d656f3dc757e98b.s) | **347.623** |
+| Apple M4 E-core | [`apple-m4-ecore/do`](apple-m4-ecore/do) | [`__7.opt.c4fdff3cf7a4f516.s`](apple-m4-ecore/__7.opt.c4fdff3cf7a4f516.s) | **617.686** |
 
 ## Run
 
-### Raspberry Pi 5
-
-Run from this package directory on AArch64 Linux.
-
-```sh
-CPU=1 RANDOM_CASES=500000 REPS=51 CALLS=1000000 ./do
-```
-
-The Linux runner requires an AArch64 system with Advanced SIMD, a GNU-compatible C
-compiler and assembler, Linux development headers, a POSIX shell, and `sha256sum`.
-`CC` and `CPU_FLAGS` override the compiler and target flags. An optional assembly
-path selects an archive with the same ABI.
-
-On arm64 Linux without a Cortex-A76, set `CPU_FLAGS=-march=armv8-a`.
-
-### Apple M4
-
-On native Apple M4, the root runner selects the P-core archive.
+Copy `top/` to use this package on its own. Run the commands from that
+directory. [`./do`](do) selects Cortex-A76 on AArch64 Linux and the P-core on
+native Apple M4. With no assembly path, it checks the selected archive against
+[`SHA256SUMS`](SHA256SUMS) before running correctness and ABI checks and timing
+the kernel.
 
 ```sh
-taskpolicy -l 0 -t 0 env RANDOM_CASES=500000 FEEDBACK=0 REPS=51 CALLS=16384 ./do
+./do --help
+./do
 ```
 
-The native macOS runner uses Apple Clang, Python 3, `otool`, `ld.lld`, and
-`llvm-objcopy`. It verifies the linked instruction bytes and checks
-correctness before measuring the selected core with `thread_selfcounts`.
-`FEEDBACK=1` measures a dependent chain.
+To test another assembly with the same ABI and arithmetic contract, pass its
+path as the last argument. Relative paths start in this directory.
+
+### AArch64 Linux
+
+Use AArch64 Linux with Advanced SIMD, a POSIX shell, a GNU-compatible C11
+compiler and assembler, Linux development headers, `awk` and `sha256sum`.
+
+The native build uses `-O3 -std=c11 -Wall -Wextra -Werror -mcpu=cortex-a76`.
+Set `CC` or `CPU_FLAGS` to override the compiler or CPU flags.
+
+By default the runner tests 200,000 random inputs and times 31 samples of
+200,000 calls on CPU 1. Set `CPU` to change the CPU affinity.
+
+For a generic arm64 Linux build, set `CPU_FLAGS=-march=armv8-a`.
+
+To repeat the recorded Pi 5 workload, run
+
+```sh
+CPU=1 RANDOM_CASES=16384 REPS=31 CALLS=32768 ./do
+```
+
+When Valgrind and `valgrind/memcheck.h` are available, `./do` runs both checks
+before native tests and timing. Otherwise it reports `SKIP` and continues. The
+following Linux commands require Valgrind and run only the requested checks.
+
+```sh
+./do --checktools
+./do --memcheck
+./do --ctgrind
+```
+
+### Apple M4 macOS
+
+Use native arm64 macOS with Python 3.9 or newer, Apple Clang (`/usr/bin/cc`)
+with `-mcpu=apple-m4` support, `taskpolicy`, `awk`, `shasum`, `ld.lld`,
+`llvm-objcopy` and `otool`.
+
+By default the runner tests 500,000 random inputs and times 31 samples of
+200,000 calls.
+
+```sh
+CORE=pcore ./do
+CORE=ecore ./do
+```
+
+For an alternate assembly, use AArch64 ELF source named
+`__NUMBER.opt.DIGEST.s`. Use the leading lowercase hexadecimal digits of the
+file’s SHA-256. The prefix length must be a multiple of eight from 16 to 64.
+The source must have one `.global` entry at offset zero and leave `x18` and
+`w18` unused. The runner verifies the linked instruction bytes.
+
+To repeat the recorded Apple M4 workload for each measured core, run
+
+```sh
+taskpolicy -l 0 -t 0 env CORE=pcore FEEDBACK=0 RANDOM_CASES=16384 REPS=51 CALLS=32768 ./do
+taskpolicy -c background env CORE=ecore FEEDBACK=0 RANDOM_CASES=16384 REPS=51 CALLS=65536 ./do
+```
+
+`FEEDBACK=0` uses independent calls. `FEEDBACK=1` measures a dependent chain.
+
+## Verification
+
+### Correctness
+
+The independent reference uses schoolbook multiplication and limb-by-limb
+Montgomery reduction. [`common/test.c`](common/test.c) checks boundary and
+deterministic random inputs, exact aliases, buffer guards and input
+preservation. The ABI check covers callee-saved general-purpose and D
+registers.
 
 ### Valgrind checks
 
-On AArch64 Linux, `./do` runs both checks before native tests when Valgrind
-and `valgrind/memcheck.h` are available. Otherwise it reports `SKIP` and
-continues natively. To require the checks and skip timing, use
-`./do --checktools [assembly-file]` or run one mode with `./do --memcheck`
-or `./do --ctgrind`. See `./do --help` for archive requirements.
+[`common/run_checktools.c`](common/run_checktools.c) makes 2,354 calls per
+mode. It tests all 5 alias patterns and both eight-byte alignments modulo 16
+for each distinct buffer.
 
-[`common/run_checktools.c`](common/run_checktools.c) makes 2,354 calls per mode
-across all legal exact aliases and both eight-byte alignments modulo 16.
-The `--memcheck` pass guards buffer boundaries and checks that every
-output bit is defined. The `--ctgrind` pass marks the inputs secret to
-detect secret-dependent branches and memory addresses on the paths exercised.
-All four lanes are checked separately, including both Fp2 coefficients.
+Inputs reach $2p-1$. Each output coefficient must be below $p$ and match the
+reference modulo $p$. The checks cover all four products separately.
 
-## Verification and benchmarks
+`--memcheck` checks buffer bounds and output initialization. `--ctgrind` marks
+all inputs secret to detect secret-dependent branches and memory addresses on
+the paths exercised. Valgrind errors return exit status 99.
 
-### Standalone verification
+### Benchmark protocol
 
-The selected assemblies passed 536,031 batches on Pi 5, arm64 Docker,
-and native Apple M4 P-core. The Pi 5 build used GCC 14.2.0 and
-GNU Assembler 2.44. The native Apple build used Apple Clang 21.0.0.
+The Pi 5 benchmark counts pinned, unscaled user-mode hardware cycles with
+`perf_event_open`. It includes call and loop overhead. If the counter cannot
+open, the runner labels estimates from a dependent ADD chain separately.
 
-The standalone Pi 5 median was **989.489 hardware cycles/batch**
-across 51 samples of 1,000,000 batches on CPU 1. One batch computes four products.
+The Pi 5 runner warms up each target with 20,000 calls and cycles through 256
+deterministic operand sets with disjoint input and output buffers. It reports
+empty-call overhead separately.
 
-Pi 5 timings use pinned, unscaled user-mode hardware cycles from `perf_event_open`
-and include call and loop overhead. If the hardware counter cannot open, the
-runner labels its dependent-ADD cycle estimates separately.
+Apple M4 uses `thread_selfcounts` and filters samples by core residency and
+retired instruction count. The reported measurements use independent calls.
 
-### Archive-selection measurements
+One call processes four independent products. All cycle counts are per batch.
 
-The Pi 5 candidate leg of the paired comparison measured **989.600 hardware
-cycles/batch**. The Apple M4 P-core score of **349.380 PMU cycles/batch**
-is the geometric mean of matched panels using independent inputs and
-65,536 or 32,768 batches per leg.
+`REPS` sets the sample count (3–101) and `CALLS` sets the calls per sample (at
+least 1,000). `RANDOM_CASES` controls the random part of the correctness suite.
 
-<!-- BEGIN genReadme:selected-benchmark -->
-
-### Latest package benchmark
-
-Standalone hardware cycle measurements on Pi 5 Cortex-A76, CPU 1, 31 samples of 32,768 calls.
-Assembly SHA-256 `21c85092e4a203a25e95a336b7ba7ed81faea1811402479d59cec2f797ec6d7f`.
-
-| Min hardware cycles/call | Median hardware cycles/call | p90 hardware cycles/call | Correctness cases |
-| ---: | ---: | ---: | ---: |
-| 988.959 | 989.545 | 990.035 | 52,415 |
-
-Standalone PMU cycle measurements on Apple M4 P-core, 51 samples of 32,768 calls.
-Assembly SHA-256 `8d656f3dc757e98b8d8f3902634d2b196fd1b00bf54153ee19426d0ad5181dc3`.
-
-| Min PMU cycles/call | Median PMU cycles/call | p90 PMU cycles/call | Correctness cases |
-| ---: | ---: | ---: | ---: |
-| 345.961 | 347.039 | 347.875 | 52,415 |
-
-<!-- END genReadme:selected-benchmark -->
+| CPU | Samples | Calls per sample | Correctness cases |
+| --- | ---: | ---: | ---: |
+| Pi 5 Cortex-A76 (CPU 1) | 31 | 32,768 | 52,415 |
+| Apple M4 P-core | 51 | 32,768 | 52,415 |
+| Apple M4 E-core | 51 | 65,536 | 52,415 |

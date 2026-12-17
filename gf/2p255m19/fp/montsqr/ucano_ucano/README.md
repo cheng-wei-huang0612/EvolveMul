@@ -1,6 +1,7 @@
-# Canonical Fp Montgomery squaring
+# Fp Montgomery squaring with canonical input and output
 
-`single` performs one operation per call.
+Input and output coefficients are in $[0,p)$. `single` computes one square per
+call.
 
 <!-- BEGIN genReadme:aggregate-children -->
 

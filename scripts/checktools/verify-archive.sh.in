@@ -1,0 +1,22 @@
+# Check only the selected CPU's archive. A standalone copy can omit other CPUs.
+verify_packaged_archive() (
+    if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
+        printf '%s\n' 'Expected one packaged archive. Specify an assembly file.' >&2
+        exit 1
+    fi
+    if [ ! -f SHA256SUMS ]; then
+        printf '%s\n' 'Missing package manifest SHA256SUMS.' >&2
+        exit 1
+    fi
+    expected=$(awk -v path="$1" '$2 == path' SHA256SUMS)
+    if [ "$platform" = Darwin ]; then
+        actual=$(shasum -a 256 "$1")
+    else
+        actual=$(sha256sum "$1")
+    fi
+    # Comparing the full line also rejects missing or duplicate entries.
+    if [ -z "$expected" ] || [ "$expected" != "$actual" ]; then
+        printf 'SHA-256 verification failed for %s against SHA256SUMS\n' "$1" >&2
+        exit 1
+    fi
+)

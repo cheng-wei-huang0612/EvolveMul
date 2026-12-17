@@ -35,6 +35,9 @@ $R=2^{768}$. Each coefficient uses 12 little-endian 64-bit limbs. Fp2 elements s
 
 ## Archived assembly cycle counts
 
+Each entry gives the median number of hardware cycles per independent call,
+including call and loop overhead.
+
 | Archived assembly | Cortex-A76 hardware cycles/call |
 | --- | ---: |
 | [`__0.opt.e65ccf83a8976eb4.s`](opt/__0.opt.e65ccf83a8976eb4.s) | 3,586.292 |

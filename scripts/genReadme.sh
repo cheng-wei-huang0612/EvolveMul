@@ -72,23 +72,31 @@ def archives(implementation: Path) -> list[Path]:
 
 
 def _packaged_assembly(implementation: Path, directory: Path) -> PackagedAssembly | None:
-    copies = [path for path in directory.glob("*.opt.*.s")
-              if path.is_file() and ARCHIVE_NAME.fullmatch(path.name)]
     runner = directory / "do"
     if not runner.is_file():
         runner = None
-    if not copies and runner is None:
-        return None
 
     package = (implementation / "top").resolve()
     defaults = []
+    archive_dir = directory
     if runner is not None:
         if not runner.resolve().is_relative_to(package):
             raise ValueError(f"Standalone runner is outside its top directory: {runner}")
-        defaults = [match["fixed"] or match["optional"]
-                    for match in RUNNER_DEFAULT.finditer(runner.read_text())]
-    if len(defaults) > 1 or (not defaults and len(copies) != 1):
-        raise ValueError(f"Expected one selected assembly under {directory}")
+        source = runner.read_text()
+        defaults = [match["fixed"] or match["optional"] for match in RUNNER_DEFAULT.finditer(source)]
+        # Match the shared Linux layout supported by generate_checktools.py.
+        if directory.name == PI5 and "$runner_dir/../common/artifacts/" in source:
+            archive_dir = implementation / "top/common/artifacts"
+        if "shasum -a 256 -c SHA256 " in source and not (directory / "SHA256").is_file():
+            raise ValueError(f"Missing default assembly digest in {directory}")
+
+    # top/do expands this shell glob before the CPU runner sees its default.
+    # Even a malformed backup matches, while a leading dot hides the entry.
+    copies = [path for path in archive_dir.glob("*.opt.*.s") if not path.name.startswith(".")]
+    if not copies and runner is None:
+        return None
+    if len(defaults) > 1 or len(copies) != 1:
+        raise ValueError(f"Expected one selected assembly under {archive_dir}")
     artifact = directory / defaults[0] if defaults else copies[0]
     parent = artifact.parent.resolve()
     if not parent.is_relative_to(package) or not artifact.resolve().is_relative_to(package):
@@ -96,11 +104,16 @@ def _packaged_assembly(implementation: Path, directory: Path) -> PackagedAssembl
     artifact = implementation / "top" / parent.relative_to(package) / artifact.name
     if not artifact.is_file():
         raise ValueError(f"Missing selected standalone assembly: {artifact}")
+    if artifact != copies[0]:
+        raise ValueError(f"Runner default {artifact} differs from the packaged assembly {copies[0]}")
 
     archive = implementation / "opt" / artifact.name
     digest = artifact_digest(artifact)
     if not archive.is_file() or digest != artifact_digest(archive):
         raise ValueError(f"Standalone assembly does not match opt/{artifact.name}: {implementation}")
+    manifest = directory / "SHA256"
+    if manifest.is_file() and manifest.read_text() != f"{digest}  {artifact.name}\n":
+        raise ValueError(f"Invalid default assembly digest in {manifest}")
     return PackagedAssembly(artifact, archive, digest, runner)
 
 
@@ -125,6 +138,7 @@ def harness_digest(runner_dir: Path) -> str:
     sources.extend(path for directory in (runner_dir, package / "common")
                    for path in directory.rglob("*")
                    if path.is_file() and path.suffix.lower() in extensions
+                   and not (runner_dir.name == PI5 and path.is_relative_to(package / "common/m4"))
                    and path != package / "common/run_checktools.c"
                    and ".opt." not in path.name)
     digest = sha256()
@@ -140,6 +154,20 @@ def checked(command, **options) -> str:
         diagnostic = (result.stdout + result.stderr).strip()
         raise RuntimeError(f"{command[0]} exited {result.returncode}: {diagnostic}")
     return result.stdout
+
+
+def benchmark_output(command, architecture, **options):
+    # A noisy first set of intervals can invalidate an entire PMU run. Keep
+    # the workload and filters unchanged and never retry a failed test.
+    for attempt in range(3):
+        try:
+            return checked(command, **options)
+        except RuntimeError as error:
+            rejected = re.search(r"(?m)^E-core timing failed after \d+ attempts, .*rejected retired=\d+$",
+                                 str(error))
+            if architecture != "apple-m4-ecore" or not rejected or attempt == 2:
+                raise
+            print(f"{rejected[0]}. Repeating the complete E-core run.", file=sys.stderr, flush=True)
 
 
 def one(pattern: str, output: str, description: str) -> tuple[str, ...]:
@@ -224,7 +252,7 @@ def benchmark_session(architecture):
 
 
 def measure(root: Path, implementation: Path, archive: Path, *, model: str, architecture: str,
-            repetitions: int | None, calls: int | None) -> dict:
+            repetitions: int | None, calls: int | None, audit: bool = False) -> dict:
     if archive.parent != implementation / "opt" or not archive.is_file():
         raise ValueError(f"Expected a file in {implementation / 'opt'}: {archive}")
 
@@ -244,7 +272,7 @@ def measure(root: Path, implementation: Path, archive: Path, *, model: str, arch
     if uses_package and default.sha256 != digest:
         raise ValueError(f"Standalone assembly does not match {archive}")
     harness = harness_digest(runner_dir)
-    audit = root / "tools" / "audit.py"
+    auditor = root / "tools" / "audit.py"
     cpu = None
     settings = {}
     if architecture == PI5:
@@ -265,8 +293,10 @@ def measure(root: Path, implementation: Path, archive: Path, *, model: str, arch
         snapshot.write_bytes(archive.read_bytes())
         if artifact_digest(snapshot) != digest:
             raise RuntimeError(f"The archive changed while preparing the benchmark: {archive}")
-        if audit.is_file():
-            audit_output = checked([sys.executable, "-B", str(audit), str(snapshot)], cwd=root, env=environment)
+        if audit:
+            if not auditor.is_file():
+                raise ValueError("--audit requires the local tools/audit.py")
+            audit_output = checked([sys.executable, "-B", str(auditor), str(snapshot)], cwd=root, env=environment)
             if f"sha256={digest}" not in audit_output:
                 raise RuntimeError(f"The static audit did not report the expected archive digest: {archive}")
         compiler_id = checked([*compiler, "--version"], env=environment).splitlines()[0]
@@ -278,7 +308,7 @@ def measure(root: Path, implementation: Path, archive: Path, *, model: str, arch
             frequency_path = frequency_dir / "scaling_cur_freq"
             settings["governor"] = governor_path.read_text().strip() if governor_path.is_file() else "unknown"
             settings["frequency_khz"] = int(frequency_path.read_text().strip()) if frequency_path.is_file() else None
-        output = checked(command, cwd=runner_dir, env=environment)
+        output = benchmark_output(command, architecture, cwd=runner_dir, env=environment)
         result = parse_output(output, archive.name, digest, cpu,
                               int(environment["REPS"]) if "REPS" in environment else None,
                               int(environment["CALLS"]) if "CALLS" in environment else None, architecture)
@@ -369,15 +399,15 @@ IMPLEMENTATION_HEADINGS = (
     "## ABI", "### Preconditions", "### Postconditions", SELECTION_HEADING, ARCHIVE_HEADING,
 )
 LATEST_COLUMN = "Latest Cortex-A76 median cycles/call"
+CYCLE_COLUMN_SUFFIXES = (" hardware cycles/call", " PMU cycles/call")
 ARCHIVE_CELL = re.compile(
     r"^\[[^\]]+\]\(opt/(?P<name>[^)/]+\.s)\)|^`(?P<removed>[^`]+\.s)` \(removed archive\)"
 )
 CYCLE_LINK = re.compile(r"\[(\d[\d,]*(?:\.\d+)?)\]\([^)]+\)")
-TOP_HEADINGS = ("ABI", "Selected assembly", "Run", "Verification and benchmarks")
 
 
 def markdown_table(headers, rows):
-    separators = ["---:" if header.endswith(("/call", "cases")) else "---" for header in headers]
+    separators = ["---:" if header.endswith(("/call", "cases", "sample", "Samples")) else "---" for header in headers]
     return "\n".join(f"| {' | '.join(row)} |" for row in (headers, separators, *rows))
 
 
@@ -439,6 +469,8 @@ def render_group(readme, document, implementations):
                        for implementation in implementations})
     if directory == ROOT / "mull":
         children.sort(key=lambda child: int(child.name.removesuffix("bits")))
+    elif all(re.fullmatch(r"fp[0-9]*", child.name) for child in children):
+        children.sort(key=lambda child: int(child.name[2:] or "1"))
     options = []
     for child in children:
         child_readme = child / "README.md"
@@ -481,6 +513,24 @@ def archive_columns(packages):
     return columns
 
 
+M4_NOTE = (
+    r"\* Marked M4 results use kernels that temporarily repurpose `x29` and restore it on return. "
+    "This violates the [Apple frame-pointer rule]"
+    "(https://developer.apple.com/documentation/xcode/writing-arm64-code-for-apple-platforms) "
+    "and can break stack unwinding during the call. These M4 results are for benchmarking only."
+)
+
+
+def mull_uses_frame_scratch(archive):
+    """Ignore comments and the ordinary frame-record save and restore."""
+    code = re.sub(rb"//[^\n]*", b"", archive.read_bytes())
+    if not re.search(rb"\b[wx]29\b", code, re.I):
+        return False
+    return any(re.search(rb"\b[wx]29\b", line, re.I)
+               and not re.match(rb"\s*(?:stp|ldp)\s+x29,\s*x30,\s*\[sp\b", line, re.I)
+               for line in code.splitlines())
+
+
 def selected_m4_measurements(document, packages):
     summary = table_in_section(document, re.escape(SELECTION_HEADING))
     if summary is None:
@@ -494,7 +544,7 @@ def selected_m4_measurements(document, packages):
         package = packages.get(architecture)
         artifact = ARCHIVE_CELL.match(row[1])
         if package and artifact and artifact["name"] == package.archive.name:
-            measurements[architecture] = CYCLE_LINK.sub(r"\1", row[2]).strip("*")
+            measurements[architecture] = CYCLE_LINK.sub(r"\1", row[2]).removesuffix(r"\*").strip("*")
     return measurements
 
 
@@ -503,8 +553,8 @@ def render_implementation(root, readme, document, implementation, records, packa
     if symbol is None or not document.startswith(f"# {symbol[1]}\n"):
         raise ValueError(f"{readme.relative_to(root)} must use the kernel's C function name as its title")
     package_readme = implementation / "top/README.md"
-    if not package_readme.is_file() or not packages:
-        raise ValueError(f"Missing standalone README or assembly in {implementation.relative_to(root)}/top")
+    if not packages:
+        raise ValueError(f"Missing standalone assembly in {implementation.relative_to(root)}/top")
     document = re.sub(r"(?m)^## Fastest (?:measured|retained) assembly$", SELECTION_HEADING, document)
     key = "archive-cycles"
     previous = table_in_section(document, re.escape(ARCHIVE_HEADING))
@@ -516,7 +566,7 @@ def render_implementation(root, readme, document, implementation, records, packa
     measured = {header for index, header in enumerate(original_headers)
                 if any(len(row) > index and row[index] not in ("", "—") for row in parsed[2:])}
     historical_columns = {header for header in original_headers
-                          if header.endswith((" hardware cycles/call", " PMU cycles/call"))
+                          if header.endswith(CYCLE_COLUMN_SUFFIXES)
                           and header not in columns.values()}
     discarded = {LATEST_COLUMN} | (historical_columns - measured)
     retained = [index for index, header in enumerate(original_headers) if header not in discarded]
@@ -524,6 +574,9 @@ def render_implementation(root, readme, document, implementation, records, packa
     headers.extend(column for column in columns.values() if column not in headers)
     column_index = {architecture: headers.index(column) for architecture, column in columns.items()}
     selected_m4 = selected_m4_measurements(document, packages)
+    m4_indices = [index for name, index in column_index.items() if name.startswith("apple-m4-")]
+    annotate = implementation.parent == root / "mull" and bool(m4_indices)
+    any_marked = False
     archived_rows = {}
     extra_rows = []
     for original_row in parsed[2:]:
@@ -565,10 +618,25 @@ def render_implementation(root, readme, document, implementation, records, packa
             if archive == packages[architecture].archive and row[index] == "—":
                 row[index] = cycles
         if archive is not None:
+            if annotate:
+                marked = mull_uses_frame_scratch(archive)
+                for index in m4_indices:
+                    row[index] = row[index].rstrip("*")
+                    if marked and row[index] not in ("", "—"):
+                        row[index] += "*"
+                        any_marked = True
             rows_by_archive[archive] = row
         rows.append(row)
     for row in extra_rows:
         rows.append(row + ["—"] * (len(headers) - len(row)))
+
+    # Group historical scores without rounding them or changing annotations.
+    # The selection table reads these same rows.
+    for index, header in enumerate(headers):
+        if header.endswith(CYCLE_COLUMN_SUFFIXES):
+            for row in rows:
+                if re.fullmatch(r"\d{4,}\.\d{3}\*?", row[index]):
+                    row[index] = re.sub(r"(?<=\d)(?=(?:\d{3})+\.)", ",", row[index])
 
     table = markdown_table(headers, rows)
     if parsed and headers == original_headers and parsed[2:] == rows:
@@ -590,7 +658,11 @@ def render_implementation(root, readme, document, implementation, records, packa
         raise ValueError(f"{readme.relative_to(root)} must use these sections in order: "
                          + ", ".join(IMPLEMENTATION_HEADINGS))
 
-    return render_selection(readme, document, package_readme, packages, column_index, rows_by_archive)
+    document = render_selection(readme, document, package_readme, packages, column_index, rows_by_archive)
+    document = document.replace(M4_NOTE + "\n\n", "")
+    if any_marked:
+        document = document.replace(ARCHIVE_HEADING, M4_NOTE + "\n\n" + ARCHIVE_HEADING, 1)
+    return document
 
 
 def render_selection(readme, document, package_readme, packages, column_index, rows_by_archive):
@@ -599,9 +671,12 @@ def render_selection(readme, document, package_readme, packages, column_index, r
     for architecture, index in column_index.items():
         archive = packages[architecture].archive
         cycles = rows_by_archive[archive][index]
+        mark = r"\*" if cycles.endswith("*") and architecture.startswith("apple-m4-") else ""
+        if mark:
+            cycles = cycles[:-1]
         selected_rows.append([
             ARCHITECTURE_LABELS.get(architecture, architecture), relative_link(archive, readme),
-            f"**{cycles}**" if cycles != "—" else cycles,
+            f"**{cycles}**{mark}" if cycles != "—" else cycles,
         ])
     summary = markdown_table(["CPU", "Archived assembly", "Hardware cycles/call"], selected_rows)
     link = relative_link(package_readme, readme, "Standalone package")
@@ -611,53 +686,64 @@ def render_selection(readme, document, package_readme, packages, column_index, r
     return document.replace(f"{SELECTION_HEADING}\n", f"{SELECTION_HEADING}\n\n{link}\n", 1)
 
 
-def measurement_settings(record):
-    repetitions = format_count(record["repetitions"])
-    calls = format_count(record["calls"])
-    pin = f"CPU {record['cpu']}, " if record.get("cpu") is not None else ""
-    return f"{pin}{repetitions} samples of {calls} calls"
+def package_manifest(readme, packages):
+    """Pin the default copies independently of their abbreviated archive names."""
+    return "".join(
+        f"{package.sha256}  {package.artifact.relative_to(readme.parent).as_posix()}\n"
+        for _, package in sorted(packages.items())
+    )
 
 
-def top_assembly_table(readme, packages):
+def render_top(root, readme, source, implementation, records, packages):
+    """Derive the whole standalone README from the contract, runners and results."""
+    from readme_measurements import archived_measurement
+    if implementation.parent == root / "mull":
+        from readme_mull import sections
+    else:
+        from readme_gf import sections
+
+    symbol = re.search(r"(?m)^void (\w+)\(", source)
+    headings = tuple(re.findall(r"(?m)^#{2,3} .+$", source))
+    if not symbol or not source.startswith(f"# {symbol[1]}\n") or headings != IMPLEMENTATION_HEADINGS:
+        raise ValueError(f"Invalid implementation contract: {implementation.relative_to(root)}/README.md")
+    contract = source[source.index("## ABI"):source.index(SELECTION_HEADING)].strip()
+    if not packages or not packages.keys() <= ARCHITECTURE_LABELS.keys():
+        raise ValueError(f"Missing or unknown targets in {readme.relative_to(root)}")
+
+    results = {}
     rows = []
-    for architecture, package in packages.items():
-        runner = relative_link(package.runner, readme, f"`{architecture}/do`") if package.runner else "—"
-        rows.append([
-            f"`{architecture}`", runner, relative_link(package.artifact, readme), f"`{package.sha256}`",
-        ])
-    return markdown_table(["Architecture", "Runner", "Selected assembly", "Full SHA-256"], rows)
-
-
-def render_top(root, readme, document, implementation, records, packages):
-    headings = tuple(re.findall(r"(?m)^## (.+)$", document))
-    if headings != TOP_HEADINGS:
-        raise ValueError(f"{readme.relative_to(root)} must use these sections in order: {', '.join(TOP_HEADINGS)}")
-    document = replace_section_table(document, SELECTION_HEADING, top_assembly_table(readme, packages))
-
-    blocks = []
-    for architecture, label in ARCHITECTURE_LABELS.items():
-        if architecture not in packages:
+    workloads = []
+    warnings = []
+    for arch, label in ARCHITECTURE_LABELS.items():
+        package = packages.get(arch)
+        if package is None:
             continue
-        archive = packages[architecture].archive
-        record = matching_record(root, implementation, archive, records.get(architecture))
+        record = matching_record(root, implementation, package.archive, records.get(arch))
         if record is None:
-            continue
-        counter = "hardware" if architecture == PI5 else "PMU"
-        device = "Pi 5 Cortex-A76" if architecture == PI5 else label
-        table = markdown_table(
-            [f"{metric} {counter} cycles/call" for metric in ("Min", "Median", "p90")] + ["Correctness cases"],
-            [[format_cycles(record[metric]) for metric in ("min_cycles", "median_cycles", "p90_cycles")]
-             + [format_count(record["correctness_cases"])]],
-        )
-        description = (
-            f"Standalone {counter} cycle measurements on {device}, {measurement_settings(record)}.\n"
-            f"Assembly SHA-256 `{record['sha256']}`."
-        )
-        blocks.append(f"{description}\n\n{table}")
-    key = "selected-benchmark"
-    if not blocks:
-        return replace_block(document, key, "")
-    return replace_block(document, key, "### Latest package benchmark\n\n" + "\n\n".join(blocks))
+            record = archived_measurement(implementation.relative_to(root), arch, package.sha256)
+        cycles = "—"
+        if record:
+            results[arch] = record
+            cycles = f"**{format_cycles(record['median_cycles'])}**"
+            target = f"Pi 5 Cortex-A76 (CPU {record['cpu']})" if arch == PI5 else label
+            workloads.append([target, format_count(record["repetitions"]),
+                              format_count(record["calls"]), format_count(record["correctness_cases"])])
+        runner = relative_link(package.runner, readme, f"`{arch}/do`") if package.runner else "—"
+        rows.append([label, runner, relative_link(package.artifact, readme), cycles])
+        if implementation.parent == root / "mull" and arch != PI5 and mull_uses_frame_scratch(package.archive):
+            warnings.append(label.removeprefix("Apple M4 "))
+
+    blocks = [f"# Standalone {symbol[1]}", contract, "## Selected assembly and benchmarks",
+              markdown_table(["CPU", "Runner", "Selected assembly", "Median cycles/call"], rows)]
+    if warnings:
+        blocks.append("**Apple frame pointer warning.** The M4 code selected for the "
+                      + " and ".join(warnings) + " temporarily repurposes `x29`, which can break stack "
+                      "unwinding during the call. Use this code for benchmarking only.")
+    blocks.append(sections(implementation, packages, results))
+    if workloads:
+        blocks.append(markdown_table(
+            ["CPU", "Samples", "Calls per sample", "Correctness cases"], workloads))
+    return "\n\n".join(blocks) + "\n"
 
 
 def render(root, readme, kind, implementations, records, packages, *, document):
@@ -674,6 +760,7 @@ def render(root, readme, kind, implementations, records, packages, *, document):
 # README targets and publishing
 
 ROOT = Path(sys.argv.pop(1)).resolve().parent
+sys.path.insert(0, str(ROOT / "scripts"))
 FIELD = ROOT / "gf/2p255m19"
 PILOT = (ROOT / "mull/256bits", ROOT / "mull/512bits", FIELD, ROOT / "gf/3t2p324m1/fp2")
 BENCHMARKS = ROOT / "docs/benchmarks"
@@ -698,9 +785,12 @@ def is_implementation(directory):
 
 def implementation_directories(directory):
     implementations = []
-    for name, children, _ in os.walk(directory):
+    for name, children, files in os.walk(directory):
         path = Path(name)
-        if is_implementation(path):
+        # A Makefile alone reserves a variant in Options before it has a package.
+        reserved = (path.name in {"single", "batch4"} and not children
+                    and set(files) - {".DS_Store"} == {"Makefile"})
+        if reserved or is_implementation(path):
             implementations.append(path)
             children.clear()
     return sorted(implementations)
@@ -729,7 +819,9 @@ def resolve_readme(argument):
     path = resolve_path(argument)
     if path.is_dir():
         path = (path / "README.md").resolve()
-    if not path.is_relative_to(ROOT) or path.name != "README.md" or not path.is_file():
+    generated = path.parent.name == "top" and is_implementation(path.parent.parent)
+    if (not path.is_relative_to(ROOT) or path.name != "README.md"
+            or not (path.is_file() or (generated and not path.exists()))):
         raise ValueError(f"Expected an existing README.md or its directory within {ROOT}: {argument}")
     return path
 
@@ -740,7 +832,8 @@ def targets(arguments, recursive):
     for argument in arguments or PILOT:
         path = resolve_path(argument)
         if (descend and path.is_dir() and path.is_relative_to(ROOT)
-                and (path == ROOT or not (path / "README.md").is_file())):
+                and (path == ROOT or not (path / "README.md").is_file())
+                and not (path.name == "top" and is_implementation(path.parent))):
             directory = path
             implementations = implementation_directories(directory)
             if not implementations:
@@ -753,9 +846,10 @@ def targets(arguments, recursive):
             if not descend or kind == "top":
                 continue
         for implementation in implementations:
-            for filename in ("README.md", "top/README.md"):
-                readme = resolve_readme(implementation / filename)
-                result[readme] = classify(readme)
+            if is_implementation(implementation):
+                for filename in ("README.md", "top/README.md"):
+                    readme = resolve_readme(implementation / filename)
+                    result[readme] = classify(readme)
             for group in implementation.parents:
                 group_readme = group / "README.md"
                 if group != ROOT and group.is_relative_to(directory) and group_readme.is_file():
@@ -815,17 +909,28 @@ def serialize_records(records, architecture):
 
 
 def read_optional(path):
-    return path.read_text() if path.exists() else None
+    if not path.exists():
+        return None
+    return path.read_bytes() if path.suffix == ".s" else path.read_text()
 
 
 def publish(changes, snapshots, packages, harnesses):
     directory = os.open(ROOT, os.O_RDONLY)
     staged = {}
+    backups = {}
+    installed = []
     try:
         fcntl.flock(directory, fcntl.LOCK_EX)
         for path, previous in snapshots.items():
             if read_optional(path) != previous:
                 raise ValueError(f"Changed during this run: {path.relative_to(ROOT)}")
+        screened = {}
+        for path in snapshots:
+            if path.parent.name == "opt" and path.suffix == ".s":
+                screened.setdefault(path.parent.parent, set()).add(path)
+        for implementation, candidates in screened.items():
+            if set(archives(implementation)) != candidates:
+                raise ValueError(f"Candidate list changed during selection: {implementation}")
         for implementation, previous in packages.items():
             if packaged_assemblies(implementation) != previous:
                 raise ValueError(f"Packaged assembly changed during this run: {implementation.relative_to(ROOT)}")
@@ -835,17 +940,88 @@ def publish(changes, snapshots, packages, harnesses):
         if any(path in changes for path in RECORDS.values()):
             BENCHMARKS.mkdir(parents=True, exist_ok=True)
         for path, content in changes.items():
+            if path.is_symlink():
+                raise ValueError(f"Refusing to replace a symlink: {path}")
+            if path.exists():
+                with NamedTemporaryFile(dir=path.parent, delete=False) as backup:
+                    backups[path] = Path(backup.name)
+                    backup.write(path.read_bytes())
+                    os.fchmod(backup.fileno(), stat.S_IMODE(path.stat().st_mode))
+            if content is None:
+                continue
+            if path.parent.name == "apple-m4-ecore":
+                path.parent.mkdir(exist_ok=True)
             mode = stat.S_IMODE(path.stat().st_mode) if path.exists() else 0o644
-            with NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as stream:
+            if path.name == "do":
+                mode = 0o755
+            with NamedTemporaryFile(mode="wb", dir=path.parent, delete=False) as stream:
                 staged[path] = Path(stream.name)
-                stream.write(content)
+                stream.write(content if isinstance(content, bytes) else content.encode())
                 os.fchmod(stream.fileno(), mode)
-        for path, temporary in staged.items():
-            os.replace(temporary, path)
+        try:
+            for path, temporary in staged.items():
+                os.replace(temporary, path)
+                installed.append(path)
+            for path, content in changes.items():
+                if content is None:
+                    path.unlink()
+                    installed.append(path)
+        except BaseException:
+            # A selection changes several files, including the previous default.
+            # Roll back any earlier replacements if a later one fails.
+            for path in reversed(installed):
+                if path in backups:
+                    os.replace(backups.pop(path), path)
+                else:
+                    path.unlink(missing_ok=True)
+            raise
     finally:
-        for temporary in staged.values():
+        for temporary in (*staged.values(), *backups.values()):
             temporary.unlink(missing_ok=True)
         os.close(directory)
+
+
+def select_package(implementation, seed, args, model, variants, records, outputs, snapshots):
+    """Propose a complete, verified E-core package before publishing any files."""
+    from select_ecore import ECORE, manifest, runner_source, select
+
+    target = implementation / "top" / ECORE
+    previous = variants.get(ECORE)
+    if target.is_symlink() or (previous and previous.artifact.parent != target):
+        raise ValueError(f"Cannot replace a shared assembly or linked directory: {target}")
+    if set(target.glob("*.opt.*.s")) != ({previous.artifact} if previous else set()):
+        raise ValueError(f"Unexpected additional assembly under {target}")
+    candidates = archives(implementation)
+    for archive in candidates:
+        snapshots[archive] = archive.read_bytes()
+    for name in ("do", "SHA256"):
+        snapshots[target / name] = read_optional(target / name)
+    if previous:
+        snapshots[previous.artifact] = previous.artifact.read_bytes()
+
+    def trial(work, archive):
+        return measure(ROOT, work, archive, model=model, architecture=ECORE,
+                       repetitions=args.reps, calls=args.calls, audit=args.audit)
+
+    winner, scores, _, check = select(implementation, seed, candidates, trial)
+    if sha256(snapshots[winner]).hexdigest() != check["sha256"]:
+        raise ValueError(f"Winner changed during selection: {winner}")
+    for archive, row in scores.items():
+        row.update(implementation=implementation.relative_to(ROOT).as_posix(), archive=archive.name)
+        records[row["sha256"]] = row
+    artifact = target / winner.name
+    if previous and previous.artifact != artifact:
+        # Only retire the old packaged copy. Its immutable opt/ archive stays intact.
+        outputs[previous.artifact] = None
+    if not previous or previous.artifact != artifact:
+        if artifact.exists():
+            raise ValueError(f"Unexpected file at the new selection path: {artifact}")
+        snapshots[artifact] = None
+    outputs[artifact] = snapshots[winner]
+    outputs[target / "do"] = runner_source(implementation)
+    outputs[target / "SHA256"] = manifest(winner)
+    variants[ECORE] = PackagedAssembly(artifact, winner, check["sha256"], target / "do")
+    return check["harness_sha256"]
 
 
 def run(args):
@@ -855,22 +1031,44 @@ def run(args):
             print(f"{kind}\t{path.relative_to(ROOT)}")
         return 0
 
+    if args.bench:
+        # Keep both views of the selected assembly in sync after measurement.
+        for _, children in list(requested.values()):
+            for impl in children:
+                if is_implementation(impl):
+                    for name in ("README.md", "top/README.md"):
+                        requested[impl / name] = classify(impl / name)
     snapshots = {path: read_optional(path) for path in requested}
+    for path, (kind, children) in requested.items():
+        if kind == "top":
+            source = children[0] / "README.md"
+            snapshots[source] = source.read_text()
+            manifest = path.parent / "SHA256SUMS"
+            snapshots[manifest] = read_optional(manifest)
     snapshots.update({path: read_optional(path) for path in RECORDS.values()})
     records = {arch: read_records(snapshots[path], arch) for arch, path in RECORDS.items()}
     implementations = sorted({item for kind, children in requested.values()
-                              if args.bench or kind != "aggregate" for item in children})
+                              if args.bench or kind != "aggregate" for item in children
+                              if is_implementation(item)})
     packages = {implementation: packaged_assemblies(implementation) for implementation in implementations}
     harnesses = {package.runner.parent: harness_digest(package.runner.parent)
                  for variants in packages.values() for package in variants.values() if package.runner}
+    originals = {impl: variants.copy() for impl, variants in packages.items()}
+    expected_harnesses = harnesses.copy()
+    outputs = {}
     if args.bench:
         architecture = args.cpu
         chosen = {}
         for implementation in implementations:
             package = packages[implementation].get(architecture)
+            if args.select_ecore:
+                if not implementation.is_relative_to(ROOT / "gf"):
+                    raise ValueError("--select-ecore is for gf/ packages with M4 support")
+                if package is None:
+                    package = packages[implementation].get("apple-m4-pcore")
             if package is None and architecture != PI5:
                 continue
-            if package is None or package.runner is None:
+            if package is None or (package.runner is None and not args.select_ecore):
                 raise ValueError(f"Missing {architecture} runner or selection: {implementation.relative_to(ROOT)}")
             chosen[implementation] = package.archive
         if not chosen:
@@ -880,11 +1078,16 @@ def run(args):
             print(f"Skipping {skipped} packages without a {architecture} runner", file=sys.stderr)
         with benchmark_session(architecture) as model:
             for implementation, selection in chosen.items():
+                if args.select_ecore:
+                    harnesses[implementation / "top" / architecture] = select_package(
+                        implementation, selection, args, model, packages[implementation],
+                        records[architecture], outputs, snapshots)
+                    continue
                 candidates = archives(implementation) if args.all_archives else [selection]
                 for archive in candidates:
                     print(f"Benchmarking {archive.relative_to(ROOT)} on {architecture}", file=sys.stderr, flush=True)
                     result = measure(ROOT, implementation, archive, model=model, architecture=architecture,
-                                     repetitions=args.reps, calls=args.calls)
+                                     repetitions=args.reps, calls=args.calls, audit=args.audit)
                     if artifact_digest(archive) != result["sha256"]:
                         raise ValueError(f"Archive changed after measurement: {archive.relative_to(ROOT)}")
                     if harnesses[implementation / "top" / architecture] != result["harness_sha256"]:
@@ -897,14 +1100,18 @@ def run(args):
                if row["harness_sha256"] == harnesses.get(ROOT / row["implementation"] / "top" / arch)}
         for arch, entries in records.items()
     }
-    outputs = {}
     if args.bench:
         outputs[RECORDS[args.cpu]] = serialize_records(records[args.cpu], args.cpu)
     for path, (kind, children) in requested.items():
-        outputs[path] = render(ROOT, path, kind, children, current_records, packages, document=snapshots[path])
-    changes = {path: content for path, content in outputs.items() if content != snapshots[path]}
+        source = path
+        if kind == "top":
+            source = children[0] / "README.md"
+            outputs[path.parent / "SHA256SUMS"] = package_manifest(path, packages[children[0]])
+        outputs[path] = render(ROOT, path, kind, children, current_records, packages, document=snapshots[source])
+    changes = {path: content for path, content in outputs.items()
+               if content != snapshots[path] or (path.name == "do" and not os.access(path, os.X_OK))}
     if args.write:
-        publish(changes, snapshots, packages, harnesses)
+        publish(changes, snapshots, originals, expected_harnesses)
         for path in changes:
             print(f"Updated {path.relative_to(ROOT)}")
     else:
@@ -934,17 +1141,30 @@ def main():
     parser.add_argument("--recursive", action="store_true", help="Include subordinate package READMEs")
     parser.add_argument("--list", action="store_true", help="List targets and their detected types")
     parser.add_argument("--bench", action="store_true", help="Validate and measure on this machine")
+    parser.add_argument("--audit", action="store_true",
+                        help="Also require the local tools/audit.py to pass before each benchmark (default: off)")
     parser.add_argument("--cpu", choices=tuple(ARCHITECTURE_LABELS),
                         help="Local benchmark target (default: cortex-a76 on Raspberry Pi 5)")
     parser.add_argument("--all-archives", action="store_true", help="Benchmark every opt archive")
+    parser.add_argument("--select-ecore", action="store_true",
+                        help="Screen all gf/ archives, recheck close E-core results and package the winner")
     parser.add_argument("--reps", type=int, help="Override the runner's sample count")
     parser.add_argument("--calls", type=int, help="Override calls per sample")
     actions = parser.add_mutually_exclusive_group()
     actions.add_argument("--write", action="store_true", help="Write the generated changes")
     actions.add_argument("--check", action="store_true", help="Exit 1 when generated content would change")
     args = parser.parse_args()
-    if not args.bench and (args.cpu or args.all_archives or args.reps is not None or args.calls is not None):
-        parser.error("--cpu, --all-archives, --reps, and --calls require --bench")
+    if args.select_ecore:
+        if not args.dir:
+            parser.error("--select-ecore requires --dir for the target field package or subtree")
+        if not args.bench or not args.write or args.cpu not in (None, "apple-m4-ecore"):
+            parser.error("--select-ecore requires --bench --write and targets apple-m4-ecore only")
+        args.cpu = "apple-m4-ecore"
+        args.reps = args.reps if args.reps is not None else 51
+        args.calls = args.calls if args.calls is not None else 65536
+        os.environ.setdefault("RANDOM_CASES", "16384")
+    if not args.bench and (args.audit or args.cpu or args.all_archives or args.reps is not None or args.calls is not None):
+        parser.error("--audit, --cpu, --all-archives, --reps, and --calls require --bench")
     if args.cpu is None:
         args.cpu = PI5
     if args.list and (args.bench or args.write or args.check):

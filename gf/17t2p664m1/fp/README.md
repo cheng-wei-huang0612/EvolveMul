@@ -1,6 +1,9 @@
-# Prime-field operations
+# Fp operations
 
-Each entry performs one prime-field operation per call.
+Each field element occupies 11 64-bit limbs, least significant first.
+
+The `mod*` operations use ordinary residues in $[0,p)$. `modmul_u64` takes a
+64-bit unsigned multiplier by value. `modmadd` computes $(AB+C)\bmod p$.
 
 <!-- BEGIN genReadme:aggregate-children -->
 

@@ -1,6 +1,10 @@
 # Fp2 Montgomery squaring
 
-`single` performs one operation per call, and `batch4` performs four independent operations per call. In Montgomery variant names, `{in}_{out}` gives the allowed input and output coefficient ranges. The range codes `ucano` and `ulazy2p` mean $[0,p)$ and $[0,2p)$, respectively.
+For a stored input $A$, the result is $A^2R^{-1}$ in $\mathbb{F}_{p^2}$ with
+$R=2^{384}$.
+
+Both variants accept coefficients in $[0,2p)$. Choose `ulazy2p_ucano` for
+output in $[0,p)$ or `ulazy2p_ulazy2p` for output in $[0,2p)$.
 
 <!-- BEGIN genReadme:aggregate-children -->
 

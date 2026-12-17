@@ -10,7 +10,7 @@ if [ "$#" -gt 1 ]; then
     printf '%s\n' 'Usage: ./do [assembly-file | --help]' >&2
     exit 2
 fi
-artifact=${1:-"$runner_dir/__4.opt.b2975407e9807251.s"}
+artifact=${1:-"$runner_dir/__5.opt.bb039f697efd7116.s"}
 case "$artifact" in /*) ;; *) artifact="$PWD/$artifact" ;; esac
 name=${artifact##*/}
 case "$name" in
@@ -34,7 +34,7 @@ case "$digest" in
         exit 1
         ;;
 esac
-if [ "$name" = '__4.opt.b2975407e9807251.s' ] && [ "$digest" != 'b2975407e98072516425da388dc7fd3da58d2076e5bc7bea55528762b34f1629' ]; then
+if [ "$name" = '__5.opt.bb039f697efd7116.s' ] && [ "$digest" != 'bb039f697efd7116199eff407c90d46b616f0b114d575845ca6c281531d29c40' ]; then
     printf '%s\n' 'The selected archive does not match its full SHA-256.' >&2
     exit 1
 fi

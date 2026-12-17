@@ -29,61 +29,93 @@ stores the real coefficient followed by the coefficient of $i$, with 11 little-e
 - The function writes the full output buffer. Input-only buffers and AAPCS64
   callee-saved state are preserved.
 
-## Selected assembly
+## Selected assembly and benchmarks
 
-| Architecture | Runner | Selected assembly | Full SHA-256 |
-| --- | --- | --- | --- |
-| `cortex-a76` | [`cortex-a76/do`](cortex-a76/do) | [`__0.opt.be5ba43a91fe4f40.s`](cortex-a76/__0.opt.be5ba43a91fe4f40.s) | `be5ba43a91fe4f40aa541055eca890d0c4214f7b4339d6d266c13c34a0147ff1` |
+| CPU | Runner | Selected assembly | Median cycles/call |
+| --- | --- | --- | ---: |
+| Cortex-A76 | [`cortex-a76/do`](cortex-a76/do) | [`__0.opt.be5ba43a91fe4f40.s`](cortex-a76/__0.opt.be5ba43a91fe4f40.s) | **1,417.278** |
 
 ## Run
 
-Run the commands below from the package directory. `./do` selects the Cortex-A76 runner
-on AArch64 Linux.
-The runners verify the archive before timing it. An optional path
-selects another assembly with the same ABI and arithmetic contract.
+Copy `top/` to use this package on its own. Run the commands from that
+directory. [`./do`](do) selects Cortex-A76 on AArch64 Linux. With no assembly
+path, it checks the selected archive against [`SHA256SUMS`](SHA256SUMS) before
+running correctness and ABI checks and timing the kernel.
 
-### Raspberry Pi 5
+```sh
+./do --help
+./do
+```
 
-Use AArch64 Linux with Advanced SIMD, a GNU-compatible C11 compiler
-and assembler, a POSIX shell, and `sha256sum`. Use `CC` and `CPU_FLAGS`
-to override the compiler and target flags. The command below runs the
-standalone verification and benchmark.
+To test another assembly with the same ABI and arithmetic contract, pass its
+path as the last argument. Relative paths start in this directory.
+
+### AArch64 Linux
+
+Use AArch64 Linux with Advanced SIMD, a POSIX shell, a GNU-compatible C11
+compiler and assembler, Linux development headers, `awk` and `sha256sum`.
+
+The native build uses `-O3 -std=c11 -Wall -Wextra -Werror -mcpu=cortex-a76`.
+Set `CC` or `CPU_FLAGS` to override the compiler or CPU flags.
+
+By default the runner tests 200,000 random inputs and times 31 samples of
+200,000 calls on CPU 1. Set `CPU` to change the CPU affinity.
+
+For a generic arm64 Linux build, set `CPU_FLAGS=-march=armv8-a`.
+
+To repeat the recorded Pi 5 workload, run
 
 ```sh
 CPU=1 RANDOM_CASES=2000000 REPS=51 CALLS=1000000 ./do
 ```
 
-For arm64 Docker, set `CPU_FLAGS=-march=armv8-a`.
+When Valgrind and `valgrind/memcheck.h` are available, `./do` runs both checks
+before native tests and timing. Otherwise it reports `SKIP` and continues. The
+following Linux commands require Valgrind and run only the requested checks.
+
+```sh
+./do --checktools
+./do --memcheck
+./do --ctgrind
+```
+
+## Verification
+
+### Correctness
+
+The independent reference uses schoolbook multiplication and limb-by-limb
+Montgomery reduction. [`common/test.c`](common/test.c) checks boundary and
+deterministic random inputs, exact aliases, buffer guards and input
+preservation. The ABI check covers callee-saved general-purpose and D
+registers.
+
+The Cortex-A76 archive passed 2,452,939 cases in arm64 Docker.
 
 ### Valgrind checks
 
-On AArch64 Linux, `./do` runs both checks before native tests when Valgrind
-and `valgrind/memcheck.h` are available. Otherwise it reports `SKIP` and
-continues natively. To require the checks and skip timing, use
-`./do --checktools [assembly-file]` or run one mode with `./do --memcheck`
-or `./do --ctgrind`. See `./do --help` for archive requirements.
+[`common/run_checktools.c`](common/run_checktools.c) makes 1,424 calls per
+mode. It tests all 5 alias patterns and both eight-byte alignments modulo 16
+for each distinct buffer.
 
-[`common/run_checktools.c`](common/run_checktools.c) makes 1,424 calls per mode
-across all legal exact aliases and both eight-byte alignments modulo 16.
-The `--memcheck` pass guards buffer boundaries and checks that every
-output bit is defined. The `--ctgrind` pass marks the inputs secret to
-detect secret-dependent branches and memory addresses on the paths exercised.
-Both the real and imaginary coefficients must match the reference.
+Each output coefficient must be below $p$ and match the reference modulo $p$.
 
-## Verification and benchmarks
+`--memcheck` checks buffer bounds and output initialization. `--ctgrind` marks
+all inputs secret to detect secret-dependent branches and memory addresses on
+the paths exercised. Valgrind errors return exit status 99.
 
-The Pi 5 and arm64 Docker each passed 2,452,939 cases against the
-independent schoolbook and limb-REDC references. Tests cover boundary
-and random inputs, exact aliases, buffer guards, and AAPCS64 register
-preservation.
+### Benchmark protocol
 
-The Pi 5 timings use pinned, unscaled user-mode hardware cycles from
-Linux `perf_event_open`. When the counter cannot open, the runner labels
-estimated cycles separately.
+The Pi 5 benchmark counts pinned, unscaled user-mode hardware cycles with
+`perf_event_open`. It includes call and loop overhead. If the counter cannot
+open, the runner labels estimates from a dependent ADD chain separately.
 
-The benchmark used 51 samples of one million calls over 256 deterministic
-operand pairs, after 20,000 warm-up calls. Call and loop overhead is included.
+The Pi 5 runner warms up each target with 20,000 calls and cycles through 256
+deterministic operand sets with disjoint input and output buffers. It reports
+empty-call overhead separately.
 
-| CPU | Median hardware cycles/call |
-| --- | ---: |
-| Cortex-A76 | **1417.278** |
+`REPS` sets the sample count (3–101) and `CALLS` sets the calls per sample (at
+least 1,000). `RANDOM_CASES` controls the random part of the correctness suite.
+
+| CPU | Samples | Calls per sample | Correctness cases |
+| --- | ---: | ---: | ---: |
+| Pi 5 Cortex-A76 (CPU 1) | 51 | 1,000,000 | 2,452,939 |

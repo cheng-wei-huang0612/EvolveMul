@@ -1,6 +1,8 @@
 # Fp operations
 
-In variant names, `{in}_{out}` gives the input and output coefficient ranges.
+Each field element occupies 9 64-bit limbs, least significant first.
+
+`montmul` and `montsqr` use Montgomery residues with $R=2^{576}$.
 
 <!-- BEGIN genReadme:aggregate-children -->
 

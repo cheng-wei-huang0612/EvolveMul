@@ -4,7 +4,7 @@ runner_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 common_dir="$runner_dir/../common"
 CC=${CC:-cc}
 CPU_FLAGS=${CPU_FLAGS:--mcpu=cortex-a76}
-artifact=${1:-"$runner_dir/__14.opt.cb9135d6735fe35f.s"}
+artifact=${1:-"$runner_dir/__17.opt.8e8e951e5fdb65dd.s"}
 case "$artifact" in /*) ;; *) artifact="$PWD/$artifact" ;; esac
 test -f "$artifact"
 sha256sum "$artifact"

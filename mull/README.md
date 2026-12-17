@@ -10,14 +10,23 @@ assembly and cycle counts for the archives in `opt/`. Follow the
 **Standalone package** link for build and test instructions. You can
 copy the `top/` directory to run the selected kernel on its own.
 
-To test and benchmark the 256-bit kernel from this directory, use AArch64
-Linux with a GNU-compatible C compiler and assembler, Linux development
-headers, and `sha256sum`.
+On AArch64 Linux, `./do` runs the Cortex-A76 selection. It needs a
+GNU-compatible C compiler and assembler, Linux development headers and
+`sha256sum`. On native Apple M4 macOS, it runs the P-core selection by
+default. Use `CORE=ecore` for the E-core selection. The M4 runners require
+Apple Clang, `otool`, Python 3, `ld.lld` and `llvm-objcopy`.
 
 ```sh
 ./256bits/top/do --help
 ./256bits/top/do
+CORE=ecore ./256bits/top/do  # Apple M4 only
 ```
+
+The Apple M4 columns show independent-call PMU medians for the two core
+types. An asterisk marks code that temporarily uses `x29` as scratch.
+These benchmarks can break frame-pointer unwinding on Apple platforms.
+
+[Raspberry Pi 5 results for all operand sizes](../README.md#full-width-multiplication)
 
 <!-- BEGIN genReadme:aggregate-children -->
 

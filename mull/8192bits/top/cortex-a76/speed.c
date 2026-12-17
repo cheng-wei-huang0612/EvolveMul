@@ -106,8 +106,14 @@ static int compare(const void *a,const void *b) {
     return (x>y)-(x<y);
 }
 
+static int compare_raw(const void *a,const void *b) {
+    uint64_t x=*(const uint64_t *)a,y=*(const uint64_t *)b;
+    return (x>y)-(x<y);
+}
+
 static void report(const char *name,multiply fn,int fd,unsigned reps,unsigned long n,double add_ns) {
     double values[101],times[101];
+    uint64_t raw[101];
     batch(fn,20000);
     for(unsigned k=0;k<reps;++k) {
         struct counter_read before={0},after={0};
@@ -118,12 +124,18 @@ static void report(const char *name,multiply fn,int fd,unsigned reps,unsigned lo
         if(fd>=0) { cycles_end(fd); after=read_cycles(fd); }
         times[k]=(stop-start)/(double)n;
         values[k]=fd>=0 ? cycles_delta(before,after)/(double)n : times[k]/add_ns;
+        if(fd>=0) raw[k]=after.value-before.value;
     }
     qsort(values,reps,sizeof *values,compare); qsort(times,reps,sizeof *times,compare);
     unsigned p90=(unsigned)((reps-1)*0.9);
     printf("%s %s min=%.3f median=%.3f p90=%.3f ns/call=%.3f reps=%u calls=%lu\n",
            name,fd>=0?"hardware_cycles/call":"estimated_cycles/call",
            values[0],values[reps/2],values[p90],times[reps/2],reps,n);
+    if(fd>=0) {
+        qsort(raw,reps,sizeof *raw,compare_raw);
+        printf("%s raw_median_cycles=%" PRIu64 " calls=%lu sample_rank=%u\n",
+               name,raw[reps/2],n,reps/2+1);
+    }
 }
 
 int main(void) {

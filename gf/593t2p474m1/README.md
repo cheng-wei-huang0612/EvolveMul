@@ -1,6 +1,7 @@
-# Field modulo 593 × 2^474 − 1
+# Field modulo $593\cdot 2^{474}-1$
 
-MIKE names this field `p474_593`. `fp` contains base-field operations and `fp2` contains quadratic-extension operations.
+The modulus is a 484-bit prime known in MIKE as `p474_593`. Choose `fp` for
+the prime field or `fp2` for its quadratic extension.
 
 <!-- BEGIN genReadme:aggregate-children -->
 

@@ -34,7 +34,8 @@ Work modulo $p=27\cdot 2^{500} - 1$. A field element uses 8 little-endian 64-bit
 
 ## Archived assembly cycle counts
 
-Hardware columns report independent-call medians or matched measurements.
+The table reports hardware cycles per call. Values come from matched
+comparisons or the median of independent calls.
 
 | Archived assembly | Cortex-A76 hardware cycles/call |
 | --- | ---: |

@@ -1,0 +1,58 @@
+#!/bin/sh
+set -eu
+
+runner_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+common_dir="$runner_dir/../common"
+case ${1:-} in
+    -h|--help) exec "$runner_dir/../do" --help ;;
+esac
+if [ "$#" -gt 1 ]; then
+    printf '%s\n' 'Usage: ./do [assembly-file | --help]' >&2
+    exit 2
+fi
+artifact=${1:-"$runner_dir/__2.opt.1c67f2acadd8c9d8.s"}
+case "$artifact" in /*) ;; *) artifact="$PWD/$artifact" ;; esac
+name=${artifact##*/}
+case "$name" in
+    __*.opt.*.s) expected=${name%.s}; expected=${expected##*.opt.} ;;
+    *)
+        printf '%s\n' 'Expected a hash-named __NUMBER.opt.DIGEST.s assembly file.' >&2
+        exit 2
+        ;;
+esac
+case "$expected" in ''|*[!0-9a-f]*) exit 2 ;; esac
+if [ "${#expected}" -lt 16 ] || [ "${#expected}" -gt 64 ]; then
+    printf '%s\n' 'The archive filename needs a 16-to-64-digit SHA-256 prefix.' >&2
+    exit 2
+fi
+archive_hash=$(sha256sum -- "$artifact")
+digest=${archive_hash%% *}
+case "$digest" in
+    "$expected"*) ;;
+    *)
+        printf '%s\n' 'Assembly bytes do not match their archive filename.' >&2
+        exit 1
+        ;;
+esac
+if [ "$name" = '__2.opt.1c67f2acadd8c9d8.s' ] && [ "$digest" != '1c67f2acadd8c9d8052d463689367d812783d4d84839112e3c0bd6b087b1daff' ]; then
+    printf '%s\n' 'The selected archive does not match its full SHA-256.' >&2
+    exit 1
+fi
+printf '%s\n' "$archive_hash"
+
+compiler=${CC:-cc}
+cpu_flags=${CPU_FLAGS:--mcpu=cortex-a76}
+build=$(mktemp -d "${TMPDIR:-/tmp}/evolvemul-sat64.XXXXXXXX")
+trap 'rm -rf -- "$build"' EXIT
+trap 'exit 1' HUP INT TERM
+
+# Word splitting permits the project's compiler and CPU flag lists.
+$compiler -O3 -std=c11 -Wall -Wextra -Werror $cpu_flags \
+    "$common_dir/test.c" "$common_dir/abi.S" "$artifact" -o "$build/test"
+"$build/test"
+if [ "${TEST_ONLY:-0}" = 1 ]; then
+    exit 0
+fi
+$compiler -O3 -std=c11 -Wall -Wextra -Werror $cpu_flags \
+    "-DARTIFACT=\"$name\"" -I "$common_dir" "$runner_dir/speed.c" "$artifact" -o "$build/speed"
+"$build/speed"

@@ -36,7 +36,8 @@ The selected score is the candidate median from a bracketed comparison.
 
 ## Archived assembly cycle counts
 
-Hardware columns report independent-call medians or matched measurements.
+The table reports hardware cycles per call. Values come from matched
+comparisons or the median of independent calls.
 
 | Archived assembly | Cortex-A76 hardware cycles/call |
 | --- | ---: |

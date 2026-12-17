@@ -1,4 +1,4 @@
-# Standalone Valgrind checks
+# Standalone checks and runners
 
 Run the [generator](../generate_checktools.py) from the repository root after
 changing a template, adding a package or changing a native archive selection.
@@ -7,11 +7,23 @@ of `top/` can run by itself.
 
 ```sh
 python3 scripts/generate_checktools.py
+./scripts/genReadme.sh --dir=gf --dir=mull --recursive --write
 python3 scripts/generate_checktools.py --check
+./scripts/genReadme.sh --dir=gf --dir=mull --recursive --check
 ```
 
+`genReadme.sh` checks the packaged copies against `opt/` and generates the
+standalone README and `top/SHA256SUMS`. The [digest check](verify-archive.sh.in)
+verifies the default archive for the requested CPU before executing it.
+
 `--check` compares the generated contents and executable bits without writing
-files. To run the checks, use AArch64 Linux with Valgrind and its headers.
+files. For full-width multiplication on Apple M4, put one byte-identical
+`opt/` archive in each of `top/apple-m4-pcore/` and `top/apple-m4-ecore/`.
+The generator verifies both copies, pins their SHA-256 digests in the
+launchers and copies the [native harness](mull-m4/) into `top/common/m4/`.
+Run `./do` or `CORE=ecore ./do` in the package on native Apple M4 macOS.
+
+To run the Valgrind checks, use AArch64 Linux with Valgrind and its headers.
 For example, to check the selected kernel and then every archived version
 of the same operation, run
 

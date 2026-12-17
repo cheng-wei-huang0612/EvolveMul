@@ -39,13 +39,14 @@ stores the real coefficient followed by the coefficient of $i$, with 8 little-en
 
 ## Archived assembly cycle counts
 
-Hardware columns report independent-call medians or matched measurements.
+The table reports hardware cycles per call. Values come from matched
+comparisons or the median of independent calls.
 
 | Archived assembly | Cortex-A76 hardware cycles/call |
 | --- | ---: |
-| [`__0.opt.42cad0c341032a8c.s`](opt/__0.opt.42cad0c341032a8c.s) | 1021.905 |
-| [`__1.opt.e2a4b3b72dbc9988.s`](opt/__1.opt.e2a4b3b72dbc9988.s) | 1022.057 |
-| [`__2.opt.b534b96cf3a80ea5.s`](opt/__2.opt.b534b96cf3a80ea5.s) | 1015.967 |
+| [`__0.opt.42cad0c341032a8c.s`](opt/__0.opt.42cad0c341032a8c.s) | 1,021.905 |
+| [`__1.opt.e2a4b3b72dbc9988.s`](opt/__1.opt.e2a4b3b72dbc9988.s) | 1,022.057 |
+| [`__2.opt.b534b96cf3a80ea5.s`](opt/__2.opt.b534b96cf3a80ea5.s) | 1,015.967 |
 | [`__3.opt.ef5949a8f423afae.s`](opt/__3.opt.ef5949a8f423afae.s) | 971.685 |
 | [`__4.opt.c73d3fdbb55fad52.s`](opt/__4.opt.c73d3fdbb55fad52.s) | 921.872 |
 | [`__5.opt.e683ec09509e0c63.s`](opt/__5.opt.e683ec09509e0c63.s) | 939.785 |

@@ -34,6 +34,9 @@ Work modulo $p=2^{255} - 19$. A field element uses 4 little-endian 64-bit limbs.
 
 ## Archived assembly cycle counts
 
+Each entry gives the median number of hardware cycles per independent call,
+including call and loop overhead.
+
 | Archived assembly | Cortex-A76 hardware cycles/call |
 | --- | ---: |
 | [`__0.opt.60da87ced0eba76c.s`](opt/__0.opt.60da87ced0eba76c.s) | 154.226 |

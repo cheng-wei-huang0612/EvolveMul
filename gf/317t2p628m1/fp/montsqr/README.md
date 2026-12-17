@@ -1,6 +1,9 @@
 # Fp Montgomery squaring
 
-`ucano_ucano` accepts and returns canonical Montgomery coefficients in $[0,p)$.
+For a stored input $A$, the result is $A^2R^{-1}$ in $\mathbb{F}_p$ with
+$R=2^{640}$.
+
+`ucano_ucano` accepts and returns canonical coefficients in $[0,p)$.
 
 <!-- BEGIN genReadme:aggregate-children -->
 

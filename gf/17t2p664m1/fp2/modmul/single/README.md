@@ -35,12 +35,13 @@ stores the real coefficient followed by the coefficient of $i$, with 11 little-e
 
 | CPU | Archived assembly | Hardware cycles/call |
 | --- | --- | ---: |
-| Cortex-A76 | [`__0.opt.323ce1dfb57cb762.s`](opt/__0.opt.323ce1dfb57cb762.s) | **1698.863** |
+| Cortex-A76 | [`__0.opt.323ce1dfb57cb762.s`](opt/__0.opt.323ce1dfb57cb762.s) | **1,698.863** |
 
 ## Archived assembly cycle counts
 
-Hardware columns report independent-call medians or matched measurements.
+The table reports hardware cycles per call. Values come from matched
+comparisons or the median of independent calls.
 
 | Archived assembly | Cortex-A76 hardware cycles/call |
 | --- | ---: |
-| [`__0.opt.323ce1dfb57cb762.s`](opt/__0.opt.323ce1dfb57cb762.s) | 1698.863 |
+| [`__0.opt.323ce1dfb57cb762.s`](opt/__0.opt.323ce1dfb57cb762.s) | 1,698.863 |

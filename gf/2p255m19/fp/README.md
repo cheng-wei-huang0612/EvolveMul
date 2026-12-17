@@ -1,6 +1,12 @@
-# Prime-field operations
+# Fp operations
 
-Each entry performs one prime-field operation per call. The `mod*` operations use ordinary residues. The `mont*` operations use Montgomery residues with $R=2^{256}$, so one is represented by 38.
+Each field element occupies 4 64-bit limbs, least significant first.
+
+The `mod*` operations use ordinary residues in $[0,p)$. `modmul_u64` takes a
+64-bit unsigned multiplier by value. `modmadd` computes $(AB+C)\bmod p$.
+
+`montmul` and `montsqr` use Montgomery residues with $R=2^{256}$, so the
+representation of one is 38.
 
 <!-- BEGIN genReadme:aggregate-children -->
 

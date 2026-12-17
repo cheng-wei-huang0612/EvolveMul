@@ -41,8 +41,8 @@ stores the real coefficient followed by the coefficient of $i$, with 8 little-en
 
 ## Archived assembly cycle counts
 
-Each column reports median hardware cycles per call on the indicated CPU.
-The benchmark uses independent inputs and includes call and loop overhead.
+Each entry gives the median number of hardware cycles per independent call,
+including call and loop overhead.
 
 | Archived assembly | Cortex-A76 hardware cycles/call | Apple M4 P-core PMU cycles/call | Apple M4 E-core PMU cycles/call |
 | --- | ---: | ---: | ---: |

@@ -31,9 +31,12 @@ $R=2^{576}$. Each coefficient uses 9 little-endian 64-bit limbs.
 
 | CPU | Archived assembly | Hardware cycles/call |
 | --- | --- | ---: |
-| Cortex-A76 | [`__6.opt.1157ee43b54808d6.s`](opt/__6.opt.1157ee43b54808d6.s) | **181.360** |
+| Cortex-A76 | [`__6.opt.fd298275f0588cdc.s`](opt/__6.opt.fd298275f0588cdc.s) | **171.109** |
 
 ## Archived assembly cycle counts
+
+Each entry gives the median number of hardware cycles per independent call,
+including call and loop overhead.
 
 | Archived assembly | Cortex-A76 hardware cycles/call |
 | --- | ---: |
@@ -46,3 +49,5 @@ $R=2^{576}$. Each coefficient uses 9 little-endian 64-bit limbs.
 | [`__5.opt.25f0eff49beecd0e.s`](opt/__5.opt.25f0eff49beecd0e.s) | 184.859 |
 | [`__6.opt.72fd93dc4573e262.s`](opt/__6.opt.72fd93dc4573e262.s) | 182.227 |
 | [`__6.opt.1157ee43b54808d6.s`](opt/__6.opt.1157ee43b54808d6.s) | 181.360 |
+| [`__6.opt.eafe40f8ffc9fc2a.s`](opt/__6.opt.eafe40f8ffc9fc2a.s) | 178.610 |
+| [`__6.opt.fd298275f0588cdc.s`](opt/__6.opt.fd298275f0588cdc.s) | 171.109 |

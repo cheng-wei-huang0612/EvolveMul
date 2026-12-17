@@ -1,6 +1,10 @@
-# Quadratic extension field operations
+# Fp2 operations
 
-`single` performs one operation per call, and `batch4` performs four independent operations per call. In Montgomery variant names, `{in}_{out}` gives the allowed input and output coefficient ranges.
+For $a_0+a_1i$ with $i^2=-1$, the buffer stores $a_0$ followed by $a_1$. Each
+coefficient occupies 11 64-bit limbs, least significant first.
+
+`modmul` uses ordinary residues in $[0,p)$. `montmul` and `montsqr` use
+Montgomery residues with $R=2^{704}$.
 
 <!-- BEGIN genReadme:aggregate-children -->
 

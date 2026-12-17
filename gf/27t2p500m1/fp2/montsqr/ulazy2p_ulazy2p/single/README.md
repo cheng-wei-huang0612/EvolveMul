@@ -38,15 +38,10 @@ stores the real coefficient followed by the coefficient of $i$, with 8 little-en
 | Apple M4 P-core | [`__17.opt.221a126d60f7d6aa.s`](opt/__17.opt.221a126d60f7d6aa.s) | **111.323** |
 | Apple M4 E-core | [`__18.opt.1a29672d2de322fc.s`](opt/__18.opt.1a29672d2de322fc.s) | **228.569** |
 
-The Pi 5 comparison used 31 samples of 32,768 calls per archive. The archive
-with the lowest median became the default. The Pi 5 value above comes from a
-separate run of 51 samples of 1,000,000 calls. The Apple M4 selections used
-paired PMU comparisons.
-
 ## Archived assembly cycle counts
 
-Each column reports median hardware cycles per call on the indicated CPU.
-The benchmark uses independent inputs and includes call and loop overhead.
+Each entry gives the median number of hardware cycles per independent call,
+including call and loop overhead.
 
 | Archived assembly | Cortex-A76 hardware cycles/call | Apple M4 P-core PMU cycles/call | Apple M4 E-core PMU cycles/call |
 | --- | ---: | ---: | ---: |

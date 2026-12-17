@@ -1,6 +1,7 @@
-# Field modulo 633 × 2^308 − 1
+# Field modulo $633\cdot 2^{308}-1$
 
-MIKE names this field `p308_633`. `fp` contains base-field operations and `fp2` contains quadratic-extension operations.
+The modulus is a 318-bit prime known in MIKE as `p308_633`. Choose `fp` for
+the prime field or `fp2` for its quadratic extension.
 
 <!-- BEGIN genReadme:aggregate-children -->
 

@@ -2,8 +2,8 @@
 set -eu
 runner_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 common_dir="$runner_dir/../common"
-artifact="$runner_dir/__20.opt.5cb9a9e8af2d25bb.s"
-digest=5cb9a9e8af2d25bbcc4c44d62c35c5d7cf8aae194446d777af189e1193a679e8
+artifact="$runner_dir/__22.opt.8c47c714456c786e.s"
+digest=8c47c714456c786e390b81b8372379b6c1b0e13a5c60239e2fcc17036b31df86
 if [ "$#" -ne 0 ]; then
     printf '%s\n' 'This package builds its selected archive. Configure it with environment variables.' >&2
     exit 1

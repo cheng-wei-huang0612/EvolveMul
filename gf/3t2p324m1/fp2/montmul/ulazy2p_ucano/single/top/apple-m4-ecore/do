@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+runner_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+if [ "$#" -eq 0 ]; then
+    (cd "$runner_dir" && shasum -a 256 -c SHA256 >/dev/null)
+    set -- "$runner_dir/$(cut -c 67- "$runner_dir/SHA256")"
+fi
+exec python3 -B "$runner_dir/../common/benchmark_m4.py" --core ecore --standalone single "$@"

@@ -38,15 +38,10 @@ limbs each. The Montgomery radix is $R=2^{384}$.
 | Apple M4 P-core | [`__20.opt.7f295b6d651e0388.s`](opt/__20.opt.7f295b6d651e0388.s) | **69.482** |
 | Apple M4 E-core | [`__21.opt.28f3b676ba1be752.s`](opt/__21.opt.28f3b676ba1be752.s) | **114.538** |
 
-The Pi 5 comparison used 31 samples of 32,768 calls per archive. The archive
-with the lowest median became the default. The Pi 5 value above comes from a
-separate run of 51 samples of 1,000,000 calls. The Apple M4 selections used
-paired PMU comparisons.
-
 ## Archived assembly cycle counts
 
-Each column reports median hardware cycles per call on the indicated CPU.
-The benchmark uses independent inputs and includes call and loop overhead.
+Each entry gives the median number of hardware cycles per independent call,
+including call and loop overhead.
 
 <!-- BEGIN genReadme:archive-cycles -->
 

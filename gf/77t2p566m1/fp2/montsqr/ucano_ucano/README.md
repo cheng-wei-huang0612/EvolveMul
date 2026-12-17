@@ -1,6 +1,7 @@
-# Canonical Fp2 Montgomery squaring
+# Fp2 Montgomery squaring with canonical input and output
 
-`single` performs one operation per call with canonical inputs and outputs.
+Input and output coefficients are in $[0,p)$. `single` computes one square per
+call.
 
 <!-- BEGIN genReadme:aggregate-children -->
 

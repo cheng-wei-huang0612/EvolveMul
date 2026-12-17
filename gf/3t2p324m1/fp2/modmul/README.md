@@ -1,6 +1,8 @@
 # Fp2 modular multiplication
 
-`single` performs one operation per call, and `batch4` performs four independent operations per call.
+Each product uses ordinary residues. Input and output coefficients are in
+$[0,p)$. `single` computes one product per call. `batch4` computes four
+independent products per call.
 
 <!-- BEGIN genReadme:aggregate-children -->
 

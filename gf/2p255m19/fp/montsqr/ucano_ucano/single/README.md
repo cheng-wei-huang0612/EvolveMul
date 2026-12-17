@@ -36,6 +36,9 @@ The Montgomery representation of one is $R \bmod p=38$.
 
 ## Archived assembly cycle counts
 
+Each entry gives the median number of hardware cycles per independent call,
+including call and loop overhead.
+
 | Archived assembly | Cortex-A76 hardware cycles/call |
 | --- | ---: |
 | [`__0.opt.687ff00329e8d39b.s`](opt/__0.opt.687ff00329e8d39b.s) | 110.316 |

@@ -1,5 +1,8 @@
 #include "field.h"
 
+#ifdef M4_E_CORE
+#include "m4_pmu.h"
+#endif
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -301,6 +304,11 @@ static void check_lazy_edges(void) {
 }
 
 int main(void) {
+#ifdef M4_E_CORE
+    struct counters before[2];
+    m4_request_qos();
+    read_counters(before);
+#endif
     init_inverse_radix();
     check_abi();
     check_montgomery_edges();
@@ -325,6 +333,14 @@ int main(void) {
         if (i < 1024)
             check_aliases(a, b);
     }
+#ifdef M4_E_CORE
+    struct counters delta;
+    if (!m4_target_delta(before, &delta)) {
+        fputs("Correctness run did not stay on the E-core performance level\n", stderr);
+        return 75;
+    }
+    puts("E-core PMU residency verified for the full correctness suite");
+#endif
     printf("PASS %lu cases (radix-2^32 products, bitwise remainder, independent Montgomery inverse, alias and guard checks); "
            "AAPCS64 GPR and D-register checks passed\n", cases);
     return 0;

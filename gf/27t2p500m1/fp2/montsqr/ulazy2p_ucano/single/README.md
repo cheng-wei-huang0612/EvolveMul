@@ -34,19 +34,14 @@ stores the real coefficient followed by the coefficient of $i$, with 8 little-en
 
 | CPU | Archived assembly | Hardware cycles/call |
 | --- | --- | ---: |
-| Cortex-A76 | [`__20.opt.8f4258098f7adcd8.s`](opt/__20.opt.8f4258098f7adcd8.s) | **420.893** |
-| Apple M4 P-core | [`__19.opt.5958257a629795dd.s`](opt/__19.opt.5958257a629795dd.s) | **116.106** |
-| Apple M4 E-core | [`__20.opt.8f4258098f7adcd8.s`](opt/__20.opt.8f4258098f7adcd8.s) | **234.894** |
-
-The Pi 5 comparison used 31 samples of 32,768 calls per archive. The archive
-with the lowest median became the default. The Pi 5 value above comes from a
-separate run of 51 samples of 1,000,000 calls. The Apple M4 selections used
-paired PMU comparisons.
+| Cortex-A76 | [`__21.opt.e865cb0ee4010ea7.s`](opt/__21.opt.e865cb0ee4010ea7.s) | **420.520** |
+| Apple M4 P-core | [`__21.opt.e865cb0ee4010ea7.s`](opt/__21.opt.e865cb0ee4010ea7.s) | **115.812** |
+| Apple M4 E-core | [`__20.opt.8f4258098f7adcd8.s`](opt/__20.opt.8f4258098f7adcd8.s) | **234.603** |
 
 ## Archived assembly cycle counts
 
-Each column reports median hardware cycles per call on the indicated CPU.
-The benchmark uses independent inputs and includes call and loop overhead.
+Each entry gives the median number of hardware cycles per independent call,
+including call and loop overhead.
 
 | Archived assembly | Cortex-A76 hardware cycles/call | Apple M4 P-core PMU cycles/call | Apple M4 E-core PMU cycles/call |
 | --- | ---: | ---: | ---: |
@@ -85,4 +80,5 @@ The benchmark uses independent inputs and includes call and loop overhead.
 | [`__17.opt.730043136f1690c6.s`](opt/__17.opt.730043136f1690c6.s) | 1,021.953 | 121.649 | 340.488 |
 | [`__18.opt.b08fd2f27f54a9c2.s`](opt/__18.opt.b08fd2f27f54a9c2.s) | 1,024.214 | 118.569 | 337.874 |
 | [`__19.opt.5958257a629795dd.s`](opt/__19.opt.5958257a629795dd.s) | 1,038.020 | 116.106 | 348.439 |
-| [`__20.opt.8f4258098f7adcd8.s`](opt/__20.opt.8f4258098f7adcd8.s) | 420.893 | 118.606 | 234.894 |
+| [`__20.opt.8f4258098f7adcd8.s`](opt/__20.opt.8f4258098f7adcd8.s) | 420.893 | 118.606 | 234.603 |
+| [`__21.opt.e865cb0ee4010ea7.s`](opt/__21.opt.e865cb0ee4010ea7.s) | 420.520 | 115.812 | 235.874 |

@@ -1,6 +1,9 @@
 # Fp2 Montgomery multiplication
 
-`ucano_ucano` accepts and returns canonical Montgomery coefficients in $[0,p)$.
+For stored inputs $A$ and $B$, the result is $ABR^{-1}$ in $\mathbb{F}_{p^2}$
+with $R=2^{384}$.
+
+`ucano_ucano` accepts and returns canonical coefficients in $[0,p)$.
 
 <!-- BEGIN genReadme:aggregate-children -->
 

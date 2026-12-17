@@ -27,34 +27,40 @@ The operands are unsigned 256-bit integers in little-endian 64-bit limbs.
 
 | CPU | Archived assembly | Hardware cycles/call |
 | --- | --- | ---: |
-| Cortex-A76 | [`__23.opt.3c6fdadabdcf07aa.s`](opt/__23.opt.3c6fdadabdcf07aa.s) | **55.489** |
+| Cortex-A76 | [`__26.opt.e4b63c3bce94e083.s`](opt/__26.opt.e4b63c3bce94e083.s) | **41.957** |
+| Apple M4 P-core | [`__0.opt.329990f4180145d4.s`](opt/__0.opt.329990f4180145d4.s) | **14.705** |
+| Apple M4 E-core | [`__26.opt.e4b63c3bce94e083.s`](opt/__26.opt.e4b63c3bce94e083.s) | **38.906** |
 
 ## Archived assembly cycle counts
 
-| Archived assembly | Cortex-A76 hardware cycles/call |
-| --- | ---: |
-| [`__0.opt.329990f4180145d4.s`](opt/__0.opt.329990f4180145d4.s) | 112.002 |
-| [`__1.opt.e0ab3a76a0c8fdb0.s`](opt/__1.opt.e0ab3a76a0c8fdb0.s) | 112.001 |
-| [`__2.opt.973f747796652cb7.s`](opt/__2.opt.973f747796652cb7.s) | 112.001 |
-| [`__3.opt.daf700a03b719792.s`](opt/__3.opt.daf700a03b719792.s) | 112.001 |
-| [`__4.opt.bdf27cbd2d013518.s`](opt/__4.opt.bdf27cbd2d013518.s) | 80.002 |
-| [`__5.opt.96979bbd0182f62d.s`](opt/__5.opt.96979bbd0182f62d.s) | 73.752 |
-| [`__6.opt.931d560c66dec0b9.s`](opt/__6.opt.931d560c66dec0b9.s) | 84.639 |
-| [`__7.opt.dead406418478d1e.s`](opt/__7.opt.dead406418478d1e.s) | 72.220 |
-| [`__8.opt.300721da5e468098.s`](opt/__8.opt.300721da5e468098.s) | 76.162 |
-| [`__9.opt.b5db8c931696ee81.s`](opt/__9.opt.b5db8c931696ee81.s) | 85.598 |
-| [`__10.opt.da0fc786e82e0333.s`](opt/__10.opt.da0fc786e82e0333.s) | 85.034 |
-| [`__11.opt.af16e6df1a0defb4.s`](opt/__11.opt.af16e6df1a0defb4.s) | 84.789 |
-| [`__12.opt.f6bf8cd6b98615e7.s`](opt/__12.opt.f6bf8cd6b98615e7.s) | 87.296 |
-| [`__13.opt.a668fb371c0293dd.s`](opt/__13.opt.a668fb371c0293dd.s) | 86.763 |
-| [`__14.opt.3e0f1959e26aed9f.s`](opt/__14.opt.3e0f1959e26aed9f.s) | 87.740 |
-| [`__15.opt.25dc3017de09b62d.s`](opt/__15.opt.25dc3017de09b62d.s) | 89.446 |
-| [`__16.opt.bec1e2b92bdb3a9c.s`](opt/__16.opt.bec1e2b92bdb3a9c.s) | 85.035 |
-| [`__17.opt.5a8466237034020a.s`](opt/__17.opt.5a8466237034020a.s) | 73.565 |
-| [`__17.opt.ea1453b62f42feff.s`](opt/__17.opt.ea1453b62f42feff.s) | 75.793 |
-| [`__18.opt.ce6db32ed2db566a.s`](opt/__18.opt.ce6db32ed2db566a.s) | 88.458 |
-| [`__19.opt.f7849ef3eb77997d.s`](opt/__19.opt.f7849ef3eb77997d.s) | 70.322 |
-| [`__20.opt.04d8fdc14b5b5ad0.s`](opt/__20.opt.04d8fdc14b5b5ad0.s) | 64.359 |
-| [`__21.opt.e1f5eeaec44941e3.s`](opt/__21.opt.e1f5eeaec44941e3.s) | 64.252 |
-| [`__22.opt.4f230290d5f38114.s`](opt/__22.opt.4f230290d5f38114.s) | 57.752 |
-| [`__23.opt.3c6fdadabdcf07aa.s`](opt/__23.opt.3c6fdadabdcf07aa.s) | 55.489 |
+| Archived assembly | Cortex-A76 hardware cycles/call | Apple M4 P-core PMU cycles/call | Apple M4 E-core PMU cycles/call |
+| --- | ---: | ---: | ---: |
+| [`__0.opt.329990f4180145d4.s`](opt/__0.opt.329990f4180145d4.s) | 112.002 | 14.705 | 39.092 |
+| [`__1.opt.e0ab3a76a0c8fdb0.s`](opt/__1.opt.e0ab3a76a0c8fdb0.s) | 112.001 | 14.802 | 39.498 |
+| [`__2.opt.973f747796652cb7.s`](opt/__2.opt.973f747796652cb7.s) | 112.001 | 16.078 | 41.010 |
+| [`__3.opt.daf700a03b719792.s`](opt/__3.opt.daf700a03b719792.s) | 112.001 | 16.495 | 41.044 |
+| [`__4.opt.bdf27cbd2d013518.s`](opt/__4.opt.bdf27cbd2d013518.s) | 80.002 | 25.695 | 66.776 |
+| [`__5.opt.96979bbd0182f62d.s`](opt/__5.opt.96979bbd0182f62d.s) | 73.752 | 25.780 | 67.954 |
+| [`__6.opt.931d560c66dec0b9.s`](opt/__6.opt.931d560c66dec0b9.s) | 84.639 | 17.300 | 41.578 |
+| [`__7.opt.dead406418478d1e.s`](opt/__7.opt.dead406418478d1e.s) | 72.220 | 27.921 | 51.357 |
+| [`__8.opt.300721da5e468098.s`](opt/__8.opt.300721da5e468098.s) | 76.162 | 26.578 | 50.702 |
+| [`__9.opt.b5db8c931696ee81.s`](opt/__9.opt.b5db8c931696ee81.s) | 85.598 | 28.162 | 53.471 |
+| [`__10.opt.da0fc786e82e0333.s`](opt/__10.opt.da0fc786e82e0333.s) | 85.034 | 27.752 | 52.801 |
+| [`__11.opt.af16e6df1a0defb4.s`](opt/__11.opt.af16e6df1a0defb4.s) | 84.789 | 25.676 | 50.921 |
+| [`__12.opt.f6bf8cd6b98615e7.s`](opt/__12.opt.f6bf8cd6b98615e7.s) | 87.296 | 37.945 | 81.062 |
+| [`__13.opt.a668fb371c0293dd.s`](opt/__13.opt.a668fb371c0293dd.s) | 86.763 | 35.327 | 80.834 |
+| [`__14.opt.3e0f1959e26aed9f.s`](opt/__14.opt.3e0f1959e26aed9f.s) | 87.740 | 35.184 | 81.038 |
+| [`__15.opt.25dc3017de09b62d.s`](opt/__15.opt.25dc3017de09b62d.s) | 89.446 | 35.764 | 80.298 |
+| [`__16.opt.bec1e2b92bdb3a9c.s`](opt/__16.opt.bec1e2b92bdb3a9c.s) | 85.035 | 15.745 | 41.521 |
+| [`__17.opt.5a8466237034020a.s`](opt/__17.opt.5a8466237034020a.s) | 73.565 | 23.864 | 45.040 |
+| [`__17.opt.ea1453b62f42feff.s`](opt/__17.opt.ea1453b62f42feff.s) | 75.793 | 23.814 | 46.642 |
+| [`__18.opt.ce6db32ed2db566a.s`](opt/__18.opt.ce6db32ed2db566a.s) | 88.458 | 39.722 | 79.786 |
+| [`__19.opt.f7849ef3eb77997d.s`](opt/__19.opt.f7849ef3eb77997d.s) | 70.322 | 23.402 | 46.721 |
+| [`__20.opt.04d8fdc14b5b5ad0.s`](opt/__20.opt.04d8fdc14b5b5ad0.s) | 64.359 | 21.691 | 45.020 |
+| [`__21.opt.e1f5eeaec44941e3.s`](opt/__21.opt.e1f5eeaec44941e3.s) | 64.252 | 21.842 | 44.595 |
+| [`__22.opt.4f230290d5f38114.s`](opt/__22.opt.4f230290d5f38114.s) | 57.752 | 24.637 | 48.679 |
+| [`__23.opt.3c6fdadabdcf07aa.s`](opt/__23.opt.3c6fdadabdcf07aa.s) | 55.489 | 22.870 | 45.151 |
+| [`__23.opt.ae0a730749176724.s`](opt/__23.opt.ae0a730749176724.s) | 53.454 | 22.723 | 44.960 |
+| [`__24.opt.7c0ca31319e31abd.s`](opt/__24.opt.7c0ca31319e31abd.s) | 52.793 | 21.919 | 49.634 |
+| [`__25.opt.cda48e65b426c119.s`](opt/__25.opt.cda48e65b426c119.s) | 44.627 | 18.128 | 42.685 |
+| [`__26.opt.e4b63c3bce94e083.s`](opt/__26.opt.e4b63c3bce94e083.s) | 41.957 | 18.363 | 38.906 |

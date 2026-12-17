@@ -16,8 +16,9 @@ Work in $\mathbb F_p[i]$ with $p=3\cdot 2^{324} - 1$ and $i^2=-1$. An Fp2 elemen
 the real coefficient followed by the coefficient of $i$, with 6 little-endian 64-bit
 limbs each. The Montgomery radix is $R=2^{384}$.
 
-The `ulazy2p_ucano/single` and `ulazy384_ucano/single` variants export the same
-symbol. Link one variant based on the input range the caller guarantees.
+The `ulazy2p_ucano` and `ulazy384_ucano` variants export the same symbol. Link only
+one. Use `ulazy2p_ucano` for coefficients in $[0,2p)$ and `ulazy384_ucano` for
+arbitrary unsigned 384-bit coefficients.
 
 ### Preconditions
 
@@ -42,7 +43,8 @@ symbol. Link one variant based on the input range the caller guarantees.
 
 ## Archived assembly cycle counts
 
-Hardware columns report independent-call medians or matched measurements.
+The table reports hardware cycles per call. Values come from matched
+comparisons or the median of independent calls.
 
 <!-- BEGIN genReadme:archive-cycles -->
 

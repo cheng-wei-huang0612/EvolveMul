@@ -9,15 +9,22 @@ case ${1:-} in
         cat <<'EOF'
 Usage
   ./do
-  ./do assembly-file             (through 2048 bits)
+  ./do assembly-file             (Linux through 2048 bits, macOS all widths)
+  CORE=ecore ./do                (Apple M4, defaults to pcore)
   ./do --checktools [assembly-file]
   ./do --memcheck [assembly-file]
   ./do --ctgrind [assembly-file]
   ./do --help
 
+With no assembly file, ./do verifies the selected archive against SHA256SUMS.
+
 On AArch64 Linux, ./do runs both Valgrind checks when available, then the
 native correctness and ABI tests and the benchmark. From 4096 bits up, the
-native runner requires the packaged archive and verifies its SHA-256.
+native runner requires the packaged archive.
+
+On native Apple M4 macOS, ./do runs the correctness and ABI tests, then
+measures independent calls with thread_selfcounts. The M4 runners require
+Apple Clang, otool, Python 3, ld.lld and llvm-objcopy. They do not run Valgrind.
 
 Use --checktools for both Valgrind checks, or --memcheck or --ctgrind for
 one check. These modes require Valgrind and skip the native benchmark.
@@ -33,7 +40,9 @@ Environment
   CPU             Linux CPU to pin the benchmark to.
   REPS, CALLS     Samples and calls per sample. See cortex-a76/speed.c for defaults and limits.
   RANDOM_CASES    Random input count. See common/test.c for the default.
-  TEST_ONLY=1     Skip native timing (from 4096 bits up).
+  TEST_ONLY=1     Skip timing (Linux from 4096 bits up, macOS all widths).
+  CORE            Apple M4 pcore or ecore. Default is pcore.
+  REPS, CALLS     Apple M4 uses 51 samples by default, at least 256 calls each.
   TMPDIR          Directory for temporary build products.
 EOF
         exit 0
@@ -47,18 +56,40 @@ if [ "$#" -gt 1 ]; then
     printf '%s\n' 'Expected at most one assembly file. See ./do --help.' >&2
     exit 2
 fi
-if [ "$(uname -s):$(uname -m)" != Linux:aarch64 ]; then
-    printf '%s\n' 'Run this package on AArch64 Linux.' >&2
-    exit 1
-fi
+caller=$PWD
 cd "$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+
+@VERIFY_ARCHIVE@
+
+platform=$(uname -s)
+case "$platform:$(uname -m)" in
+    Linux:aarch64|Linux:arm64) ;;
+    Darwin:arm64)
+        if [ "$mode" != auto ]; then
+            printf '%s\n' 'Valgrind checks require AArch64 Linux.' >&2
+            exit 1
+        fi
+        case ${CORE:-pcore} in
+            pcore|ecore) directory=apple-m4-${CORE:-pcore} ;;
+            *) printf '%s\n' 'Use CORE=pcore or CORE=ecore.' >&2; exit 2 ;;
+        esac
+        if [ ! -x "$directory/do" ]; then
+            printf 'This package has no %s runner. Use AArch64 Linux.\n' "$directory" >&2
+            exit 1
+        fi
+        if [ "$#" -eq 0 ]; then
+            verify_packaged_archive "$directory"/*.opt.*.s
+        elif [ ! -f "$1" ] && [ -f "$caller/$1" ]; then
+            set -- "$caller/$1"
+        fi
+        exec "./$directory/do" "$@"
+        ;;
+    *) printf '%s\n' 'Use AArch64 Linux or native Apple M4 macOS.' >&2; exit 1 ;;
+esac
 
 if [ "$#" -eq 0 ]; then
     set -- cortex-a76/*.opt.*.s
-    if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
-        printf '%s\n' 'Expected one packaged archive. Specify an assembly file.' >&2
-        exit 1
-    fi
+    verify_packaged_archive "$@"
     if [ "$bits" -ge 4096 ]; then
         # Verify the native runner's pinned digest before executing any assembly.
         digest=$(sed -n 's/^digest=//p' cortex-a76/do)

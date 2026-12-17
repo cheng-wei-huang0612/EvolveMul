@@ -1,5 +1,8 @@
 #include "field.h"
 
+#ifdef M4_E_CORE
+#include "m4_pmu.h"
+#endif
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -233,6 +236,11 @@ static void check_single_bits(void) {
 }
 
 int main(void) {
+#ifdef M4_E_CORE
+    struct counters before[2];
+    m4_request_qos();
+    read_counters(before);
+#endif
     check_abi();
     check_units();
     check_endpoints();
@@ -256,6 +264,14 @@ int main(void) {
         if (i < 1024)
             check_aliases(a, b);
     }
+#ifdef M4_E_CORE
+    struct counters delta;
+    if (!m4_target_delta(before, &delta)) {
+        fputs("Correctness run did not stay on the E-core performance level\n", stderr);
+        return 75;
+    }
+    puts("E-core PMU residency verified for the full correctness suite");
+#endif
     printf("PASS %lu batches (%lu products; independent schoolbook and limb-by-limb REDC, aliases and guards). "
            "AAPCS64 GPR and D-register checks passed\n", cases, BATCH_SIZE * cases);
     return 0;

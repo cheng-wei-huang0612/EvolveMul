@@ -1,4 +1,4 @@
-# Standalone full-width unsigned-input Fp2 Montgomery multiplier
+# Standalone fe3t2p324m1_xp2a1_montmul_ulazy_ucano
 
 ## ABI
 
@@ -16,6 +16,10 @@ Work in $\mathbb F_p[i]$ with $p=3\cdot 2^{324} - 1$ and $i^2=-1$. An Fp2 elemen
 the real coefficient followed by the coefficient of $i$, with 6 little-endian 64-bit
 limbs each. The Montgomery radix is $R=2^{384}$.
 
+The `ulazy2p_ucano` and `ulazy384_ucano` variants export the same symbol. Link only
+one. Use `ulazy2p_ucano` for coefficients in $[0,2p)$ and `ulazy384_ucano` for
+arbitrary unsigned 384-bit coefficients.
+
 ### Preconditions
 
 - Each pointer covers 96 valid bytes, readable for input and writable for output, with
@@ -29,58 +33,94 @@ limbs each. The Montgomery radix is $R=2^{384}$.
 - The function writes the full output buffer. Input-only buffers and AAPCS64
   callee-saved state are preserved.
 
-`ulazy2p_ucano` and `ulazy384_ucano` both export
-`fe3t2p324m1_xp2a1_montmul_ulazy_ucano`. Link only one implementation.
-Use `ulazy2p_ucano` when every input coefficient is guaranteed to be
-in $[0,2p)$, and `ulazy384_ucano` when the caller can supply any unsigned
-384-bit coefficient.
+## Selected assembly and benchmarks
 
-## Selected assembly
-
-| Architecture | Runner | Selected assembly | Full SHA-256 |
-| --- | --- | --- | --- |
-| `cortex-a76` | [`cortex-a76/do`](cortex-a76/do) | [`__0.opt.b1dd7a8ce7c25e8a.s`](cortex-a76/__0.opt.b1dd7a8ce7c25e8a.s) | `b1dd7a8ce7c25e8aded9e6264bc6aaf918cbfec4d6dbef8052fd122cbb52a5d2` |
+| CPU | Runner | Selected assembly | Median cycles/call |
+| --- | --- | --- | ---: |
+| Cortex-A76 | [`cortex-a76/do`](cortex-a76/do) | [`__0.opt.b1dd7a8ce7c25e8a.s`](cortex-a76/__0.opt.b1dd7a8ce7c25e8a.s) | **372.739** |
 
 ## Run
 
-Run from this package directory on AArch64 Linux.
+Copy `top/` to use this package on its own. Run the commands from that
+directory. [`./do`](do) selects Cortex-A76 on AArch64 Linux. With no assembly
+path, it checks the selected archive against [`SHA256SUMS`](SHA256SUMS) before
+running correctness and ABI checks and timing the kernel.
+
+```sh
+./do --help
+./do
+```
+
+To test another assembly with the same ABI and arithmetic contract, pass its
+path as the last argument. Relative paths start in this directory.
+
+### AArch64 Linux
+
+Use AArch64 Linux with Advanced SIMD, a POSIX shell, a GNU-compatible C11
+compiler and assembler, Linux development headers, `awk` and `sha256sum`.
+
+The native build uses `-O3 -std=c11 -Wall -Wextra -Werror -mcpu=cortex-a76`.
+Set `CC` or `CPU_FLAGS` to override the compiler or CPU flags.
+
+By default the runner tests 200,000 random inputs and times 31 samples of
+200,000 calls on CPU 1. Set `CPU` to change the CPU affinity.
+
+For a generic arm64 Linux build, set `CPU_FLAGS=-march=armv8-a`.
+
+To repeat the recorded Pi 5 workload, run
 
 ```sh
 CPU=1 RANDOM_CASES=2000000 REPS=51 CALLS=1000000 ./do
 ```
 
-The Linux runner requires an AArch64 system with Advanced SIMD, a GNU-compatible C
-compiler and assembler, Linux development headers, a POSIX shell, and `sha256sum`.
-`CC` and `CPU_FLAGS` override the compiler and target flags. An optional assembly
-path selects an archive with the same ABI.
+When Valgrind and `valgrind/memcheck.h` are available, `./do` runs both checks
+before native tests and timing. Otherwise it reports `SKIP` and continues. The
+following Linux commands require Valgrind and run only the requested checks.
 
-On arm64 Linux without a Cortex-A76, set `CPU_FLAGS=-march=armv8-a`.
+```sh
+./do --checktools
+./do --memcheck
+./do --ctgrind
+```
+
+## Verification
+
+### Correctness
+
+The independent reference uses radix-$2^{32}$ products and bitwise modular
+reduction. It applies the inverse of the Montgomery radix.
+[`common/test.c`](common/test.c) checks boundary and deterministic random
+inputs, exact aliases, buffer guards and input preservation. The ABI check
+covers callee-saved general-purpose and D registers.
+
+The Cortex-A76 archive passed 2,260,358 cases in arm64 Docker.
 
 ### Valgrind checks
 
-On AArch64 Linux, `./do` runs both checks before native tests when Valgrind
-and `valgrind/memcheck.h` are available. Otherwise it reports `SKIP` and
-continues natively. To require the checks and skip timing, use
-`./do --checktools [assembly-file]` or run one mode with `./do --memcheck`
-or `./do --ctgrind`. See `./do --help` for archive requirements.
+[`common/run_checktools.c`](common/run_checktools.c) makes 2,728 calls per
+mode. It tests all 5 alias patterns and both eight-byte alignments modulo 16
+for each distinct buffer.
 
-[`common/run_checktools.c`](common/run_checktools.c) makes 2,728 calls per mode
-across all legal exact aliases and both eight-byte alignments modulo 16.
-The `--memcheck` pass guards buffer boundaries and checks that every
-output bit is defined. The `--ctgrind` pass marks the inputs secret to
-detect secret-dependent branches and memory addresses on the paths exercised.
-Inputs include the full 384-bit range, up to $2^{384}-1$.
+Tests include the full 384-bit range up to $2^{384}-1$. Each output coefficient
+must be below $p$ and match the reference modulo $p$.
 
-## Verification and benchmarks
+`--memcheck` checks buffer bounds and output initialization. `--ctgrind` marks
+all inputs secret to detect secret-dependent branches and memory addresses on
+the paths exercised. Valgrind errors return exit status 99.
 
-### Standalone verification
+### Benchmark protocol
 
-The Pi 5 build passed 2,260,358 cases with GCC 14.2.0 and GNU Assembler 2.44.
-Arm64 Docker passed 2,260,358 cases.
+The Pi 5 benchmark counts pinned, unscaled user-mode hardware cycles with
+`perf_event_open`. It includes call and loop overhead. If the counter cannot
+open, the runner labels estimates from a dependent ADD chain separately.
 
-The standalone Pi 5 median was **372.739 hardware cycles/call**.
-The measurement used 51 samples of 1,000,000 calls on CPU 1.
+The Pi 5 runner warms up each target with 20,000 calls and cycles through 256
+deterministic operand sets with disjoint input and output buffers. It reports
+empty-call overhead separately.
 
-Pi 5 timings use pinned, unscaled user-mode hardware cycles from `perf_event_open`
-and include call and loop overhead. If the hardware counter cannot open, the
-runner labels its dependent-ADD cycle estimates separately.
+`REPS` sets the sample count (3–101) and `CALLS` sets the calls per sample (at
+least 1,000). `RANDOM_CASES` controls the random part of the correctness suite.
+
+| CPU | Samples | Calls per sample | Correctness cases |
+| --- | ---: | ---: | ---: |
+| Pi 5 Cortex-A76 (CPU 1) | 51 | 1,000,000 | 2,260,358 |

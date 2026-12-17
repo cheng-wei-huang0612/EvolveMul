@@ -1,6 +1,7 @@
-# Canonical Fp Montgomery multiplication
+# Fp Montgomery multiplication with canonical inputs and output
 
-`single` performs one operation per call with canonical inputs and outputs.
+Input and output coefficients are in $[0,p)$. `single` computes one product
+per call.
 
 <!-- BEGIN genReadme:aggregate-children -->
 

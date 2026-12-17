@@ -7,7 +7,7 @@ CPU_FLAGS=${CPU_FLAGS:--mcpu=cortex-a76}
 if [ "$#" -gt 0 ]; then
     artifact=$1
 else
-    artifact="$runner_dir/__15.opt.afd8aa31c08e2498.s"
+    artifact="$runner_dir/__18.opt.e02775c083006892.s"
 fi
 case "$artifact" in /*) ;; *) artifact="$PWD/$artifact" ;; esac
 test -f "$artifact"

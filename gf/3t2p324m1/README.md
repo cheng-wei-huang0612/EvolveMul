@@ -1,6 +1,7 @@
-# Field modulo 3 × 2^324 − 1
+# Field modulo $3\cdot 2^{324}-1$
 
-`fp` lists prime-field operations and `fp2` lists quadratic-extension operations. `single` performs one operation per call, and `batch4` performs four independent operations per call. In Montgomery variant names, `{in}_{out}` gives the allowed input and output coefficient ranges.
+The modulus is a 326-bit prime. Choose `fp` for the prime field or `fp2` for
+its quadratic extension.
 
 <!-- BEGIN genReadme:aggregate-children -->
 

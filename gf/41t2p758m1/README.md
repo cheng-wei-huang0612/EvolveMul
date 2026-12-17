@@ -1,6 +1,7 @@
-# Field modulo 41 × 2^758 − 1
+# Field modulo $41\cdot 2^{758}-1$
 
-MIKE names this field `p758_41`. `fp` contains base-field operations and `fp2` contains quadratic-extension operations.
+The modulus is a 764-bit prime known in MIKE as `p758_41`. Choose `fp` for the
+prime field or `fp2` for its quadratic extension.
 
 <!-- BEGIN genReadme:aggregate-children -->
 

@@ -32,19 +32,14 @@ limbs each. The Montgomery radix is $R=2^{384}$.
 
 | CPU | Archived assembly | Hardware cycles/call |
 | --- | --- | ---: |
-| Cortex-A76 | [`__16.opt.fc5a1dd9707ada6e.s`](opt/__16.opt.fc5a1dd9707ada6e.s) | **215.007** |
-| Apple M4 P-core | [`__16.opt.fc5a1dd9707ada6e.s`](opt/__16.opt.fc5a1dd9707ada6e.s) | **71.140** |
-| Apple M4 E-core | [`__15.opt.bc65cc6880054d5f.s`](opt/__15.opt.bc65cc6880054d5f.s) | **127.015** |
-
-The Pi 5 comparison used 31 samples of 32,768 calls per archive. The archive
-with the lowest median became the default. The Pi 5 value above comes from a
-separate run of 51 samples of 1,000,000 calls. The Apple M4 selections used
-paired PMU comparisons.
+| Cortex-A76 | [`__18.opt.1f39881a2024d3c7.s`](opt/__18.opt.1f39881a2024d3c7.s) | **181.501** |
+| Apple M4 P-core | [`__18.opt.1f39881a2024d3c7.s`](opt/__18.opt.1f39881a2024d3c7.s) | **66.454** |
+| Apple M4 E-core | [`__18.opt.1f39881a2024d3c7.s`](opt/__18.opt.1f39881a2024d3c7.s) | **107.386** |
 
 ## Archived assembly cycle counts
 
-Each column reports median hardware cycles per call on the indicated CPU.
-The benchmark uses independent inputs and includes call and loop overhead.
+Each entry gives the median number of hardware cycles per independent call,
+including call and loop overhead.
 
 <!-- BEGIN genReadme:archive-cycles -->
 
@@ -80,5 +75,7 @@ The benchmark uses independent inputs and includes call and loop overhead.
 | [`__14.opt.c9bf3f3fdd4f5f2c.s`](opt/__14.opt.c9bf3f3fdd4f5f2c.s) | 615.413 | 79.969 | 214.075 |
 | [`__15.opt.bc65cc6880054d5f.s`](opt/__15.opt.bc65cc6880054d5f.s) | 223.013 | 85.201 | 127.015 |
 | [`__16.opt.fc5a1dd9707ada6e.s`](opt/__16.opt.fc5a1dd9707ada6e.s) | 215.007 | 71.140 | 141.313 |
+| [`__17.opt.b51dbe76481298c8.s`](opt/__17.opt.b51dbe76481298c8.s) | 196.611 | 66.464 | 123.447 |
+| [`__18.opt.1f39881a2024d3c7.s`](opt/__18.opt.1f39881a2024d3c7.s) | 181.501 | 66.454 | 107.386 |
 
 <!-- END genReadme:archive-cycles -->

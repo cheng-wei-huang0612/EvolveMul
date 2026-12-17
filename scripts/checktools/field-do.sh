@@ -13,10 +13,12 @@ Usage
   ./do --ctgrind [assembly-file]
   ./do --help
 
+With no assembly file, ./do verifies the selected archive against SHA256SUMS.
+@APPLE_HELP@
+
 On AArch64 Linux, ./do runs both Valgrind checks when available, then the
 native correctness and ABI tests and the benchmark. All modes accept an
 alternate assembly file with the same ABI. Relative paths start in top/.
-@APPLE_HELP@
 @HASH_HELP@
 Use --checktools for both checks, --memcheck for buffer accesses and output
 initialization, or --ctgrind for secret-dependent branches and addresses.
@@ -62,25 +64,36 @@ if [ "$#" -eq 1 ] && [ ! -f "$1" ]; then
     esac
 fi
 
-case "$(uname -s):$(uname -m)" in
+@VERIFY_ARCHIVE@
+
+platform=$(uname -s)
+case "$platform:$(uname -m)" in
     Linux:aarch64|Linux:arm64) ;;
     Darwin:arm64)
-        if [ "$mode" != auto ] || [ ! -x ./apple-m4-pcore/do ]; then
-            printf '%s\n' 'Run these checks on AArch64 Linux.' >&2
+        if [ "$mode" != auto ]; then
+            printf '%s\n' 'Valgrind checks require AArch64 Linux.' >&2
             exit 1
         fi
+        case ${CORE:-pcore} in
+            pcore|ecore) directory=apple-m4-${CORE:-pcore} ;;
+            *) printf '%s\n' 'Use CORE=pcore or CORE=ecore.' >&2; exit 2 ;;
+        esac
+        if [ ! -x "$directory/do" ]; then
+            printf 'This package has no %s runner. Use AArch64 Linux.\n' "$directory" >&2
+            exit 1
+        fi
+        if [ "$#" -eq 0 ]; then
+            verify_packaged_archive "$directory"/*.opt.*.s
+        fi
         printf '%s\n' 'SKIP Valgrind checks (requires AArch64 Linux).' >&2
-        exec ./apple-m4-pcore/do "$@"
+        exec "./$directory/do" "$@"
         ;;
     *) printf '%s\n' 'Run this package on AArch64 Linux.' >&2; exit 1 ;;
 esac
 
 if [ "$#" -eq 0 ]; then
     set -- @ARCHIVE_DIR@/*.opt.*.s
-    if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
-        printf '%s\n' 'Expected one packaged archive. Specify an assembly file.' >&2
-        exit 1
-    fi
+    verify_packaged_archive "$@"
 fi
 @CHECKTOOLS@
 exec ./cortex-a76/do "$artifact"

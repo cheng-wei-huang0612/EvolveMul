@@ -1,6 +1,7 @@
-# Field modulo 77 × 2^566 − 1
+# Field modulo $77\cdot 2^{566}-1$
 
-MIKE names this field `p566_77`. `fp` contains base-field operations and `fp2` contains quadratic-extension operations.
+The modulus is a 573-bit prime known in MIKE as `p566_77`. Choose `fp` for the
+prime field or `fp2` for its quadratic extension.
 
 <!-- BEGIN genReadme:aggregate-children -->
 
