@@ -1,7 +1,10 @@
 #!/bin/sh
-# Benchmark the selected EvolveMul full-width multiplication kernels on Pi 5.
+# Benchmark the selected EvolveMul full-width multiplication kernels on Pi 5 or Apple M4.
 set -eu
 
+if [ "$(uname -s)" = Darwin ]; then
+    exec python3 -B "$(dirname -- "$0")/bench_mul_m4.py" evm "$@"
+fi
 . "$(dirname -- "$0")/bench-mul-common.sh"
 
 work=$(mktemp -d)

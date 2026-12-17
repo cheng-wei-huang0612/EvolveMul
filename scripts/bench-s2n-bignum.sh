@@ -1,10 +1,14 @@
 #!/bin/sh
-# Build pinned s2n-bignum routines and benchmark full-width products on Pi 5.
+# Benchmark pinned s2n-bignum on Pi 5 or Apple M4 (e.g. --quick --core=both).
 set -eu
 
+revision=421518da1a826fff2e412254ae2be79ab61ac1cc
+if [ "$(uname -s)" = Darwin ]; then
+    export S2N_REVISION="$revision"
+    exec python3 -B "$(dirname -- "$0")/bench_mul_m4.py" s2n "$@"
+fi
 . "$(dirname -- "$0")/bench-mul-common.sh"
 
-revision=421518da1a826fff2e412254ae2be79ab61ac1cc
 cache=${BENCH_S2N_CACHE:-"${XDG_CACHE_HOME:-$HOME/.cache}/EvolveMul/bench-s2n-bignum"}
 mkdir -p -- "$cache"
 cache=$(CDPATH= cd -- "$cache" && pwd)

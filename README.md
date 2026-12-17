@@ -7,48 +7,44 @@ SLOTHY for register allocation and instruction scheduling.
 
 ## Selected Pi 5 results
 
-The [detailed benchmark comparison](compare.md) covers additional libraries,
-field operations and SQIsign tests. It reports separate runs and identifies
-the versions tested in each comparison.
-
 ### Full-width multiplication
 
-On Raspberry Pi 5, EvolveMul used **50.9%–66.6% fewer cycles than tuned GMP**
-and **9.8%–70.6% fewer cycles than s2n-bignum** across the five tested sizes
-from 256 to 2048 bits.
+Across the five widths from 256 to 2048 bits, the EvolveMul medians in the
+table are **62.8%–78.0% lower than tuned GMP** and **31.7%–80.6% lower than
+s2n-bignum**. The libraries were measured in separate runs with different
+callers and sample counts.
 
-![Hardware cycles per call for EvolveMul, s2n-bignum, tuned GMP, and FLINT at 256, 512, 768, 1024, and 2048 bits on Raspberry Pi 5.](docs/benchmarks/pi5-full-width-multiplication.png)
+![Hardware cycles per call for EvolveMul, tuned GMP, s2n-bignum, and FLINT at 256, 512, 768, 1024, and 2048 bits on Raspberry Pi 5.](docs/benchmarks/pi5-full-width-multiplication.png)
 
-![Hardware cycles per call for EvolveMul, s2n-bignum, tuned GMP, and FLINT at 2048 through 131072 bits on Raspberry Pi 5. The cycle axis is logarithmic.](docs/benchmarks/pi5-wide-full-width-multiplication.png)
+![Hardware cycles per call for EvolveMul, tuned GMP, s2n-bignum, and FLINT at 2048 through 131072 bits on Raspberry Pi 5. The cycle axis is logarithmic.](docs/benchmarks/pi5-wide-full-width-multiplication.png)
 
-The table reports medians from separate runs on Raspberry Pi 5 Cortex-A76
-CPU 1 with the performance governor at 2.4 GHz. Each width uses the same
-inputs across implementations. The pinned, unscaled user-mode hardware
-cycles include call and loop overhead. The EvolveMul column uses the
-selected Cortex-A76 archives. Each competitor column uses independent
-measurements under the same protocol.
+Both charts use the table below. The EvolveMul column gives the standalone
+median for each selected Cortex-A76 assembly on Raspberry Pi 5 CPU 1 at
+2.4 GHz. The 768-bit entry uses the higher of two medians. Each operand
+size links to the package and its sample counts. The other columns use the
+earlier comparison runs. All measurements include call and loop overhead.
 
 | Operand size | Archived assembly | EvolveMul cycles/call | GMP (tuned) cycles/call | s2n-bignum cycles/call | FLINT 3.6.0 cycles/call |
 | --- | --- | ---: | ---: | ---: | ---: |
-| [256 bits](mull/256bits/top/README.md) | [`__23.opt.3c6fdadabdcf07aa.s`](mull/256bits/opt/__23.opt.3c6fdadabdcf07aa.s) | 55.375 | 112.711 | 61.433 | 112.250 |
-| [512 bits](mull/512bits/top/README.md) | [`__15.opt.afd8aa31c08e2498.s`](mull/512bits/opt/__15.opt.afd8aa31c08e2498.s) | 199.715 | 459.546 | 221.405 | 448.003 |
-| [768 bits](mull/768bits/top/README.md) | [`__22.opt.8ed49a9e897446c5.s`](mull/768bits/opt/__22.opt.8ed49a9e897446c5.s) | 298.919 | 895.118 | 1,018.393 | 1,023.720 |
-| [1024 bits](mull/1024bits/top/README.md) | [`__31.opt.4d092e03796b4b8d.s`](mull/1024bits/opt/__31.opt.4d092e03796b4b8d.s) | 612.925 | 1,500.907 | 727.854 | 1,512.478 |
-| [2048 bits](mull/2048bits/top/README.md) | [`__14.opt.cb9135d6735fe35f.s`](mull/2048bits/opt/__14.opt.cb9135d6735fe35f.s) | 1,824.058 | 4,690.752 | 2,379.193 | 4,700.491 |
-| [4096 bits](mull/4096bits/top/README.md) | [`__20.opt.5cb9a9e8af2d25bb.s`](mull/4096bits/opt/__20.opt.5cb9a9e8af2d25bb.s) | 4,361.031 | 13,971.271 | 28,680.883 | 14,420.524 |
-| [6144 bits](mull/6144bits/top/README.md) | [`__8.opt.f7ffe51c5789ea8c.s`](mull/6144bits/opt/__8.opt.f7ffe51c5789ea8c.s) | 7,959.364 | 25,663.167 | 64,583.160 | 30,408.878 |
-| [8192 bits](mull/8192bits/top/README.md) | [`__27.opt.9e9f2de06e846567.s`](mull/8192bits/opt/__27.opt.9e9f2de06e846567.s) | 11,835.996 | 40,891.071 | 114,845.672 | 43,779.007 |
-| [12288 bits](mull/12288bits/top/README.md) | [`__8.opt.67823d5633c0c8c7.s`](mull/12288bits/opt/__8.opt.67823d5633c0c8c7.s) | 24,175.869 | 70,169.947 | 258,488.096 | 92,034.692 |
-| [16384 bits](mull/16384bits/top/README.md) | [`__25.opt.7725f460bfa96fd6.s`](mull/16384bits/opt/__25.opt.7725f460bfa96fd6.s) | 35,325.135 | 106,806.547 | 459,577.808 | 132,487.782 |
-| [24576 bits](mull/24576bits/top/README.md) | [`__8.opt.1d2da0d054e77107.s`](mull/24576bits/opt/__8.opt.1d2da0d054e77107.s) | 66,126.551 | 185,708.364 | 1,033,840.532 | 278,002.203 |
-| [32768 bits](mull/32768bits/top/README.md) | [`__15.opt.575b03c3bda6f511.s`](mull/32768bits/opt/__15.opt.575b03c3bda6f511.s) | 103,907.259 | 272,501.118 | 1,837,375.504 | 292,063.440 |
-| [65536 bits](mull/65536bits/top/README.md) | [`__15.opt.5f3fb2b718cddcdb.s`](mull/65536bits/opt/__15.opt.5f3fb2b718cddcdb.s) | 226,226.114 | 732,265.912 | 7,346,011.250 | 594,775.830 |
-| [131072 bits](mull/131072bits/top/README.md) | [`__16.opt.da7181cdd48e3576.s`](mull/131072bits/opt/__16.opt.da7181cdd48e3576.s) | 489,684.447 | 1,899,420.152 | 29,374,098.238 | 1,252,625.273 |
+| [256 bits](mull/256bits/top/README.md) | [`__26.opt.e4b63c3bce94e083.s`](mull/256bits/opt/__26.opt.e4b63c3bce94e083.s) | 41.957 | 112.711 | 61.433 | 112.250 |
+| [512 bits](mull/512bits/top/README.md) | [`__18.opt.e02775c083006892.s`](mull/512bits/opt/__18.opt.e02775c083006892.s) | 123.855 | 459.546 | 221.405 | 448.003 |
+| [768 bits](mull/768bits/top/README.md) | [`__38.opt.42cbc21e06284b16.s`](mull/768bits/opt/__38.opt.42cbc21e06284b16.s) | 197.141 | 895.118 | 1,018.393 | 1,023.720 |
+| [1024 bits](mull/1024bits/top/README.md) | [`__36.opt.6c76193c2f5d4851.s`](mull/1024bits/opt/__36.opt.6c76193c2f5d4851.s) | 382.513 | 1,500.907 | 727.854 | 1,512.478 |
+| [2048 bits](mull/2048bits/top/README.md) | [`__17.opt.8e8e951e5fdb65dd.s`](mull/2048bits/opt/__17.opt.8e8e951e5fdb65dd.s) | 1,124.109 | 4,690.752 | 2,379.193 | 4,700.491 |
+| [4096 bits](mull/4096bits/top/README.md) | [`__22.opt.8c47c714456c786e.s`](mull/4096bits/opt/__22.opt.8c47c714456c786e.s) | 3,028.149 | 13,971.271 | 28,680.883 | 14,420.524 |
+| [6144 bits](mull/6144bits/top/README.md) | [`__11.opt.610f2b55ad16ee83.s`](mull/6144bits/opt/__11.opt.610f2b55ad16ee83.s) | 6,542.940 | 25,663.167 | 64,583.160 | 30,408.878 |
+| [8192 bits](mull/8192bits/top/README.md) | [`__49.opt.9934f295bd350ece.s`](mull/8192bits/opt/__49.opt.9934f295bd350ece.s) | 8,552.100 | 40,891.071 | 114,845.672 | 43,779.007 |
+| [12288 bits](mull/12288bits/top/README.md) | [`__10.opt.a033f48010d1dcae.s`](mull/12288bits/opt/__10.opt.a033f48010d1dcae.s) | 18,791.290 | 70,169.947 | 258,488.096 | 92,034.692 |
+| [16384 bits](mull/16384bits/top/README.md) | [`__26.opt.5e3de06faed6ee3d.s`](mull/16384bits/opt/__26.opt.5e3de06faed6ee3d.s) | 27,161.743 | 106,806.547 | 459,577.808 | 132,487.782 |
+| [24576 bits](mull/24576bits/top/README.md) | [`__10.opt.fc09a2fa59aa87e9.s`](mull/24576bits/opt/__10.opt.fc09a2fa59aa87e9.s) | 49,240.193 | 185,708.364 | 1,033,840.532 | 278,002.203 |
+| [32768 bits](mull/32768bits/top/README.md) | [`__17.opt.cc30fb9f83354636.s`](mull/32768bits/opt/__17.opt.cc30fb9f83354636.s) | 78,594.325 | 272,501.118 | 1,837,375.504 | 292,063.440 |
+| [65536 bits](mull/65536bits/top/README.md) | [`__17.opt.03f232018a09fa16.s`](mull/65536bits/opt/__17.opt.03f232018a09fa16.s) | 193,753.327 | 732,265.912 | 7,346,011.250 | 594,775.830 |
+| [131072 bits](mull/131072bits/top/README.md) | [`__17.opt.861305d975e713d1.s`](mull/131072bits/opt/__17.opt.861305d975e713d1.s) | 474,239.012 | 1,899,420.152 | 29,374,098.238 | 1,252,625.273 |
 
-Each script benchmarks one implementation on a Raspberry Pi 5 with
-64-bit Linux and access to user-mode hardware cycle counters. With no
-arguments, each script runs all 14 supported widths from 256 to 131072
-bits. Pass widths as positional arguments to run a subset.
+To run the four comparisons on Raspberry Pi 5, use 64-bit Linux with
+access to user-mode hardware cycle counters. Each script runs all 14
+supported widths from 256 to 131072 bits by default. Pass widths as
+positional arguments to run a subset. The settings below apply to Pi 5.
 
 ```sh
 ./scripts/bench-evolvemul.sh
@@ -77,6 +73,30 @@ The defaults are 51 samples of one million calls through 2048 bits and
 31 samples of `floor(67108864 / bits)` calls at 4096 bits and above. Use `CPU`,
 `REPS`, and `CALLS` to override the core, sample count, or calls per sample.
 
+All four scripts use a **64 KiB input budget** by default. Each pair of
+`bits`-wide operands occupies `bits / 4` bytes, so the benchmark uses
+`floor(262144 / bits)` complete pairs. The 256-bit benchmark uses 1,024
+pairs and the 131072-bit benchmark uses two. The inputs occupy 64 KiB
+except at 768 bits (63.9375 KiB), 6144 and 12288 bits (63 KiB), and
+24576 bits (60 KiB). The budget excludes the shared output buffer,
+temporary storage and constant tables.
+
+Set `PAIRS` to request a fixed number of input pairs at every width.
+Each sample starts at the first pair and cycles through the same
+deterministic inputs. A sample uses at most `CALLS` pairs. Allocation
+is capped at the larger of `CALLS` and the warmup count (20,000 calls,
+or 1,024 at 131072 bits). The scripts report the allocated pair count
+and input bytes. They check all allocated pairs, at least 256 random
+cases in total, and three boundary cases before timing.
+
+The results above used 256 pairs per width. To compare the two input
+sizes with the current timing loop, run both commands on the same Pi 5.
+
+```sh
+PAIRS=256 ./scripts/bench-evolvemul.sh
+./scripts/bench-evolvemul.sh
+```
+
 ### Fp2 Montgomery multiplication
 
 EvolveMul's Fp2 multiplication and squaring kernels are integrated into
@@ -86,25 +106,29 @@ across Levels 1, 3, and 5 compared with the upstream ARM64 baseline.
 [SQIsign integration and Raspberry Pi 5 results](https://github.com/cheng-wei-huang0612/the-sqisign/tree/arm64-fp2-inline#raspberry-pi-5-results)
 
 The 505-bit field example computes one product per call with lazy inputs
-and canonical outputs. The table shows the
-[original verification results](gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/top/README.md#standalone-verification).
-Each selected archive passed 2,280,614 correctness cases in its native
-environment. The [archive table](gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/README.md#archived-assembly-cycle-counts)
-shows the latest measurements for all candidates.
+and canonical outputs. The table gives the standalone median for each
+listed assembly. See the [package](gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/top/README.md#selected-assembly-and-benchmarks)
+for current selections. Each listed archive also passed 2,280,614 cases in
+the [original verification run](gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/top/README.md#standalone-verification).
+The [archive table](gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/README.md#archived-assembly-cycle-counts)
+lists all candidates.
 
 | CPU | Archived assembly | Hardware cycles/call |
 | --- | --- | ---: |
-| Cortex-A76 | [`__9.opt.02998e12d1ab9327.s`](gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/opt/__9.opt.02998e12d1ab9327.s) | 564.988 |
-| Apple M4 P-core | [`__25.opt.089be702c60e6075.s`](gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/opt/__25.opt.089be702c60e6075.s) | 159.991 |
-| Apple M4 E-core | [`__23.opt.188b4d9380c6b47f.s`](gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/opt/__23.opt.188b4d9380c6b47f.s) | 299.115 |
+| Cortex-A76 | [`__9.opt.02998e12d1ab9327.s`](gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/opt/__9.opt.02998e12d1ab9327.s) | 564.547 |
+| Apple M4 P-core | [`__25.opt.089be702c60e6075.s`](gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/opt/__25.opt.089be702c60e6075.s) | 160.512 |
+| Apple M4 E-core | [`__23.opt.188b4d9380c6b47f.s`](gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/opt/__23.opt.188b4d9380c6b47f.s) | 299.548 |
 
 ## Run the tests and benchmarks
 
-Run the 256-bit multiplication package from the repository root on
-Raspberry Pi 5 with AArch64 Linux.
+Run the 256-bit multiplication package from the repository root. On a
+Raspberry Pi 5 with AArch64 Linux, the runner selects Cortex-A76. On
+native Apple M4 macOS, it selects the P-core by default. Set
+`CORE=ecore` for the E-core. All 14 widths support both M4 core types.
 
 ```sh
 ./mull/256bits/top/do
+CORE=ecore ./mull/256bits/top/do  # Apple M4 only
 ```
 
 On AArch64 Linux, every [`mull/`](mull/README.md) and [`gf/`](gf/README.md)
@@ -158,8 +182,8 @@ you want to measure.
 
 ```sh
 cd gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/top
-./apple-m4-pcore/do
-./apple-m4-ecore/do
+CORE=pcore ./do
+CORE=ecore ./do
 ```
 
 Each runner compiles its selected archive and checks it against an
@@ -167,7 +191,35 @@ independent reference before timing. All `mull/` and `gf/` packages
 expose build requirements and benchmark options through `./do --help`.
 [Pi 5 package](mull/256bits/top/README.md) · [Apple M4 package](gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/top/README.md)
 
-### Refresh package README tables
+### Compare full-width multiplication on Apple M4
+
+On native arm64 macOS, run these commands from the repository root.
+EvolveMul uses the [selected M4 kernels](mull/README.md) and requires
+Python 3, Apple Clang, `otool`, `ld.lld` and `llvm-objcopy`.
+
+```sh
+./scripts/bench-evolvemul.sh --quick 256 4096
+./scripts/bench-gmp.sh --quick 256 4096
+S2N_BIGNUM_DIR=../s2n-bignum ./scripts/bench-s2n-bignum.sh --quick 256 4096
+```
+
+GMP uses a prebuilt static library. Set `GMP_PREFIX` to its installation
+prefix or use `GMP_PCORE_PREFIX` and `GMP_ECORE_PREFIX` for separate builds.
+Set `S2N_BIGNUM_DIR` to a local Git clone containing the
+[pinned revision](https://github.com/awslabs/s2n-bignum/tree/421518da1a826fff2e412254ae2be79ab61ac1cc).
+The FLINT script runs on Pi 5 only.
+
+Omit the widths to run all 14 sizes. The comparison scripts measure both
+cores by default. Use `--core=pcore` or `--core=ecore` to select one.
+Full runs use 51 samples and 256 input pairs per width. `--quick` uses
+five samples and limits the 131072-bit timing loop to the first 16 pairs.
+The Pi 5 `PAIRS` setting has no effect on M4.
+
+Use the starred [EvolveMul kernels](mull/README.md) and the 1024- and
+2048-bit s2n-bignum Karatsuba routines for benchmarking only. They use
+`x29` as scratch, which can break stack unwinding on Apple platforms.
+
+### Generate package READMEs
 
 `genReadme.sh` uses Python 3.10 or newer to detect README types from the
 directory layout. It previews a diff by default. With no path, it targets
@@ -181,10 +233,11 @@ directory layout. It previews a diff by default. With no path, it targets
   The script generates the **Standalone package** link to `top/README.md`
   and both assembly tables. Each selection follows the assembly packaged
   in `top/` for that CPU and uses its cycle count from the archive table.
-- Standalone READMEs use `ABI`, `Selected assembly`, `Run`, and
-  `Verification and benchmarks`, in that order. The script builds the
-  selection table from the architecture runners in `top/` and checks
-  each packaged copy against `opt/`.
+- The script generates the entire `top/README.md` and `top/SHA256SUMS`
+  for both `gf/` and `mull/`. Edit the ABI in the implementation README.
+  The standalone table links each CPU's runner and selected assembly
+  alongside its median cycles per call. The generator checks each copy
+  against `opt/`. The default `./do` checks the full digest before execution.
 
 Use relative links to files in the repository and omit local build paths.
 Use `--recursive` to include the packages under a path.
@@ -192,15 +245,22 @@ Use `--recursive` to include the packages under a path.
 ```sh
 ./scripts/genReadme.sh --list
 ./scripts/genReadme.sh --dir=mull/256bits/README.md
+./scripts/genReadme.sh --dir=gf --dir=mull --recursive --write
 ./scripts/genReadme.sh --dir=gf --dir=mull --recursive --check
-./scripts/genReadme.sh --dir=gf/3t2p324m1/fp2 --recursive --write
 ```
+
+After updating `mull/`, run `python3 scripts/plot_readme.py` to refresh
+the Cortex-A76 selections, percentage ranges and both Pi 5 charts on
+this page. The script reads the other libraries' results from the table
+and requires Matplotlib. Use `--check` to verify the page and images
+without writing files. For byte-identical PNGs, use the same Matplotlib
+version (3.10.3) and fonts.
 
 ### Measure on the target machine
 
 `--bench` runs locally. Use a checkout on the target machine or sync
-`scripts/genReadme.sh`, the requested package trees (including their
-READMEs, `sym/`, `opt/` and `top/`) and existing benchmark CSVs there first.
+`scripts/`, `docs/benchmarks/` and the requested package trees
+(including their READMEs, `sym/`, `opt/` and `top/`) there first.
 The script checks the host and runs the selected CPU's standalone runner.
 It does not open an SSH connection or transfer files.
 
@@ -223,28 +283,47 @@ Each run checks the requested core's PMU counters and measures independent calls
 By default, each run measures the selected assembly for each supported package.
 The M4 targets skip packages without the requested runner and report the count.
 Use `--all-archives` to measure every `opt/` archive in packages whose runners
-accept an explicit assembly path. The `mull/` runners for 4096 bits and above
-only accept the packaged assembly.
+accept an explicit assembly path. On Apple M4, the `mull/` runners accept
+archives at every width. On Linux, the native timing runners for 4096 bits
+and above require the packaged assembly.
 
-`--write` saves standalone medians for the measured archives and updates the
-requested README tables. It leaves the assembly selection in `top/` unchanged.
-Each CPU has its own CSV with the sample count, calls per sample, correctness
-case count and SHA-256 digests of the archive and benchmark harness.
+Every `--bench` run verifies the archive digest and runs the package's
+correctness and ABI checks before timing. Add `--audit` to require the
+optional local `tools/audit.py` check as well. With this option, a missing
+auditor, failed audit or mismatched digest stops the run.
 
-| Target | Benchmark records |
-| --- | --- |
-| Raspberry Pi 5 Cortex-A76 | [`gen-readme-pi5.csv`](docs/benchmarks/gen-readme-pi5.csv) |
-| Apple M4 P-core | [`gen-readme-apple-m4-pcore.csv`](docs/benchmarks/gen-readme-apple-m4-pcore.csv) |
-| Apple M4 E-core | [`gen-readme-apple-m4-ecore.csv`](docs/benchmarks/gen-readme-apple-m4-ecore.csv) |
+By default, `--bench --write` updates the measurements and requested README
+tables while keeping each package's selected assembly.
 
-If you measure in separate checkouts, bring the updated CSV for each CPU
-back to the main checkout and run `--recursive --write` on the same directories
-without `--bench`. Use `--check` to verify the generated sections.
+If you measure in separate checkouts, copy the updated records for
+[Cortex-A76](docs/benchmarks/gen-readme-pi5.csv),
+[M4 P-core](docs/benchmarks/gen-readme-apple-m4-pcore.csv) or
+[M4 E-core](docs/benchmarks/gen-readme-apple-m4-ecore.csv) back to the main
+checkout. Run `--recursive --write` on the same directories without `--bench`,
+then use `--check` to verify the generated sections.
+
+### Select an E-core assembly
+
+For M4-capable field packages, `--select-ecore` tests every archived assembly
+and installs the winner. It can create a missing E-core runner when the
+package's M4 harness supports both core types. Run it on native Apple M4 macOS.
+
+```sh
+./scripts/genReadme.sh --dir=gf/17t2p664m1/fp2/montmul/ulazy2p_ucano \
+    --recursive --bench --select-ecore --write
+```
+
+The default screen uses 51 samples of 65,536 independent calls and 16,384
+random test inputs per candidate. The two leaders and every candidate
+within 1% of the best median get two more runs in opposite orders. Each
+finalist keeps the middle of its three medians. The script tests the winner
+as the default of an isolated package before updating the runner,
+assembly, checksums and READMEs. All candidates remain in `opt/`.
 
 ## Repository layout
 
 - [`mull/`](mull/README.md#options) contains full-width unsigned multiplication for 256 to 131072 bits.
-- [`gf/`](gf/README.md#options) contains prime-field and Fp2 kernels organized by modulus and operation.
+- [`gf/`](gf/README.md#options) contains prime-field and extension-field kernels organized by modulus, field and operation.
 
 Each implementation README gives the ABI, preconditions, postconditions,
 and cycle counts for the archives in `opt/`. Copy an implementation's

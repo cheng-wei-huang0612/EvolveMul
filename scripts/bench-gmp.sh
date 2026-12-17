@@ -1,7 +1,11 @@
 #!/bin/sh
-# Build a local GMP tuned for Raspberry Pi 5 and benchmark full-width products.
+# Tune GMP on Pi 5 or measure an installed GMP build on Apple M4.
+# On M4, GMP_PCORE_PREFIX and GMP_ECORE_PREFIX select per-core builds.
 set -eu
 
+if [ "$(uname -s)" = Darwin ]; then
+    exec python3 -B "$(dirname -- "$0")/bench_mul_m4.py" gmp "$@"
+fi
 . "$(dirname -- "$0")/bench-mul-common.sh"
 gmp_version=6.3.0
 archive="gmp-$gmp_version.tar.xz"

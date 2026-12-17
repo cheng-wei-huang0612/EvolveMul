@@ -27,7 +27,13 @@
 #include <sys/syscall.h>
 #include <unistd.h>
 
-enum { limbs = BITS / 64, pairs = 256, max_samples = 101 };
+enum { limbs = BITS / 64, min_random_checks = 256, max_samples = 101 };
+typedef uint64_t operand[limbs];
+enum {
+    default_input_bytes = 64 * 1024,
+    default_pairs = default_input_bytes / (2 * sizeof(operand))
+};
+_Static_assert(default_pairs > 0, "At least one input pair must fit in the default budget");
 #if BITS == 131072
 enum { default_reps = 31, default_calls = 512, min_calls = 256, warmup_calls = 1024 };
 #else
@@ -44,7 +50,8 @@ struct implementation {
 void REFERENCE(uint64_t out[2 * limbs], const uint64_t a[limbs],
                const uint64_t b[limbs]);
 
-static uint64_t left[pairs][limbs], right[pairs][limbs];
+static operand *left, *right;
+static unsigned pairs;
 static uint64_t output[2 * limbs];
 static volatile uint64_t checksum;
 
@@ -158,8 +165,15 @@ __attribute__((noinline))
 static void batch(multiply fn, unsigned long calls)
 {
     __asm__ volatile("" : "+r"(fn));
-    for (unsigned long i = 0; i < calls; ++i) {
-        fn(output, left[i % pairs], right[i % pairs]);
+    // Traverse whole or partial passes without a division on every call.
+    const operand *a = left, *b = right;
+    const unsigned count = pairs;
+    while (calls) {
+        unsigned long n = calls < count ? calls : count;
+        for (unsigned long i = 0; i < n; ++i) {
+            fn(output, a[i], b[i]);
+        }
+        calls -= n;
     }
     checksum ^= output[0];
 }
@@ -221,23 +235,47 @@ static void check_product(const uint64_t *a, const uint64_t *b, unsigned index)
     }
 }
 
-static void init_inputs(void)
+static unsigned init_inputs(unsigned long calls)
 {
-    uint64_t state = UINT64_C(0x243f6a8885a308d3);
-    for (unsigned i = 0; i < pairs; ++i) {
-        for (unsigned j = 0; j < limbs; ++j) {
-            left[i][j] = next_word(&state);
-            right[i][j] = next_word(&state);
+    pairs = (unsigned)setting("PAIRS", default_pairs, 1, UINT_MAX - 3);
+    if (pairs > calls) {
+        fprintf(stderr, "Each timed sample uses only the first %lu of %u pairs.\n", calls, pairs);
+        // Neither warmup nor timing can visit inputs past the longest batch.
+        unsigned long longest = calls > warmup_calls ? calls : warmup_calls;
+        if (pairs > longest) {
+            pairs = (unsigned)longest;
         }
-        check_product(left[i], right[i], i);
+    }
+    size_t bytes = 2 * sizeof(operand) * pairs;
+    left = aligned_alloc(64, bytes);
+    if (!left) {
+        perror("allocate benchmark inputs");
+        exit(EXIT_FAILURE);
+    }
+    right = left + pairs;
+    fprintf(stderr, "%d bits: %u input pairs (%zu bytes)\n", BITS, pairs, bytes);
+
+    // Check every timed pair and retain the original random corpus for small pools.
+    unsigned checks = pairs < min_random_checks ? min_random_checks : pairs;
+    operand extra_a, extra_b;
+    uint64_t state = UINT64_C(0x243f6a8885a308d3);
+    for (unsigned i = 0; i < checks; ++i) {
+        uint64_t *a = i < pairs ? left[i] : extra_a;
+        uint64_t *b = i < pairs ? right[i] : extra_b;
+        for (unsigned j = 0; j < limbs; ++j) {
+            a[j] = next_word(&state);
+            b[j] = next_word(&state);
+        }
+        check_product(a, b, i);
     }
     uint64_t zero[limbs] = {0}, one[limbs] = {1}, max[limbs];
     for (unsigned i = 0; i < limbs; ++i) {
         max[i] = UINT64_MAX;
     }
-    check_product(zero, max, pairs);
-    check_product(one, max, pairs + 1);
-    check_product(max, max, pairs + 2);
+    check_product(zero, max, checks);
+    check_product(one, max, checks + 1);
+    check_product(max, max, checks + 2);
+    return checks + 3;
 }
 
 static int compare(const void *a, const void *b)
@@ -296,7 +334,7 @@ int main(void)
     }
     flint_set_num_threads(1);
 #endif
-    init_inputs();
+    unsigned checks = init_inputs(calls);
     int fd = open_cycles();
     const struct implementation *selected = select_implementation(fd, calls);
     batch(selected->run, warmup_calls);
@@ -306,7 +344,8 @@ int main(void)
         samples[i] = measure(fd, selected->run, calls);
     }
     close(fd);
-    printf("%8d %24.3f %10u", BITS, median(samples, reps), (unsigned)pairs + 3);
+    free(left);
+    printf("%8d %24.3f %10u", BITS, median(samples, reps), checks);
 #ifdef BENCH_S2N
     printf("  %s", selected->name);
 #endif

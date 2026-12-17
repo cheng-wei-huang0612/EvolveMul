@@ -31,6 +31,10 @@ for value in "$CPU" "${REPS:-51}" "${CALLS:-1000000}"; do
     case "$value" in ''|*[!0-9]*) fail 'CPU, REPS and CALLS must be integers.' ;; esac
 done
 [ "${REPS:-51}" -ge 3 ] && [ "${REPS:-51}" -le 101 ] || fail 'Set REPS to 3–101.'
+if [ "${PAIRS+x}" = x ]; then
+    case "$PAIRS" in ''|*[!0-9]*) fail 'PAIRS must be a positive integer.' ;; esac
+    [ "$PAIRS" -gt 0 ] || fail 'PAIRS must be a positive integer.'
+fi
 taskset -c "$CPU" true || fail "CPU $CPU is unavailable."
 
 compiler=$(command -v "${CC:-cc}") || fail 'A native AArch64 C compiler is required.'
