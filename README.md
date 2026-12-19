@@ -108,6 +108,25 @@ PAIRS=256 ./scripts/bench-evolvemul.sh
 ./scripts/bench-evolvemul.sh
 ```
 
+### Three-way comparison for large inputs
+
+These are median hardware cycles per full product on Pi 5 CPU 1.
+Every round used the same eight pairs for all three libraries. EvolveMul
+won all 32 rounds at each size. The [measurement record](docs/benchmarks/pi5-large-three-way.md)
+gives the ranges, exact builds and differences from the standalone runs.
+
+| Input bits | EvolveMul | GMP (tuned) | s2n-bignum | Cycles saved vs. GMP |
+| ---: | ---: | ---: | ---: | ---: |
+| 262,144 | **1,078,273.500** | 3,672,708.312 | 117,469,667.438 | 70.64% |
+| 524,288 | **2,394,007.375** | 8,853,394.625 | 469,833,454.812 | 72.96% |
+| 1,048,576 | **5,493,507.188** | 17,982,092.688 | 1,879,212,569.125 | 69.45% |
+
+Run only these widths with the verified Pi 5 library caches.
+
+```sh
+python3 -B scripts/bench-large-pi5.py 262144 524288 1048576
+```
+
 ### Fp2 Montgomery multiplication
 
 EvolveMul's Fp2 multiplication and squaring kernels are integrated into
