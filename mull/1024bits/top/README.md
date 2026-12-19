@@ -26,10 +26,8 @@ The operands are unsigned 1024-bit integers in little-endian 64-bit limbs.
 | CPU | Runner | Selected assembly | Median cycles/call |
 | --- | --- | --- | ---: |
 | Cortex-A76 | [`cortex-a76/do`](cortex-a76/do) | [`__36.opt.6c76193c2f5d4851.s`](cortex-a76/__36.opt.6c76193c2f5d4851.s) | **382.513** |
-| Apple M4 P-core | [`apple-m4-pcore/do`](apple-m4-pcore/do) | [`__36.opt.6c76193c2f5d4851.s`](apple-m4-pcore/__36.opt.6c76193c2f5d4851.s) | **166.956** |
-| Apple M4 E-core | [`apple-m4-ecore/do`](apple-m4-ecore/do) | [`__36.opt.6c76193c2f5d4851.s`](apple-m4-ecore/__36.opt.6c76193c2f5d4851.s) | **321.644** |
-
-**Apple frame pointer warning.** The M4 code selected for the P-core and E-core temporarily repurposes `x29`, which can break stack unwinding during the call. Use this code for benchmarking only.
+| Apple M4 P-core | [`apple-m4-pcore/do`](apple-m4-pcore/do) | [`__39.opt.4719761f720ef3df.s`](apple-m4-pcore/__39.opt.4719761f720ef3df.s) | **162.741** |
+| Apple M4 E-core | [`apple-m4-ecore/do`](apple-m4-ecore/do) | [`__40.opt.20a5cce4c1649ef9.s`](apple-m4-ecore/__40.opt.20a5cce4c1649ef9.s) | **309.287** |
 
 ## Run
 
@@ -77,7 +75,7 @@ requested checks. Each accepts an optional assembly path.
 ### Apple M4 macOS
 
 Use native arm64 Python 3.7 or newer, Apple Clang (`/usr/bin/cc` with
-`-mcpu=apple-m4`), `awk`, `shasum`, `taskpolicy`, `otool`, `ld.lld` and
+`-mcpu=apple-m4`), `awk`, `shasum`, `taskpolicy`, `otool`, `ld.lld`, `llvm-objdump` and
 `llvm-objcopy`. The runner defaults to the P-core. `TEST_ONLY=1` skips
 timing. `REPS` defaults to 51 and `CALLS` defaults to 32,768 per sample
 (range 256–1,000,000,000).
@@ -90,8 +88,8 @@ CORE=ecore ./do
 To test another kernel, pass an ELF assembly file named
 `__NUMBER.opt.DIGEST.s` with a decimal number and 16–64 lowercase hex digits
 from the start of its SHA-256. Export only `mul1024` at offset zero and
-leave `x18` unused. The [loader](common/m4/m4_kernel_image.py) checks the
-digest, links code and constants without relaxation and verifies the
+leave `x18` and `x29` unused. The [loader](common/m4/m4_kernel_image.py) checks
+the digest and register use, links code and constants without relaxation and verifies the
 resulting bytes in each Mach-O executable.
 
 ## Verification

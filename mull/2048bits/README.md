@@ -28,10 +28,10 @@ The operands are unsigned 2048-bit integers in little-endian 64-bit limbs.
 | CPU | Archived assembly | Hardware cycles/call |
 | --- | --- | ---: |
 | Cortex-A76 | [`__17.opt.8e8e951e5fdb65dd.s`](opt/__17.opt.8e8e951e5fdb65dd.s) | **1,124.109** |
-| Apple M4 P-core | [`__17.opt.8e8e951e5fdb65dd.s`](opt/__17.opt.8e8e951e5fdb65dd.s) | **511.926**\* |
-| Apple M4 E-core | [`__17.opt.8e8e951e5fdb65dd.s`](opt/__17.opt.8e8e951e5fdb65dd.s) | **952.638**\* |
+| Apple M4 P-core | [`__20.opt.f4ee7b5bd7d255cc.s`](opt/__20.opt.f4ee7b5bd7d255cc.s) | **496.956** |
+| Apple M4 E-core | [`__21.opt.2f5ce5147f4777ba.s`](opt/__21.opt.2f5ce5147f4777ba.s) | **895.840** |
 
-\* Marked M4 results use kernels that temporarily repurpose `x29` and restore it on return. This violates the [Apple frame-pointer rule](https://developer.apple.com/documentation/xcode/writing-arm64-code-for-apple-platforms) and can break stack unwinding during the call. These M4 results are for benchmarking only.
+\* Historical M4 measurements used `x29` as scratch. The current M4 runner rejects these kernels to preserve the [Apple frame pointer](https://developer.apple.com/documentation/xcode/writing-arm64-code-for-apple-platforms).
 
 ## Archived assembly cycle counts
 
@@ -59,3 +59,7 @@ Hardware columns report independent-call medians or matched measurements.
 | [`__15.opt.28c06780c87686b0.s`](opt/__15.opt.28c06780c87686b0.s) | 1,205.544 | 570.149* | 1,144.238* |
 | [`__16.opt.193d91e29fb08b7d.s`](opt/__16.opt.193d91e29fb08b7d.s) | 1,145.409 | 551.134* | 1,092.306* |
 | [`__17.opt.8e8e951e5fdb65dd.s`](opt/__17.opt.8e8e951e5fdb65dd.s) | 1,124.109 | 511.926* | 952.638* |
+| [`__18.opt.5d6ac8f3663cdafb.s`](opt/__18.opt.5d6ac8f3663cdafb.s) | 1,325.197 | 500.984 | 1,026.485 |
+| [`__19.opt.3f8b94b0c18a90d7.s`](opt/__19.opt.3f8b94b0c18a90d7.s) | 1,617.918 | 572.918 | 897.313 |
+| [`__20.opt.f4ee7b5bd7d255cc.s`](opt/__20.opt.f4ee7b5bd7d255cc.s) | 1,326.482 | 496.956 | 1,057.779 |
+| [`__21.opt.2f5ce5147f4777ba.s`](opt/__21.opt.2f5ce5147f4777ba.s) | 1,619.942 | 572.305 | 895.840 |

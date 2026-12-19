@@ -23,7 +23,7 @@ static bool check_product(const operand left, const operand right, const product
                           unsigned layout, bool secret)
 {
     /* Each buffer can start at offset 0 or 8 modulo 16, independently. */
-    struct buffers storage;
+    ${storage}struct buffers storage;
     uint64_t *a = storage.left + GUARD + (layout & 1);
     uint64_t *b = storage.right + GUARD + ((layout >> 1) & 1);
     uint64_t *out = storage.result + GUARD + ((layout >> 2) & 1);
@@ -64,7 +64,7 @@ static uint64_t random_word(uint64_t *state)
 static bool run_checks(bool memory, bool secret)
 {
     enum { EDGES = 6, RANDOM_PAIRS = 16 };
-    operand inputs[EDGES] = {{0}, {1}};
+    ${storage}operand inputs[EDGES] = {{0}, {1}};
     inputs[2][LIMBS - 1] = UINT64_C(1) << 63;
     for (unsigned i = 0; i < LIMBS; ++i) {
         inputs[3][i] = UINT64_MAX;
@@ -75,7 +75,7 @@ static bool run_checks(bool memory, bool secret)
     uint64_t state = UINT64_C(0x1f83d9abfb41bd6b);
     unsigned calls_per_mode = 0;
     for (unsigned pair = 0; pair < EDGES * EDGES + RANDOM_PAIRS; ++pair) {
-        operand left, right;
+        ${storage}operand left, right;
         if (pair < EDGES * EDGES) {
             memcpy(left, inputs[pair / EDGES], sizeof(left));
             memcpy(right, inputs[pair % EDGES], sizeof(right));
@@ -85,8 +85,8 @@ static bool run_checks(bool memory, bool secret)
                 right[i] = random_word(&state);
             }
         }
-        /* Share the quadratic reference product across alignments and modes. */
-        product expected;
+        /* Share the ${oracle} reference product across alignments and modes. */
+        ${storage}product expected;
         ${reference}(expected, left, right);
         for (unsigned layout = 0; layout < 8; ++layout) {
             if (memory && !check_product(left, right, expected, layout, false)) {

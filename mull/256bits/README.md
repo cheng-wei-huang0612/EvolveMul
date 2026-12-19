@@ -28,14 +28,14 @@ The operands are unsigned 256-bit integers in little-endian 64-bit limbs.
 | CPU | Archived assembly | Hardware cycles/call |
 | --- | --- | ---: |
 | Cortex-A76 | [`__26.opt.e4b63c3bce94e083.s`](opt/__26.opt.e4b63c3bce94e083.s) | **41.957** |
-| Apple M4 P-core | [`__0.opt.329990f4180145d4.s`](opt/__0.opt.329990f4180145d4.s) | **14.705** |
-| Apple M4 E-core | [`__26.opt.e4b63c3bce94e083.s`](opt/__26.opt.e4b63c3bce94e083.s) | **38.906** |
+| Apple M4 P-core | [`__30.opt.d2e7979d1ae9b7e4.s`](opt/__30.opt.d2e7979d1ae9b7e4.s) | **13.980** |
+| Apple M4 E-core | [`__31.opt.964ce8be778c8b43.s`](opt/__31.opt.964ce8be778c8b43.s) | **34.724** |
 
 ## Archived assembly cycle counts
 
 | Archived assembly | Cortex-A76 hardware cycles/call | Apple M4 P-core PMU cycles/call | Apple M4 E-core PMU cycles/call |
 | --- | ---: | ---: | ---: |
-| [`__0.opt.329990f4180145d4.s`](opt/__0.opt.329990f4180145d4.s) | 112.002 | 14.705 | 39.092 |
+| [`__0.opt.329990f4180145d4.s`](opt/__0.opt.329990f4180145d4.s) | 112.002 | 14.706 | 39.092 |
 | [`__1.opt.e0ab3a76a0c8fdb0.s`](opt/__1.opt.e0ab3a76a0c8fdb0.s) | 112.001 | 14.802 | 39.498 |
 | [`__2.opt.973f747796652cb7.s`](opt/__2.opt.973f747796652cb7.s) | 112.001 | 16.078 | 41.010 |
 | [`__3.opt.daf700a03b719792.s`](opt/__3.opt.daf700a03b719792.s) | 112.001 | 16.495 | 41.044 |
@@ -64,3 +64,9 @@ The operands are unsigned 256-bit integers in little-endian 64-bit limbs.
 | [`__24.opt.7c0ca31319e31abd.s`](opt/__24.opt.7c0ca31319e31abd.s) | 52.793 | 21.919 | 49.634 |
 | [`__25.opt.cda48e65b426c119.s`](opt/__25.opt.cda48e65b426c119.s) | 44.627 | 18.128 | 42.685 |
 | [`__26.opt.e4b63c3bce94e083.s`](opt/__26.opt.e4b63c3bce94e083.s) | 41.957 | 18.363 | 38.906 |
+| [`__27.opt.83b0f6ce39adaf8b.s`](opt/__27.opt.83b0f6ce39adaf8b.s) | 112.002 | 14.708 | 37.259 |
+| [`__28.opt.b287f287c9691636.s`](opt/__28.opt.b287f287c9691636.s) | 112.002 | 14.672 | 35.850 |
+| [`__29.opt.ccff58f82fc96b9d.s`](opt/__29.opt.ccff58f82fc96b9d.s) | 112.001 | 14.572 | 39.445 |
+| [`__30.opt.353131dbb9c33542.s`](opt/__30.opt.353131dbb9c33542.s) | 84.002 | 14.005 | 37.149 |
+| [`__31.opt.964ce8be778c8b43.s`](opt/__31.opt.964ce8be778c8b43.s) | 84.189 | 14.220 | 34.724 |
+| [`__30.opt.d2e7979d1ae9b7e4.s`](opt/__30.opt.d2e7979d1ae9b7e4.s) | 84.735 | 13.980 | 36.698 |

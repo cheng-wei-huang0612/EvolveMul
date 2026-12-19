@@ -27,8 +27,8 @@ The operands are unsigned 131072-bit integers in little-endian 64-bit limbs.
 | CPU | Runner | Selected assembly | Median cycles/call |
 | --- | --- | --- | ---: |
 | Cortex-A76 | [`cortex-a76/do`](cortex-a76/do) | [`__17.opt.861305d975e713d1.s`](cortex-a76/__17.opt.861305d975e713d1.s) | **474,239.012** |
-| Apple M4 P-core | [`apple-m4-pcore/do`](apple-m4-pcore/do) | [`__17.opt.861305d975e713d1.s`](apple-m4-pcore/__17.opt.861305d975e713d1.s) | **179,600.965** |
-| Apple M4 E-core | [`apple-m4-ecore/do`](apple-m4-ecore/do) | [`__16.opt.da7181cdd48e3576.s`](apple-m4-ecore/__16.opt.da7181cdd48e3576.s) | **351,827.117** |
+| Apple M4 P-core | [`apple-m4-pcore/do`](apple-m4-pcore/do) | [`__20.opt.f7f0cd9b53148694.s`](apple-m4-pcore/__20.opt.f7f0cd9b53148694.s) | **142,320.918** |
+| Apple M4 E-core | [`apple-m4-ecore/do`](apple-m4-ecore/do) | [`__21.opt.6375c77829fc35b6.s`](apple-m4-ecore/__21.opt.6375c77829fc35b6.s) | **240,816.305** |
 
 ## Run
 
@@ -78,7 +78,7 @@ requested checks. Each accepts an optional assembly path.
 ### Apple M4 macOS
 
 Use native arm64 Python 3.7 or newer, Apple Clang (`/usr/bin/cc` with
-`-mcpu=apple-m4`), `awk`, `shasum`, `taskpolicy`, `otool`, `ld.lld` and
+`-mcpu=apple-m4`), `awk`, `shasum`, `taskpolicy`, `otool`, `ld.lld`, `llvm-objdump` and
 `llvm-objcopy`. The runner defaults to the P-core. `TEST_ONLY=1` skips
 timing. `REPS` defaults to 51 and `CALLS` defaults to 256 per sample
 (range 256–1,000,000,000).
@@ -91,8 +91,8 @@ CORE=ecore ./do
 To test another kernel, pass an ELF assembly file named
 `__NUMBER.opt.DIGEST.s` with a decimal number and 16–64 lowercase hex digits
 from the start of its SHA-256. Export only `mul131072` at offset zero and
-leave `x18` unused. The [loader](common/m4/m4_kernel_image.py) checks the
-digest, links code and constants without relaxation and verifies the
+leave `x18` and `x29` unused. The [loader](common/m4/m4_kernel_image.py) checks
+the digest and register use, links code and constants without relaxation and verifies the
 resulting bytes in each Mach-O executable.
 
 ## Verification

@@ -56,9 +56,19 @@ def comparison(document):
         link = f"[{bits} bits]({directory}/top/README.md)"
         table.append("| " + " | ".join([link, assembly, *cells]) + " |")
     widths = sorted(int(p.name[:-4]) for p in (ROOT / "mull").glob("[0-9]*bits") if p.is_dir())
-    if list(data) != widths or len(rows) != len(widths):
-        raise ValueError("Expected one comparison row per mull/ width in ascending order")
+    if list(data) != widths[:len(rows)] or not data or max(data) != 131072:
+        raise ValueError("Expected one comparison row per width through 131072 bits in ascending order")
     document = document[:start] + "\n".join(table) + document[end:]
+
+    # Archive selections beyond the four-library corpus have standalone results only.
+    start = document.index("| Operand size | Archived assembly | Standalone Pi 5 cycles/call |")
+    end = document.index("\n\n", start)
+    standalone = document[start:end].splitlines()[:2]
+    for bits in widths[len(rows):]:
+        directory = f"mull/{bits}bits"
+        assembly, cycles = selected_result(directory)
+        standalone.append(f"| [{bits} bits]({directory}/top/README.md) | {assembly} | {cycles} |")
+    document = document[:start] + "\n".join(standalone) + document[end:]
 
     def savings(column):
         ratios = [1 - row[0] / row[column] for bits, row in data.items() if bits <= 2048]

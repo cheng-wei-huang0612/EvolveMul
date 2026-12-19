@@ -24,7 +24,8 @@ native runner requires the packaged archive.
 
 On native Apple M4 macOS, ./do runs the correctness and ABI tests, then
 measures independent calls with thread_selfcounts. The M4 runners require
-Apple Clang, otool, Python 3, ld.lld and llvm-objcopy. They do not run Valgrind.
+Apple Clang, otool, Python 3, ld.lld, llvm-objdump and llvm-objcopy.
+They reject kernels using x18 or x29 and do not run Valgrind.
 
 Use --checktools for both Valgrind checks, or --memcheck or --ctgrind for
 one check. These modes require Valgrind and skip the native benchmark.

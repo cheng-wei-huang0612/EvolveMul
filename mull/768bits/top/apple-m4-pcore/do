@@ -6,9 +6,9 @@ if [ "$#" -gt 1 ]; then
     printf '%s\n' 'Expected at most one assembly file.' >&2
     exit 2
 fi
-artifact=${1:-"$runner_dir/__38.opt.42cbc21e06284b16.s"}
+artifact=${1:-"$runner_dir/__41.opt.efbccfa8e3c36029.s"}
 if [ "$#" -eq 0 ]; then
-    set -- --sha256 42cbc21e06284b16ebb01b0b282315933703f25758be67f92d05c80c58494aa1
+    set -- --sha256 efbccfa8e3c36029405f3addbe1d082fe13f5dabc4593c2cce3df7e2b4a630be
 else
     set --
 fi

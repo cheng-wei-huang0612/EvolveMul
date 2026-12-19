@@ -28,8 +28,8 @@ The operands are unsigned 768-bit integers in little-endian 64-bit limbs.
 | CPU | Archived assembly | Hardware cycles/call |
 | --- | --- | ---: |
 | Cortex-A76 | [`__38.opt.42cbc21e06284b16.s`](opt/__38.opt.42cbc21e06284b16.s) | **197.141** |
-| Apple M4 P-core | [`__38.opt.42cbc21e06284b16.s`](opt/__38.opt.42cbc21e06284b16.s) | **93.417** |
-| Apple M4 E-core | [`__38.opt.42cbc21e06284b16.s`](opt/__38.opt.42cbc21e06284b16.s) | **177.796** |
+| Apple M4 P-core | [`__41.opt.efbccfa8e3c36029.s`](opt/__41.opt.efbccfa8e3c36029.s) | **89.207** |
+| Apple M4 E-core | [`__42.opt.76a2d81841a24a94.s`](opt/__42.opt.76a2d81841a24a94.s) | **156.545** |
 
 ## Archived assembly cycle counts
 
@@ -97,3 +97,6 @@ Hardware columns report independent-call medians or matched measurements.
 | [`__37.opt.787d148dc2a1eaf8.s`](opt/__37.opt.787d148dc2a1eaf8.s) | 198.812 | 93.454 | 178.103 |
 | [`__38.opt.42cbc21e06284b16.s`](opt/__38.opt.42cbc21e06284b16.s) | 197.141 | 93.417 | 177.796 |
 | [`__39.opt.31003020f4c1ce2d.s`](opt/__39.opt.31003020f4c1ce2d.s) | 210.095 | 104.289 | 183.990 |
+| [`__40.opt.032b42cbb4915333.s`](opt/__40.opt.032b42cbb4915333.s) | 243.856 | 89.722 | 157.864 |
+| [`__41.opt.efbccfa8e3c36029.s`](opt/__41.opt.efbccfa8e3c36029.s) | 246.428 | 89.207 | 168.037 |
+| [`__42.opt.76a2d81841a24a94.s`](opt/__42.opt.76a2d81841a24a94.s) | 246.293 | 89.419 | 156.545 |

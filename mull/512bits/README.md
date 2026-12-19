@@ -28,8 +28,8 @@ The operands are unsigned 512-bit integers in little-endian 64-bit limbs.
 | CPU | Archived assembly | Hardware cycles/call |
 | --- | --- | ---: |
 | Cortex-A76 | [`__18.opt.e02775c083006892.s`](opt/__18.opt.e02775c083006892.s) | **123.855** |
-| Apple M4 P-core | [`__16.opt.2b90bdabd53c08a5.s`](opt/__16.opt.2b90bdabd53c08a5.s) | **60.894** |
-| Apple M4 E-core | [`__16.opt.2b90bdabd53c08a5.s`](opt/__16.opt.2b90bdabd53c08a5.s) | **114.827** |
+| Apple M4 P-core | [`__27.opt.3e52676d5f7bbad1.s`](opt/__27.opt.3e52676d5f7bbad1.s) | **41.069** |
+| Apple M4 E-core | [`__28.opt.e51fd09a78b351bd.s`](opt/__28.opt.e51fd09a78b351bd.s) | **93.081** |
 
 ## Archived assembly cycle counts
 
@@ -58,6 +58,16 @@ The operands are unsigned 512-bit integers in little-endian 64-bit limbs.
 | [`__17.opt.71fc72d3c10dd7e5.s`](opt/__17.opt.71fc72d3c10dd7e5.s) | 135.131 | 62.228 | 117.373 |
 | [`__17.opt.f404bd8310e04228.s`](opt/__17.opt.f404bd8310e04228.s) | 129.036 | 62.306 | 118.151 |
 | [`__18.opt.e02775c083006892.s`](opt/__18.opt.e02775c083006892.s) | 123.855 | 60.957 | 128.036 |
+| [`__19.opt.010902483ad4d31d.s`](opt/__19.opt.010902483ad4d31d.s) | 449.788 | 47.374 | 138.821 |
+| [`__20.opt.1f661065e8a7aea7.s`](opt/__20.opt.1f661065e8a7aea7.s) | 155.987 | 58.164 | 99.956 |
+| [`__21.opt.0c364ca32ccc6194.s`](opt/__21.opt.0c364ca32ccc6194.s) | 151.018 | 58.552 | 98.888 |
+| [`__22.opt.a91882d3b20fea5b.s`](opt/__22.opt.a91882d3b20fea5b.s) | 338.243 | 46.312 | 137.231 |
+| [`__23.opt.21380cf8dede7dac.s`](opt/__23.opt.21380cf8dede7dac.s) | 337.120 | 42.159 | 117.080 |
+| [`__24.opt.872dc9b93a4a5604.s`](opt/__24.opt.872dc9b93a4a5604.s) | 149.036 | 60.212 | 94.999 |
+| [`__25.opt.9c662b17a4eb2057.s`](opt/__25.opt.9c662b17a4eb2057.s) | 336.627 | 41.584 | 117.654 |
+| [`__26.opt.a2173b73a72e86af.s`](opt/__26.opt.a2173b73a72e86af.s) | 149.702 | 59.404 | 93.497 |
+| [`__27.opt.3e52676d5f7bbad1.s`](opt/__27.opt.3e52676d5f7bbad1.s) | 336.919 | 41.069 | 121.412 |
+| [`__28.opt.e51fd09a78b351bd.s`](opt/__28.opt.e51fd09a78b351bd.s) | 150.974 | 60.039 | 93.081 |
 
 <!--
 SHA-256 for __16. Each assembly header contains its generation parameters.

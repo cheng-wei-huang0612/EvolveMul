@@ -30,10 +30,10 @@ The operands are unsigned 16384-bit integers in little-endian 64-bit limbs.
 | CPU | Archived assembly | Hardware cycles/call |
 | --- | --- | ---: |
 | Cortex-A76 | [`__26.opt.5e3de06faed6ee3d.s`](opt/__26.opt.5e3de06faed6ee3d.s) | **27,161.743** |
-| Apple M4 P-core | [`__26.opt.5e3de06faed6ee3d.s`](opt/__26.opt.5e3de06faed6ee3d.s) | **14,466.733**\* |
-| Apple M4 E-core | [`__26.opt.5e3de06faed6ee3d.s`](opt/__26.opt.5e3de06faed6ee3d.s) | **25,682.382**\* |
+| Apple M4 P-core | [`__31.opt.6c41a397df5a83fc.s`](opt/__31.opt.6c41a397df5a83fc.s) | **13,249.696** |
+| Apple M4 E-core | [`__32.opt.3061b36c56f266ea.s`](opt/__32.opt.3061b36c56f266ea.s) | **22,172.446** |
 
-\* Marked M4 results use kernels that temporarily repurpose `x29` and restore it on return. This violates the [Apple frame-pointer rule](https://developer.apple.com/documentation/xcode/writing-arm64-code-for-apple-platforms) and can break stack unwinding during the call. These M4 results are for benchmarking only.
+\* Historical M4 measurements used `x29` as scratch. The current M4 runner rejects these kernels to preserve the [Apple frame pointer](https://developer.apple.com/documentation/xcode/writing-arm64-code-for-apple-platforms).
 
 ## Archived assembly cycle counts
 
@@ -69,6 +69,12 @@ report independent-call medians or matched measurements.
 | [`__24.opt.5acc9f60ce0757a6.s`](opt/__24.opt.5acc9f60ce0757a6.s) | 38,147.515 | 16,711.542* | 34,668.431* |
 | [`__25.opt.7725f460bfa96fd6.s`](opt/__25.opt.7725f460bfa96fd6.s) | 35,340.971 | 14,681.724* | 32,823.974* |
 | [`__26.opt.5e3de06faed6ee3d.s`](opt/__26.opt.5e3de06faed6ee3d.s) | 27,161.743 | 14,466.733* | 25,682.382* |
+| [`__27.opt.48c14e030fff6ab8.s`](opt/__27.opt.48c14e030fff6ab8.s) | 32,295.383 | 13,321.544 | 27,541.061 |
+| [`__28.opt.4ecd39c63fb84067.s`](opt/__28.opt.4ecd39c63fb84067.s) | 38,880.505 | 15,275.733 | 24,780.221 |
+| [`__29.opt.fc05c3786d174f63.s`](opt/__29.opt.fc05c3786d174f63.s) | 36,285.140 | 14,321.229 | 23,929.206 |
+| [`__30.opt.ab7833abcf5ec8de.s`](opt/__30.opt.ab7833abcf5ec8de.s) | 56,209.534 | 13,966.713 | 22,335.792 |
+| [`__31.opt.6c41a397df5a83fc.s`](opt/__31.opt.6c41a397df5a83fc.s) | 32,284.452 | 13,249.696 | 26,776.727 |
+| [`__32.opt.3061b36c56f266ea.s`](opt/__32.opt.3061b36c56f266ea.s) | 55,769.206 | 13,951.209 | 22,172.446 |
 
 The `__12` through `__14` rows record runs with the original Pi 5
 linker mapping. Their embedded raw helpers landed in `.rodata`.

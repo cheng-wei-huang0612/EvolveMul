@@ -41,6 +41,17 @@ earlier comparison runs. All measurements include call and loop overhead.
 | [65536 bits](mull/65536bits/top/README.md) | [`__17.opt.03f232018a09fa16.s`](mull/65536bits/opt/__17.opt.03f232018a09fa16.s) | 193,753.327 | 732,265.912 | 7,346,011.250 | 594,775.830 |
 | [131072 bits](mull/131072bits/top/README.md) | [`__17.opt.861305d975e713d1.s`](mull/131072bits/opt/__17.opt.861305d975e713d1.s) | 474,239.012 | 1,899,420.152 | 29,374,098.238 | 1,252,625.273 |
 
+The three larger Pi 5 kernels use a direct five-prime NTT. Their
+transform lengths are 8,192, 16,384 and 32,768 points respectively.
+Each standalone package measures the full product on one core.
+The four-library comparison ends at 131072 bits.
+
+| Operand size | Archived assembly | Standalone Pi 5 cycles/call |
+| --- | --- | ---: |
+| [262144 bits](mull/262144bits/top/README.md) | [`__6.opt.300c0706187c0d7c.s`](mull/262144bits/opt/__6.opt.300c0706187c0d7c.s) | 1,063,926.965 |
+| [524288 bits](mull/524288bits/top/README.md) | [`__7.opt.66e6c86257041bc7.s`](mull/524288bits/opt/__7.opt.66e6c86257041bc7.s) | 2,366,100.289 |
+| [1048576 bits](mull/1048576bits/top/README.md) | [`__7.opt.062728101c1c404f.s`](mull/1048576bits/opt/__7.opt.062728101c1c404f.s) | 5,379,157.410 |
+
 To run the four comparisons on Raspberry Pi 5, use 64-bit Linux with
 access to user-mode hardware cycle counters. Each script runs all 14
 supported widths from 256 to 131072 bits by default. Pass widths as
@@ -124,7 +135,9 @@ lists all candidates.
 Run the 256-bit multiplication package from the repository root. On a
 Raspberry Pi 5 with AArch64 Linux, the runner selects Cortex-A76. On
 native Apple M4 macOS, it selects the P-core by default. Set
-`CORE=ecore` for the E-core. All 14 widths support both M4 core types.
+`CORE=ecore` for the E-core. Both M4 core types support the 14 widths
+through 131072 bits. The three larger packages target AArch64 Linux and
+require GMP development files for testing and timing.
 
 ```sh
 ./mull/256bits/top/do
@@ -195,7 +208,7 @@ expose build requirements and benchmark options through `./do --help`.
 
 On native arm64 macOS, run these commands from the repository root.
 EvolveMul uses the [selected M4 kernels](mull/README.md) and requires
-Python 3, Apple Clang, `otool`, `ld.lld` and `llvm-objcopy`.
+Python 3, Apple Clang, `otool`, `ld.lld`, `llvm-objdump` and `llvm-objcopy`.
 
 ```sh
 ./scripts/bench-evolvemul.sh --quick 256 4096
@@ -215,8 +228,9 @@ Full runs use 51 samples and 256 input pairs per width. `--quick` uses
 five samples and limits the 131072-bit timing loop to the first 16 pairs.
 The Pi 5 `PAIRS` setting has no effect on M4.
 
-Use the starred [EvolveMul kernels](mull/README.md) and the 1024- and
-2048-bit s2n-bignum Karatsuba routines for benchmarking only. They use
+The M4 runner rejects [EvolveMul kernels](mull/README.md) that use `x18`
+or `x29`. Asterisks identify historical measurements with `x29` as scratch.
+The separate 1024- and 2048-bit s2n-bignum Karatsuba controls also use
 `x29` as scratch, which can break stack unwinding on Apple platforms.
 
 ### Generate package READMEs
@@ -231,10 +245,17 @@ directory layout. It previews a diff by default. With no path, it targets
   The sections are `ABI` (with `Preconditions` and `Postconditions`),
   `Selected assembly`, and `Archived assembly cycle counts`, in that order.
   The script generates the **Standalone package** link to `top/README.md`
-  and both assembly tables. Each selection follows the assembly packaged
-  in `top/` for that CPU and uses its cycle count from the archive table.
+  and both assembly tables. Both READMEs show the same selection for
+  each CPU. They use a measurement from the current runner or a documented
+  result for that exact selection. Otherwise they show `—`. Earlier
+  measurements can still appear in the archive table.
+  `--check` verifies archive links and scores against the assembly files
+  and measurement records. `--write` restores recorded scores and repairs
+  unambiguous links. Missing evidence or ambiguous links stop the update.
 - The script generates the entire `top/README.md` and `top/SHA256SUMS`
-  for both `gf/` and `mull/`. Edit the ABI in the implementation README.
+  for both `gf/` and `mull/`. The three largest multiplication packages
+  store their manifest in `top/common/SHA256SUMS`.
+  Edit the ABI in the implementation README.
   The standalone table links each CPU's runner and selected assembly
   alongside its median cycles per call. The generator checks each copy
   against `opt/`. The default `./do` checks the full digest before execution.
@@ -280,12 +301,22 @@ Each run checks the requested core's PMU counters and measures independent calls
 ./scripts/genReadme.sh --dir=gf --recursive --bench --cpu=apple-m4-ecore --write
 ```
 
-By default, each run measures the selected assembly for each supported package.
+By default, `--bench` measures each supported package's selected assembly.
 The M4 targets skip packages without the requested runner and report the count.
-Use `--all-archives` to measure every `opt/` archive in packages whose runners
-accept an explicit assembly path. On Apple M4, the `mull/` runners accept
-archives at every width. On Linux, the native timing runners for 4096 bits
-and above require the packaged assembly.
+
+For each supported `gf/` package, `--all-archives` measures every assembly
+in `opt/`. The M4 field runners reject `x18` and `w18`.
+
+For `mull/`, support depends on the target.
+
+- **Cortex-A76** supports `--all-archives` through 2048 bits. At 4096 bits
+  and above, omit this flag. The native timing runners accept only the
+  selected assembly in `top/cortex-a76/`.
+- **Apple M4 P-core and E-core** support all 14 widths from 256 to 131072 bits.
+  `--all-archives` skips archives whose source uses `x18` or `x29`, including
+  `w18`, `w29` and `fp`. The tables retain previous measurements for
+  skipped archives. The runners also check the assembled instructions
+  before linking.
 
 Every `--bench` run verifies the archive digest and runs the package's
 correctness and ABI checks before timing. Add `--audit` to require the
@@ -322,7 +353,7 @@ assembly, checksums and READMEs. All candidates remain in `opt/`.
 
 ## Repository layout
 
-- [`mull/`](mull/README.md#options) contains full-width unsigned multiplication for 256 to 131072 bits.
+- [`mull/`](mull/README.md#options) contains full-width unsigned multiplication for 256 to 1048576 bits.
 - [`gf/`](gf/README.md#options) contains prime-field and extension-field kernels organized by modulus, field and operation.
 
 Each implementation README gives the ABI, preconditions, postconditions,

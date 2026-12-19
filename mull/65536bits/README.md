@@ -29,10 +29,10 @@ The operands are unsigned 65536-bit integers in little-endian 64-bit limbs.
 | CPU | Archived assembly | Hardware cycles/call |
 | --- | --- | ---: |
 | Cortex-A76 | [`__17.opt.03f232018a09fa16.s`](opt/__17.opt.03f232018a09fa16.s) | **193,753.327** |
-| Apple M4 P-core | [`__15.opt.5f3fb2b718cddcdb.s`](opt/__15.opt.5f3fb2b718cddcdb.s) | **86,459.789** |
-| Apple M4 E-core | [`__2.opt.ccc47f7b12c98083.s`](opt/__2.opt.ccc47f7b12c98083.s) | **163,564.664** |
+| Apple M4 P-core | [`__19.opt.1f995ebebb59eabe.s`](opt/__19.opt.1f995ebebb59eabe.s) | **65,695.125** |
+| Apple M4 E-core | [`__20.opt.4fc0a85acf0d9345.s`](opt/__20.opt.4fc0a85acf0d9345.s) | **111,815.020** |
 
-\* Marked M4 results use kernels that temporarily repurpose `x29` and restore it on return. This violates the [Apple frame-pointer rule](https://developer.apple.com/documentation/xcode/writing-arm64-code-for-apple-platforms) and can break stack unwinding during the call. These M4 results are for benchmarking only.
+\* Historical M4 measurements used `x29` as scratch. The current M4 runner rejects these kernels to preserve the [Apple frame pointer](https://developer.apple.com/documentation/xcode/writing-arm64-code-for-apple-platforms).
 
 ## Archived assembly cycle counts
 
@@ -59,3 +59,6 @@ medians. The other rows in that column report paired medians.
 | [`__15.opt.5f3fb2b718cddcdb.s`](opt/__15.opt.5f3fb2b718cddcdb.s) | 226,674.347 | 86,459.789 | 169,648.270 |
 | [`__16.opt.c36740e709998a39.s`](opt/__16.opt.c36740e709998a39.s) | 213,552.036 | 97,948.258* | 185,564.195* |
 | [`__17.opt.03f232018a09fa16.s`](opt/__17.opt.03f232018a09fa16.s) | 193,753.327 | 95,850.184* | 174,135.512* |
+| [`__18.opt.9dbf2efbc8c87f99.s`](opt/__18.opt.9dbf2efbc8c87f99.s) | 274,869.106 | 66,064.902 | 108,070.133 |
+| [`__19.opt.1f995ebebb59eabe.s`](opt/__19.opt.1f995ebebb59eabe.s) | 269,092.721 | 65,695.125 | 113,106.805 |
+| [`__20.opt.4fc0a85acf0d9345.s`](opt/__20.opt.4fc0a85acf0d9345.s) | 274,096.371 | 66,198.832 | 111,815.020 |

@@ -41,23 +41,25 @@ def verify_image(executable, expected):
             raise ValueError(f"Kernel image verification failed for {executable}")
 
 
+def check_registers(code):
+    """Check only the multiplication kernel, before linking it into an executable."""
+    if re.search(rb"\b[wx]18\b", code, re.I):
+        raise ValueError("Register x18 is reserved on Apple platforms")
+    if re.search(rb"\b(?:[wx]29|fp)\b", code, re.I):
+        raise ValueError("Apple M4 kernels must leave the frame pointer x29 (w29, fp) unused")
+
+
 def prepare_kernel(artifact, build, bits, pinned):
     content = artifact.read_bytes()
     digest = hashlib.sha256(content).hexdigest()
     name = re.fullmatch(r"__\d+\.opt\.([0-9a-f]{16,64})\.s", artifact.name)
     if not name or not digest.startswith(name[1]) or (pinned and digest != pinned):
         raise ValueError(f"Archive digest mismatch for {artifact}")
-    code = re.sub(rb"//[^\n]*", b"", content)
+    code = re.sub(rb"//[^\n]*|/\*.*?\*/", b" ", content, flags=re.S)
     symbol = f"mul{bits}"
     if re.findall(rb"(?m)^\s*\.(?:global|globl)\s+(\w+)\s*$", code) != [symbol.encode()]:
         raise ValueError(f"Expected one entry point named {symbol}")
-    if re.search(rb"\b[wx]18\b", code, re.I):
-        raise ValueError("Register x18 is reserved on Apple platforms")
-    if any(re.search(rb"\b[wx]29\b", line, re.I)
-           and not re.match(rb"\s*(?:stp|ldp)\s+x29,\s*x30,\s*\[sp\b", line, re.I)
-           for line in code.splitlines()):
-        print("Warning: this benchmark uses x29 as scratch and can break Apple frame unwinding.",
-              file=sys.stderr)
+    check_registers(code)
     print(f"{artifact.name} SHA-256 {digest}", flush=True)
 
     # Assemble the verified snapshot. Keep the ELF text and literal tables together.
@@ -68,6 +70,10 @@ def prepare_kernel(artifact, build, bits, pinned):
     )
     run([CC, "-target", "aarch64-linux-gnu", "-mcpu=apple-m4", "-c",
          "code.s", "-o", "code.o"], build)
+    # Check expanded instructions too, including macros and .inst encodings.
+    instructions = subprocess.check_output(
+        ["llvm-objdump", "-d", "--no-show-raw-insn", "code.o"], cwd=build)
+    check_registers(instructions)
     run(["ld.lld", "-m", "aarch64elf", "--no-relax", "-T", "layout.ld",
          "-e", symbol, "code.o", "-o", "linked.elf"], build)
     run(["llvm-objcopy", "--only-section=.kernel", "-O", "binary",

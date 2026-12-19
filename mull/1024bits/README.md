@@ -28,10 +28,10 @@ The operands are unsigned 1024-bit integers in little-endian 64-bit limbs.
 | CPU | Archived assembly | Hardware cycles/call |
 | --- | --- | ---: |
 | Cortex-A76 | [`__36.opt.6c76193c2f5d4851.s`](opt/__36.opt.6c76193c2f5d4851.s) | **382.513** |
-| Apple M4 P-core | [`__36.opt.6c76193c2f5d4851.s`](opt/__36.opt.6c76193c2f5d4851.s) | **166.956**\* |
-| Apple M4 E-core | [`__36.opt.6c76193c2f5d4851.s`](opt/__36.opt.6c76193c2f5d4851.s) | **321.644**\* |
+| Apple M4 P-core | [`__39.opt.4719761f720ef3df.s`](opt/__39.opt.4719761f720ef3df.s) | **162.741** |
+| Apple M4 E-core | [`__40.opt.20a5cce4c1649ef9.s`](opt/__40.opt.20a5cce4c1649ef9.s) | **309.287** |
 
-\* Marked M4 results use kernels that temporarily repurpose `x29` and restore it on return. This violates the [Apple frame-pointer rule](https://developer.apple.com/documentation/xcode/writing-arm64-code-for-apple-platforms) and can break stack unwinding during the call. These M4 results are for benchmarking only.
+\* Historical M4 measurements used `x29` as scratch. The current M4 runner rejects these kernels to preserve the [Apple frame pointer](https://developer.apple.com/documentation/xcode/writing-arm64-code-for-apple-platforms).
 
 ## Archived assembly cycle counts
 
@@ -79,3 +79,7 @@ Hardware columns report independent-call medians or matched measurements.
 | [`__34.opt.414e07d27ffbbd25.s`](opt/__34.opt.414e07d27ffbbd25.s) | 394.494 | 168.193* | 332.522* |
 | [`__35.opt.e1cf7899ecf205c6.s`](opt/__35.opt.e1cf7899ecf205c6.s) | 385.428 | 170.733* | 323.797* |
 | [`__36.opt.6c76193c2f5d4851.s`](opt/__36.opt.6c76193c2f5d4851.s) | 382.513 | 166.956* | 321.644* |
+| [`__37.opt.574c7feb3c01e028.s`](opt/__37.opt.574c7feb3c01e028.s) | 391.684 | 162.999 | 331.265 |
+| [`__38.opt.7dc0eb92c5d3edf6.s`](opt/__38.opt.7dc0eb92c5d3edf6.s) | 552.821 | 184.621 | 309.501 |
+| [`__39.opt.4719761f720ef3df.s`](opt/__39.opt.4719761f720ef3df.s) | 394.968 | 162.741 | 330.519 |
+| [`__40.opt.20a5cce4c1649ef9.s`](opt/__40.opt.20a5cce4c1649ef9.s) | 552.899 | 184.710 | 309.287 |

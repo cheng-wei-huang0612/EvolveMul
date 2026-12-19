@@ -29,10 +29,10 @@ The operands are unsigned 6144-bit integers in little-endian 64-bit limbs.
 | CPU | Archived assembly | Hardware cycles/call |
 | --- | --- | ---: |
 | Cortex-A76 | [`__11.opt.610f2b55ad16ee83.s`](opt/__11.opt.610f2b55ad16ee83.s) | **6,542.940** |
-| Apple M4 P-core | [`__10.opt.5e869abf262b52e5.s`](opt/__10.opt.5e869abf262b52e5.s) | **2,978.787**\* |
-| Apple M4 E-core | [`__11.opt.610f2b55ad16ee83.s`](opt/__11.opt.610f2b55ad16ee83.s) | **5,936.825**\* |
+| Apple M4 P-core | [`__19.opt.4038dfab6a56f576.s`](opt/__19.opt.4038dfab6a56f576.s) | **2,724.714** |
+| Apple M4 E-core | [`__20.opt.7cde57cadacf42ae.s`](opt/__20.opt.7cde57cadacf42ae.s) | **4,966.584** |
 
-\* Marked M4 results use kernels that temporarily repurpose `x29` and restore it on return. This violates the [Apple frame-pointer rule](https://developer.apple.com/documentation/xcode/writing-arm64-code-for-apple-platforms) and can break stack unwinding during the call. These M4 results are for benchmarking only.
+\* Historical M4 measurements used `x29` as scratch. The current M4 runner rejects these kernels to preserve the [Apple frame pointer](https://developer.apple.com/documentation/xcode/writing-arm64-code-for-apple-platforms).
 
 ## Archived assembly cycle counts
 
@@ -54,25 +54,12 @@ medians in matched Pi 5 brackets against `__0`.
 | [`__9.opt.f8e7c60d1e1b81d4.s`](opt/__9.opt.f8e7c60d1e1b81d4.s) | 6,872.529 | 3,037.454* | 6,320.648* |
 | [`__10.opt.5e869abf262b52e5.s`](opt/__10.opt.5e869abf262b52e5.s) | 6,656.942 | 2,978.787* | 6,099.646* |
 | [`__11.opt.610f2b55ad16ee83.s`](opt/__11.opt.610f2b55ad16ee83.s) | 6,542.940 | 3,394.200* | 5,936.825* |
-
-<details>
-<summary>Symbolic source provenance</summary>
-
-The SHA-256 digests identify the symbolic sources supplied to SLOTHY.
-
-| Retained source | SHA-256 |
-| --- | --- |
-| [`__0.sym.s`](sym/__0.sym.s) | `fec407b0c0ca66d08f499e50ef7ca32acf20a40c609f5b96ba8e36b6944f6050` |
-| [`__1.sym.s`](sym/__1.sym.s) | `6699e78062906883165cf05ae9d2d326293af98778eb90c72921a93b66f77279` |
-| [`__2.sym.s`](sym/__2.sym.s) | `425a283d322df9f26b634108a36eff455e306ad19dba6185c880bea88e801991` |
-| [`__3.sym.s`](sym/__3.sym.s) | `ac9654475176b2ce09b3ab068c7fd8d0145dba2df77ce83f859749b967e6c0a2` |
-| [`__4.sym.s`](sym/__4.sym.s) | `cf8e110a632238b1ecfcbbe35c6d515772fac0dc3cc3828295d33a0230726e3c` |
-| [`__5.sym.s`](sym/__5.sym.s) | `bec0375532e0a6d4b95328b68e7c40d6a440bd49653d347bf520a1269185f987` |
-| [`__6.sym.s`](sym/__6.sym.s) | `84a22498da93812c1c488ab982cf87fe813d8977d4c0e9a523695f8d2e34cc99` |
-| [`__7.sym.s`](sym/__7.sym.s) | `6d3d8b35b08461ec5335956949fed2766ceb76bd27c0d17dff0bcf6d73cf0e74` |
-| [`__8.sym.s`](sym/__8.sym.s) | `ac2cf42dac711361799ede41872790d4301e293b862c011b6b3f4d3c57fad39e` |
-| [`__9.sym.s`](sym/__9.sym.s) | `b17d9d485159464fb1930998b35451a68112473af77312740fea3f4c21e60991` |
-| [`__10.sym.s`](sym/__10.sym.s) | `d3e53e9951876ea826150d0adacf44342d9ce26cfe3aeaabef4a663a6f88e590` |
-| [`__11.sym.s`](sym/__11.sym.s) | `f98b92643fde658ee30494958f6cc83f70bc728eb92aea2bd06e8ebfd605f7fd` |
-
-</details>
+| [`__12.opt.0e20a790b0980dfb.s`](opt/__12.opt.0e20a790b0980dfb.s) | 7,136.586 | 2,809.977 | 5,887.875 |
+| [`__13.opt.37bc481dc388e97b.s`](opt/__13.opt.37bc481dc388e97b.s) | 6,956.470 | 2,896.866 | 5,460.118 |
+| [`__14.opt.fade207a0ff19e21.s`](opt/__14.opt.fade207a0ff19e21.s) | 8,638.406 | 3,003.310 | 5,127.093 |
+| [`__15.opt.6193e5ba59c01259.s`](opt/__15.opt.6193e5ba59c01259.s) | 7,055.654 | 2,784.522 | 5,764.911 |
+| [`__16.opt.ed07b43b8e40ad30.s`](opt/__16.opt.ed07b43b8e40ad30.s) | 8,747.544 | 3,034.663 | 5,091.909 |
+| [`__17.opt.d8b86e27ef7abdf9.s`](opt/__17.opt.d8b86e27ef7abdf9.s) | 7,437.057 | 2,746.494 | 6,055.719 |
+| [`__18.opt.e4b67c98cc457534.s`](opt/__18.opt.e4b67c98cc457534.s) | 8,509.224 | 2,979.068 | 4,990.609 |
+| [`__19.opt.4038dfab6a56f576.s`](opt/__19.opt.4038dfab6a56f576.s) | 7,294.147 | 2,724.714 | 5,686.570 |
+| [`__20.opt.7cde57cadacf42ae.s`](opt/__20.opt.7cde57cadacf42ae.s) | 8,400.789 | 2,946.337 | 4,966.584 |

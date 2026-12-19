@@ -12,9 +12,12 @@ copy the `top/` directory to run the selected kernel on its own.
 
 On AArch64 Linux, `./do` runs the Cortex-A76 selection. It needs a
 GNU-compatible C compiler and assembler, Linux development headers and
-`sha256sum`. On native Apple M4 macOS, it runs the P-core selection by
-default. Use `CORE=ecore` for the E-core selection. The M4 runners require
-Apple Clang, `otool`, Python 3, `ld.lld` and `llvm-objcopy`.
+`sha256sum`. The 262144-, 524288- and 1048576-bit packages target
+AArch64 Linux only. Their tests and benchmarks also use GMP development
+files with 64-bit limbs. The assembly has no external dependencies.
+On native Apple M4 macOS, packages through 131072 bits run the P-core
+selection by default. Use `CORE=ecore` for the E-core selection. The M4 runners require
+Apple Clang, `otool`, Python 3, `ld.lld`, `llvm-objdump` and `llvm-objcopy`.
 
 ```sh
 ./256bits/top/do --help
@@ -23,8 +26,9 @@ CORE=ecore ./256bits/top/do  # Apple M4 only
 ```
 
 The Apple M4 columns show independent-call PMU medians for the two core
-types. An asterisk marks code that temporarily uses `x29` as scratch.
-These benchmarks can break frame-pointer unwinding on Apple platforms.
+types. An asterisk marks a historical result where the kernel used `x29`
+as scratch. The current M4 runners reject kernels using `x18` or `x29`
+before executing them.
 
 [Raspberry Pi 5 results for all operand sizes](../README.md#full-width-multiplication)
 
@@ -46,5 +50,8 @@ These benchmarks can break frame-pointer unwinding on Apple platforms.
 - [`32768bits`](32768bits/README.md)
 - [`65536bits`](65536bits/README.md)
 - [`131072bits`](131072bits/README.md)
+- [`262144bits`](262144bits/README.md)
+- [`524288bits`](524288bits/README.md)
+- [`1048576bits`](1048576bits/README.md)
 
 <!-- END genReadme:aggregate-children -->

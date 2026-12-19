@@ -29,10 +29,10 @@ The operands are unsigned 32768-bit integers in little-endian 64-bit limbs.
 | CPU | Archived assembly | Hardware cycles/call |
 | --- | --- | ---: |
 | Cortex-A76 | [`__17.opt.cc30fb9f83354636.s`](opt/__17.opt.cc30fb9f83354636.s) | **78,594.325** |
-| Apple M4 P-core | [`__15.opt.575b03c3bda6f511.s`](opt/__15.opt.575b03c3bda6f511.s) | **39,208.891** |
-| Apple M4 E-core | [`__17.opt.cc30fb9f83354636.s`](opt/__17.opt.cc30fb9f83354636.s) | **73,956.135**\* |
+| Apple M4 P-core | [`__20.opt.2c9c0e8f525cbe0d.s`](opt/__20.opt.2c9c0e8f525cbe0d.s) | **30,659.049** |
+| Apple M4 E-core | [`__21.opt.de60c5b2daff6625.s`](opt/__21.opt.de60c5b2daff6625.s) | **50,167.543** |
 
-\* Marked M4 results use kernels that temporarily repurpose `x29` and restore it on return. This violates the [Apple frame-pointer rule](https://developer.apple.com/documentation/xcode/writing-arm64-code-for-apple-platforms) and can break stack unwinding during the call. These M4 results are for benchmarking only.
+\* Historical M4 measurements used `x29` as scratch. The current M4 runner rejects these kernels to preserve the [Apple frame pointer](https://developer.apple.com/documentation/xcode/writing-arm64-code-for-apple-platforms).
 
 ## Archived assembly cycle counts
 
@@ -59,3 +59,7 @@ medians. The other rows in that column report paired medians.
 | [`__15.opt.575b03c3bda6f511.s`](opt/__15.opt.575b03c3bda6f511.s) | 103,862.315 | 39,208.891 | 77,547.742 |
 | [`__16.opt.d77584f7ffb86e3d.s`](opt/__16.opt.d77584f7ffb86e3d.s) | 79,659.493 | 40,031.666* | 75,397.791* |
 | [`__17.opt.cc30fb9f83354636.s`](opt/__17.opt.cc30fb9f83354636.s) | 78,594.325 | 39,486.787* | 73,956.135* |
+| [`__18.opt.69743bc84e3c6a5d.s`](opt/__18.opt.69743bc84e3c6a5d.s) | 123,857.353 | 30,913.482 | 50,625.422 |
+| [`__19.opt.ab52cd486bf207dc.s`](opt/__19.opt.ab52cd486bf207dc.s) | 122,302.757 | 31,046.430 | 50,392.529 |
+| [`__20.opt.2c9c0e8f525cbe0d.s`](opt/__20.opt.2c9c0e8f525cbe0d.s) | 122,402.417 | 30,659.049 | 51,914.574 |
+| [`__21.opt.de60c5b2daff6625.s`](opt/__21.opt.de60c5b2daff6625.s) | 121,812.070 | 30,960.531 | 50,167.543 |

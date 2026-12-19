@@ -13,8 +13,10 @@ python3 scripts/generate_checktools.py --check
 ```
 
 `genReadme.sh` checks the packaged copies against `opt/` and generates the
-standalone README and `top/SHA256SUMS`. The [digest check](verify-archive.sh.in)
-verifies the default archive for the requested CPU before executing it.
+standalone README and `top/SHA256SUMS`. The 262144-, 524288- and 1048576-bit
+packages keep their manifest in `top/common/SHA256SUMS`. The
+[digest check](verify-archive.sh.in) verifies the default archive for the
+requested CPU before executing it.
 
 `--check` compares the generated contents and executable bits without writing
 files. For full-width multiplication on Apple M4, put one byte-identical
@@ -54,7 +56,9 @@ comparison also stops the runner before native timing.
 
 ## Extending the templates
 
-The [integer driver](mull.c.in) uses the package's C multiplication baseline.
+The [integer driver](mull.c.in) checks products against the package's C
+baseline through 131072 bits. The three larger packages use GMP `mpn_mul_n`.
+
 The [field driver](field.c.in) uses the modulus and kernel declaration in
 `common/field.h`. The package path determines the operation, extension
 degree, lane count and coefficient ranges. The reference uses modular

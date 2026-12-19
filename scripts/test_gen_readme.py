@@ -2,15 +2,56 @@
 
 from hashlib import sha256
 from pathlib import Path
+import re
+import runpy
 import shutil
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from select_ecore import confirm
 
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+class M4RegisterTests(unittest.TestCase):
+    loader = ROOT / "scripts/checktools/mull-m4/m4_kernel_image.py"
+
+    def prepare(self, body, build):
+        data = b".text\n.global mul256\nmul256:\n" + body + b"\nret\n"
+        artifact = build / f"__0.opt.{sha256(data).hexdigest()[:16]}.s"
+        artifact.write_bytes(data)
+        return runpy.run_path(str(self.loader))["prepare_kernel"](artifact, build, 256, None)
+
+    def test_forbidden_operands_stop_before_assembly(self):
+        with tempfile.TemporaryDirectory() as directory, patch("subprocess.run") as assemble:
+            for body in (b"mov x0, x29", b"mov W29, w0", b"ldr x1, [fp]",
+                         b"stp x29, x30, [sp, #-16]!", b"mov x18, x1", b"mov w1, w18"):
+                with self.subTest(body=body), self.assertRaises(ValueError):
+                    self.prepare(body, Path(directory))
+            assemble.assert_not_called()
+
+    def test_only_gpr_operands_are_rejected(self):
+        with tempfile.TemporaryDirectory() as directory, patch("subprocess.run") as assemble:
+            assemble.side_effect = RuntimeError("reached assembler")
+            with self.assertRaisesRegex(RuntimeError, "reached assembler"):
+                self.prepare(b"/* x18 fp */ add v29.2d, v18.2d, v0.2d // reserved x29", Path(directory))
+
+    def test_encoded_instruction_stops_before_linking(self):
+        with tempfile.TemporaryDirectory() as directory, patch("subprocess.run") as assemble:
+            with patch("subprocess.check_output", return_value=b"0: mov x29, x0"):
+                with self.assertRaisesRegex(ValueError, "x29"):
+                    self.prepare(b".inst 0xaa0003fd", Path(directory))
+            assemble.assert_called_once()
+
+    def test_all_standalone_m4_loaders_match(self):
+        copies = list((ROOT / "mull").glob("*bits/top/common/m4/m4_kernel_image.py"))
+        self.assertTrue(copies)
+        for path in copies:
+            with self.subTest(path=path):
+                self.assertEqual(path.read_bytes(), self.loader.read_bytes())
 
 
 class SelectionTests(unittest.TestCase):
@@ -80,6 +121,179 @@ class PackageTests(unittest.TestCase):
             shutil.copyfile(copy, package / "opt" / copy.name)
         return package
 
+    def test_multiplication_readmes_keep_one_archive_table(self):
+        for package in (ROOT / "mull").glob("*bits"):
+            with self.subTest(package=package.name):
+                text = re.sub(r"<!--.*?-->", "", (package / "README.md").read_text(), flags=re.S)
+                archive = text.split("## Archived assembly cycle counts\n", 1)[1]
+                self.assertEqual(len(re.findall(r"^\| ---", archive, re.M)), 1)
+                self.assertNotRegex(text, r"\b[0-9a-fA-F]{64}\b")
+                self.assertNotRegex((package / "top/README.md").read_text(), r"\b[0-9a-fA-F]{64}\b")
+
+    def test_repair_archive_scores_without_changing_selections(self):
+        for folder, prefix in (("mull/4096bits", "__24."), ("mull/768bits", "__0.")):
+            with self.subTest(package=folder):
+                package = self.copy_package(folder)
+                shutil.copytree(ROOT / folder / "opt", package / "opt", dirs_exist_ok=True)
+                self.generate(package, "--write")
+                readme = package / "README.md"
+                standalone = package / "top/README.md"
+                before = readme.read_text()
+                self.assertEqual(before, (ROOT / folder / "README.md").read_text())
+                selected = standalone.read_text()
+                row, = (line for line in before.splitlines() if line.startswith(f"| [`{prefix}"))
+                # Cover both a missing value and plausible but incorrect numbers.
+                damaged = row.split(" | ", 1)[0] + " | — | 999.000 | 888.000 |"
+                readme.write_text(before.replace(row, damaged))
+                self.assertIn("+" + row, self.generate(package, "--check", 1).stdout)
+                self.generate(package, "--write")
+                self.assertEqual(readme.read_text(), before)
+                self.assertEqual(standalone.read_text(), selected)
+                self.generate(package, "--check")
+
+    def assert_unmeasured_pi5_selection(self, package, archive):
+        for path in (package / "README.md", package / "top/README.md"):
+            text = path.read_text()
+            row, = (line for line in text.splitlines() if line.startswith("| Cortex-A76 |"))
+            self.assertIn(archive.name, row)
+            self.assertTrue(row.endswith(" | — |"), row)
+            self.assertNotIn("| Pi 5 Cortex-A76 (CPU", text)
+
+    def test_history_cannot_supply_a_standalone_measurement(self):
+        package = self.copy_package("mull/256bits")
+        runner = package / "top/cortex-a76/do"
+        archive, = runner.parent.glob("*.opt.*.s")
+        readme = package / "README.md"
+        original, = (line for line in readme.read_text().splitlines()
+                     if line.startswith(f"| [`{archive.name}`]"))
+        runner.write_text(runner.read_text() + "\n# Different harness\n")
+        self.generate(package, "--write")
+        self.assert_unmeasured_pi5_selection(package, archive)
+        self.assertIn(original, readme.read_text().splitlines())
+        self.generate(package, "--check")
+
+    def test_previous_pi5_selection_keeps_its_archived_measurement(self):
+        folder = "mull/768bits"
+        package = self.copy_package(folder)
+        runner = package / "top/cortex-a76/do"
+        previous, = runner.parent.glob("__38.opt.*.s")
+        replacement, = (ROOT / folder / "opt").glob("__0.opt.*.s")
+        shutil.copy2(replacement, package / "opt")
+        shutil.copy2(replacement, runner.parent)
+        runner.write_text(runner.read_text().replace(previous.name, replacement.name))
+        previous.unlink()
+        self.generate(package, "--write")
+        self.assert_unmeasured_pi5_selection(package, replacement)
+
+        readme = package / "README.md"
+        before = readme.read_text()
+        row, = (line for line in before.splitlines() if line.startswith(f"| [`{previous.name}`]"))
+        self.assertIn(" | 197.141 |", row)
+        readme.write_text(before.replace(row, row.replace("197.141", "555.111")))
+        self.assertIn("+" + row, self.generate(package, "--check", 1).stdout)
+        self.generate(package, "--write")
+        self.assertEqual(readme.read_text(), before)
+        self.generate(package, "--check")
+
+    def test_legacy_scores_require_the_full_archive_identity(self):
+        folder = "mull/768bits"
+        package = self.copy_package(folder)
+        source, = (ROOT / folder / "opt").glob("__0.opt.*.s")
+        shutil.copy2(source, package / "opt")
+        digest = sha256(source.read_bytes()).hexdigest()
+        different = digest[:-1] + ("1" if digest[-1] == "0" else "0")
+        scores = self.root / "docs/benchmarks/gen-readme-pi5-legacy.csv"
+        header = scores.read_text().splitlines()[0]
+        scores.write_text(f"{header}\n"
+                          f"mull/256bits,{source.name},{digest},111.000\n"
+                          f"{folder},{source.name.replace('__0.', '__1.')},{digest},222.000\n"
+                          f"{folder},{source.name},{different},333.000\n")
+        readme = package / "README.md"
+        before = readme.read_bytes()
+        for mode in ("--check", "--write"):
+            result = self.generate(package, mode, 1)
+            self.assertIn("No saved measurement", result.stderr)
+            self.assertIn(source.name, result.stderr)
+            self.assertEqual(readme.read_bytes(), before)
+
+    def test_missing_legacy_file_stops_archive_generation(self):
+        folder = "mull/768bits"
+        package = self.copy_package(folder)
+        shutil.copytree(ROOT / folder / "opt", package / "opt", dirs_exist_ok=True)
+        self.generate(package, "--write")
+        scores = self.root / "docs/benchmarks/gen-readme-pi5-legacy.csv"
+        scores.unlink()
+        # Listing targets and checking a standalone package do not need the archive table.
+        self.generate(package, "--list")
+        self.generate(package / "top", "--check")
+        readme = package / "README.md"
+        damaged = readme.read_text().replace("1,017.563", "999.333")
+        self.assertNotEqual(readme.read_text(), damaged)
+        readme.write_text(damaged)
+        for mode in ("--check", "--write"):
+            result = self.generate(package, mode, 1)
+            self.assertIn(scores.name, result.stderr)
+            self.assertEqual(readme.read_text(), damaged)
+
+    def test_archive_link_repair_preserves_annotations(self):
+        folder = "mull/4096bits"
+        package = self.copy_package(folder)
+        shutil.copytree(ROOT / folder / "opt", package / "opt", dirs_exist_ok=True)
+        self.generate(package, "--write")
+        readme = package / "README.md"
+        name, = (p.name for p in (package / "opt").glob("__24.opt.*.s"))
+        link = f"[`{name}`](opt/{name})"
+        before = readme.read_text().replace(link, link + " <!-- archive note -->")
+        self.assertEqual(before.count(link), 1)
+        for number in (23, 25):
+            other, = (p.name for p in (package / "opt").glob(f"__{number}.opt.*.s"))
+            for broken in (f"[`{other}`](opt/{name})", f"[`{name}`](opt/{other})",
+                           f"[`{name}`](sym/{other})", f"[`{name}`](opt/missing.s)"):
+                with self.subTest(link=broken):
+                    readme.write_text(before.replace(link, broken))
+                    self.assertIn(link, self.generate(package, "--check", 1).stdout)
+                    self.generate(package, "--write")
+                    self.assertEqual(readme.read_text(), before)
+        # Swapping two destinations leaves two valid but conflicting interpretations.
+        damaged = before.replace(f"](opt/{other})", "](placeholder)").replace(
+            f"](opt/{name})", f"](opt/{other})").replace("](placeholder)", f"](opt/{name})")
+        readme.write_text(damaged)
+        for mode in ("--check", "--write"):
+            self.assertIn("Cannot resolve archive link", self.generate(package, mode, 1).stderr)
+            self.assertEqual(readme.read_text(), damaged)
+
+    def test_malformed_archive_rows_are_not_kept_as_extra_rows(self):
+        package = self.copy_package("mull/256bits")
+        readme = package / "README.md"
+        archive, = (package / "top/cortex-a76").glob("*.opt.*.s")
+        link = f"[`{archive.name}`](opt/{archive.name})"
+        extra = "| [Reference](top/README.md) | — | — | — |"
+        row, = (line for line in readme.read_text().splitlines() if line.startswith("| " + link))
+        readme.write_text(readme.read_text().replace(row, row + "\n" + extra))
+        self.generate(package, "--write")
+        before = readme.read_text()
+        self.assertIn(extra, before.splitlines())
+        self.generate(package, "--check")
+        for broken in (link.replace("](", "("), f"`{archive.name}`", archive.name):
+            damaged = before.replace("| " + link, "| " + broken)
+            readme.write_text(damaged)
+            for mode in ("--check", "--write"):
+                with self.subTest(cell=broken, mode=mode):
+                    result = self.generate(package, mode, 1)
+                    self.assertIn("Cannot resolve archive link", result.stderr)
+                    self.assertEqual(readme.read_text(), damaged)
+
+    def test_invalid_legacy_score_does_not_publish(self):
+        package = self.copy_package("mull/768bits")
+        scores = self.root / "docs/benchmarks/gen-readme-pi5-legacy.csv"
+        header, first, *_ = scores.read_text().splitlines()
+        for invalid in (first.rsplit(",", 1)[0] + ",nan", first + "\n" + first,
+                        first.replace(first.split(",")[2], "0" * 64)):
+            with self.subTest(row=invalid):
+                scores.write_text(f"{header}\n{invalid}\n")
+                self.assertIn(scores.name, self.generate(package, "--write", 1).stderr)
+                self.assertFalse((package / "top/README.md").exists())
+
     def test_runner_default_must_match_the_single_shell_glob(self):
         folder = "gf/3t2p324m1/fp2/montsqr/ulazy2p_ucano/single"
         package = self.copy_package(folder)
@@ -104,6 +318,56 @@ class PackageTests(unittest.TestCase):
         linux = next((top / "cortex-a76").glob("*.opt.*.s"))
         (directory / "do").write_text(f'artifact="$runner_dir/../cortex-a76/{linux.name}"\n')
         self.assertIn("Runner default", self.generate(package, "--check", 1).stderr)
+
+    def test_embedded_runner_digests_match_the_default_archive(self):
+        for folder, runners in (
+            ("mull/4096bits", ("cortex-a76/do", "apple-m4-pcore/do", "apple-m4-ecore/do")),
+            ("gf/2p255m19/fp/montmul/ucano_ucano/single", ("cortex-a76/do", "do")),
+        ):
+            package = self.copy_package(folder)
+            top = package / "top"
+            self.generate(package, "--write")
+            before = (top / "README.md").read_bytes()
+            for relative in runners:
+                runner = top / relative
+                original = runner.read_text()
+                digest, = re.findall(r"[0-9a-f]{64}", original)
+                wrong = digest[:-1] + ("0" if digest[-1] != "0" else "1")
+                changes = [original.replace(digest, wrong)]
+                if folder.startswith("gf/"):
+                    changes.append(original.replace('if [ "$name" = \'__', 'if [ "$name" = \'__9'))
+                for changed in changes:
+                    self.assertNotEqual(changed, original)
+                    runner.write_text(changed)
+                    for mode in ("--check", "--write"):
+                        with self.subTest(folder=folder, runner=relative, mode=mode):
+                            result = self.generate(package, mode, 1)
+                            self.assertIn("Invalid default assembly SHA-256", result.stderr)
+                            self.assertIn(str(runner), result.stderr)
+                            self.assertEqual((top / "README.md").read_bytes(), before)
+                runner.write_text(original)
+            self.generate(package, "--check")
+
+    def test_single_core_large_product(self):
+        package = self.copy_package("mull/262144bits")
+        top = package / "top"
+        self.generate(package, "--write")
+        self.generate(package, "--check")
+        self.assertFalse((top / "SHA256SUMS").exists())
+        manifest = top / "common/SHA256SUMS"
+        digest, name = manifest.read_text().strip().split("  ")
+        self.assertEqual(sha256((top / name).read_bytes()).hexdigest(), digest)
+        text = (top / "README.md").read_text()
+        self.assertNotRegex(text, r"[0-9a-fA-F]{64}")
+        self.assertIn("[`common/SHA256SUMS`](common/SHA256SUMS)", text)
+        self.assertIn("\nsha256sum -c common/SHA256SUMS\n", text)
+        self.assertIn("mpn_mul_n", text)
+        self.assertIn("32,768", text)
+        self.assertNotIn("Apple M4", text)
+        manifest.write_text("stale\n")
+        self.generate(package, "--check", 1)
+        self.generate(package, "--write")
+        self.assertEqual(manifest.read_text(), f"{digest}  {name}\n")
 
     def test_standalone_regeneration(self):
         for folder in ("gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single", "mull/256bits"):

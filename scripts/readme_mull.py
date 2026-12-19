@@ -5,6 +5,14 @@ from pathlib import Path
 import re
 
 
+# Match the Linux harness selected by generate_checktools.py.
+GMP_MIN_BITS = 262144
+
+
+def manifest_name(bits: int) -> str:
+    return "common/SHA256SUMS" if bits >= GMP_MIN_BITS else "SHA256SUMS"
+
+
 # Historical Pi 5 and ARM64 Docker checks belong to the exact Cortex-A76
 # archive. A new selection must never inherit a previous kernel's results.
 # Keys are the SHA-256 prefixes from the archive names.
@@ -62,6 +70,12 @@ def linux_run(bits: int, assembly, measurement: dict) -> str:
     wide = bits >= 4096
     calls = 67_108_864 // bits if wide else 200_000
     minimum = 256 if bits == 131072 else 1000
+    requirements = ""
+    if bits >= GMP_MIN_BITS:
+        calls = minimum = 256
+        requirements = """
+The test and benchmark programs also need GMP development headers and
+a 64-bit limb build of GMP (`-lgmp`). The assembly itself is self-contained."""
     dotprod = ""
     dot = re.search(rb"(?im)^[ \t]*([us]dot)\b", assembly.artifact.read_bytes())
     if dot:
@@ -97,7 +111,7 @@ assembly file with the same ABI, run `./do path/to/assembly.s`."""
 
 Use a POSIX shell, `awk`, `sha256sum`, Linux development headers and a
 GNU-compatible AArch64 C11 compiler with an assembler, Advanced SIMD
-and `__uint128_t` support.{dotprod}
+and `__uint128_t` support.{dotprod}{requirements}
 
 {selection}
 
@@ -126,7 +140,7 @@ def apple_run(common: Path, bits: int) -> str:
     return f"""### Apple M4 macOS
 
 Use native arm64 Python 3.7 or newer, Apple Clang (`/usr/bin/cc` with
-`-mcpu=apple-m4`), `awk`, `shasum`, `taskpolicy`, `otool`, `ld.lld` and
+`-mcpu=apple-m4`), `awk`, `shasum`, `taskpolicy`, `otool`, `ld.lld`, `llvm-objdump` and
 `llvm-objcopy`. The runner defaults to the P-core. `TEST_ONLY=1` skips
 timing. `REPS` defaults to 51 and `CALLS` defaults to {m4_calls(common, bits):,} per sample
 (range 256–1,000,000,000).
@@ -139,12 +153,29 @@ CORE=ecore ./do
 To test another kernel, pass an ELF assembly file named
 `__NUMBER.opt.DIGEST.s` with a decimal number and 16–64 lowercase hex digits
 from the start of its SHA-256. Export only `mul{bits}` at offset zero and
-leave `x18` unused. The [loader](common/m4/m4_kernel_image.py) checks the
-digest, links code and constants without relaxation and verifies the
+leave `x18` and `x29` unused. The [loader](common/m4/m4_kernel_image.py) checks
+the digest and register use, links code and constants without relaxation and verifies the
 resulting bytes in each Mach-O executable."""
 
 
 def correctness(common: Path, bits: int, digest: str) -> str:
+    if bits >= GMP_MIN_BITS:
+        # Eight fill patterns, one quarter-width pattern and two masks per split.
+        limbs = bits // 64
+        boundaries = (9 + 2 * (limbs // 256 - 1)) ** 2
+        return f"""### Correctness
+
+[`common/test.c`](common/test.c) compares full products against GMP
+`mpn_mul_n`. It cross-checks one dense pair with independent radix-$2^{{32}}$
+and radix-$2^{{64}}$ schoolbook implementations. For two single-bit inputs,
+the expected product has one bit at the sum of the input positions.
+
+The suite covers {boundaries:,} carry and boundary pairs, {8 * limbs:,}
+sparse products using both end bits of every limb in four pairings, and
+eight guard-page placements with read-only inputs. By default it adds
+2,048 deterministic random pairs and swaps the operands of the first 256.
+The tests check input preservation, output guards and registers X19–X28.
+[`common/vector_abi.c`](common/vector_abi.c) checks D8–D15."""
     if bits <= 2048:
         suite = f"""The directed suite covers all {bits * bits:,} pairs of single-bit positions.
 By default the test adds 200,000 random pairs and checks the first
@@ -189,7 +220,7 @@ VALGRIND = """### Valgrind checks
 [`common/run_checktools.c`](common/run_checktools.c) tests 36 boundary
 pairs and 16 deterministic random pairs at all eight combinations of
 buffer alignment modulo 16. Both modes guard the buffers, check input
-preservation and compare the full product with the C baseline.
+preservation and compare the full product with {reference}.
 
 - `--memcheck` checks that the kernel defines every output bit.
 - `--ctgrind` marks both operands secret and checks for secret-dependent
@@ -204,23 +235,25 @@ def sections(implementation: Path, packages: dict, measurements: dict) -> str:
     linux = packages["cortex-a76"]
     pi5 = measurements.get("cortex-a76") or {}
     apple = "apple-m4-pcore" in packages
-    run = ["""## Run
+    manifest = manifest_name(bits)
+    verify = f"sha256sum -c {manifest}\n" if bits >= GMP_MIN_BITS else ""
+    run = [f"""## Run
 
 Copy `top/` to use this package on its own. Run the commands from that
 directory. [`./do`](do) verifies the default assembly against
-[`SHA256SUMS`](SHA256SUMS), runs correctness and ABI checks, then times
+[`{manifest}`]({manifest}), runs correctness and ABI checks, then times
 the selected kernel. Relative paths start here. `RANDOM_CASES` changes
 the random input count while keeping the directed tests. `REPS` accepts
 3–101 samples.
 
 ```sh
 ./do --help
-./do
+{verify}./do
 ```""", linux_run(bits, linux, pi5)]
     if apple:
         run.append(apple_run(common, bits))
 
-    warmup = 1024 if bits == 131072 else 20_000
+    warmup = 1024 if bits >= 131072 else 20_000
     protocol = f"""### Benchmark protocol
 
 Each sample cycles through 256 deterministic input pairs. Independent
@@ -232,6 +265,19 @@ The [Linux harness](cortex-a76/speed.c) warms up each target with
 cycles. The harness rejects multiplexed samples and samples with zero
 running time. If the event cannot open, it labels estimates calibrated
 at one dependent ADD per cycle."""
+    reference = "the C baseline"
+    if bits >= GMP_MIN_BITS:
+        reference = "GMP `mpn_mul_n`"
+        protocol += """
+
+The pinned event is `PERF_COUNT_HW_CPU_CYCLES`. The median includes
+overhead without subtraction. The benchmark also times GMP `mpn_mul_n`
+on the same input pairs as a separate control."""
+        if {"platform", "kernel", "compiler", "cpu_flags"} <= pi5.keys():
+            protocol += f"""
+
+The recorded run used {pi5['platform']} with Linux `{pi5['kernel']}`,
+`{pi5['compiler']}` and `{pi5['cpu_flags']}`."""
     if linux.sha256.startswith("42cbc21e06284b16") and pi5 and "sha256" not in pi5:
         protocol += """
 
@@ -252,5 +298,5 @@ Archive selection used the median of repeated panel medians for each
 finalist. Each reported M4 result represents one panel."""
     return "\n\n".join([
         *run, "## Verification", correctness(common, bits, linux.sha256[:16]),
-        VALGRIND, protocol,
+        VALGRIND.format(reference=reference), protocol,
     ])

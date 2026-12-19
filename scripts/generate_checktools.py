@@ -29,12 +29,14 @@ def template(name):
     return (TEMPLATES / name).read_text(encoding="utf-8")
 
 
-def package_files(package, source, runner, sources, archive_check="", valgrind_options=""):
+def package_files(package, source, runner, sources, archive_check="", valgrind_options="",
+                  manifest="SHA256SUMS"):
     source = source.rstrip() + "\n\n" + template("main.c.in")
     checks = template("checktools.sh.in").replace("@CHECK_SOURCES@", sources)
     checks = checks.replace("@ARCHIVE_CHECK@\n", archive_check)
     checks = checks.replace("@VALGRIND_OPTIONS@", valgrind_options)
-    runner = runner.replace("@VERIFY_ARCHIVE@", template("verify-archive.sh.in").rstrip())
+    verify = template("verify-archive.sh.in").replace("SHA256SUMS", manifest)
+    runner = runner.replace("@VERIFY_ARCHIVE@", verify.rstrip())
     runner = runner.replace("@CHECKTOOLS@", checks.rstrip())
     yield package / "common/run_checktools.c", source.encode("utf-8"), 0o644
     yield package / "do", runner.encode("utf-8"), 0o755
@@ -77,13 +79,20 @@ def mull_files():
         common = ROOT / package / "common"
         if not (common / "baseline.c").is_file() or bits <= 0 or bits % 64:
             raise SystemExit(f"Invalid multiplication package: {package}")
+        large = bits >= 262144
         reference = "schoolbook" if (common / "multiply.h").is_file() else f"mul{bits}_c"
-        source = driver.substitute(bits=bits, limbs=bits // 64, reference=reference)
+        source = driver.substitute(bits=bits, limbs=bits // 64,
+                                   reference="reference" if large else reference,
+                                   storage="static " if large else "",
+                                   oracle="GMP" if large else "quadratic")
         # Shorter translation blocks keep ARM64 Valgrind 3.24 within the
         # genSpill offset range for register-intensive assembly.
-        options = "--vex-guest-max-insns=25 " if bits in (512, 65536, 131072) else ""
-        yield from package_files(package, source, runner.replace("@BITS@", str(bits)), sources,
-                                 valgrind_options=options)
+        options = "--vex-guest-max-insns=25 " if bits in (512, 65536) or bits >= 131072 else ""
+        dispatch = template("mull-large-do.sh") if large else runner
+        yield from package_files(package, source, dispatch.replace("@BITS@", str(bits)),
+                                 sources + (" -lgmp" if large else ""),
+                                 valgrind_options=options,
+                                 manifest="common/SHA256SUMS" if large else "SHA256SUMS")
         if any((ROOT / package).glob("apple-m4-*core")):
             yield from mull_m4_files(package, bits)
 
