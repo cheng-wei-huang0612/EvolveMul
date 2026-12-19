@@ -86,7 +86,7 @@ def inputs(bits):
 
 
 def run(bits, cc, gmp, s2n):
-    root = ROOT / "mull" / f"{bits}bits"
+    root = ROOT / "aarch64/mull" / f"{bits}bits"
     top = root / "top"
     artifact, = (top / "cortex-a76").glob("*.opt.*.s")
     digest = sha(artifact)

@@ -26,20 +26,20 @@ earlier comparison runs. All measurements include call and loop overhead.
 
 | Operand size | Archived assembly | EvolveMul cycles/call | GMP (tuned) cycles/call | s2n-bignum cycles/call | FLINT 3.6.0 cycles/call |
 | --- | --- | ---: | ---: | ---: | ---: |
-| [256 bits](mull/256bits/top/README.md) | [`__26.opt.e4b63c3bce94e083.s`](mull/256bits/opt/__26.opt.e4b63c3bce94e083.s) | 41.957 | 112.711 | 61.433 | 112.250 |
-| [512 bits](mull/512bits/top/README.md) | [`__18.opt.e02775c083006892.s`](mull/512bits/opt/__18.opt.e02775c083006892.s) | 123.855 | 459.546 | 221.405 | 448.003 |
-| [768 bits](mull/768bits/top/README.md) | [`__38.opt.42cbc21e06284b16.s`](mull/768bits/opt/__38.opt.42cbc21e06284b16.s) | 197.141 | 895.118 | 1,018.393 | 1,023.720 |
-| [1024 bits](mull/1024bits/top/README.md) | [`__36.opt.6c76193c2f5d4851.s`](mull/1024bits/opt/__36.opt.6c76193c2f5d4851.s) | 382.513 | 1,500.907 | 727.854 | 1,512.478 |
-| [2048 bits](mull/2048bits/top/README.md) | [`__17.opt.8e8e951e5fdb65dd.s`](mull/2048bits/opt/__17.opt.8e8e951e5fdb65dd.s) | 1,124.109 | 4,690.752 | 2,379.193 | 4,700.491 |
-| [4096 bits](mull/4096bits/top/README.md) | [`__22.opt.8c47c714456c786e.s`](mull/4096bits/opt/__22.opt.8c47c714456c786e.s) | 3,028.149 | 13,971.271 | 28,680.883 | 14,420.524 |
-| [6144 bits](mull/6144bits/top/README.md) | [`__11.opt.610f2b55ad16ee83.s`](mull/6144bits/opt/__11.opt.610f2b55ad16ee83.s) | 6,542.940 | 25,663.167 | 64,583.160 | 30,408.878 |
-| [8192 bits](mull/8192bits/top/README.md) | [`__49.opt.9934f295bd350ece.s`](mull/8192bits/opt/__49.opt.9934f295bd350ece.s) | 8,552.100 | 40,891.071 | 114,845.672 | 43,779.007 |
-| [12288 bits](mull/12288bits/top/README.md) | [`__10.opt.a033f48010d1dcae.s`](mull/12288bits/opt/__10.opt.a033f48010d1dcae.s) | 18,791.290 | 70,169.947 | 258,488.096 | 92,034.692 |
-| [16384 bits](mull/16384bits/top/README.md) | [`__26.opt.5e3de06faed6ee3d.s`](mull/16384bits/opt/__26.opt.5e3de06faed6ee3d.s) | 27,161.743 | 106,806.547 | 459,577.808 | 132,487.782 |
-| [24576 bits](mull/24576bits/top/README.md) | [`__10.opt.fc09a2fa59aa87e9.s`](mull/24576bits/opt/__10.opt.fc09a2fa59aa87e9.s) | 49,240.193 | 185,708.364 | 1,033,840.532 | 278,002.203 |
-| [32768 bits](mull/32768bits/top/README.md) | [`__17.opt.cc30fb9f83354636.s`](mull/32768bits/opt/__17.opt.cc30fb9f83354636.s) | 78,594.325 | 272,501.118 | 1,837,375.504 | 292,063.440 |
-| [65536 bits](mull/65536bits/top/README.md) | [`__17.opt.03f232018a09fa16.s`](mull/65536bits/opt/__17.opt.03f232018a09fa16.s) | 193,753.327 | 732,265.912 | 7,346,011.250 | 594,775.830 |
-| [131072 bits](mull/131072bits/top/README.md) | [`__17.opt.861305d975e713d1.s`](mull/131072bits/opt/__17.opt.861305d975e713d1.s) | 474,239.012 | 1,899,420.152 | 29,374,098.238 | 1,252,625.273 |
+| [256 bits](aarch64/mull/256bits/top/README.md) | [`__26.opt.e4b63c3bce94e083.s`](aarch64/mull/256bits/opt/__26.opt.e4b63c3bce94e083.s) | 41.957 | 112.711 | 61.433 | 112.250 |
+| [512 bits](aarch64/mull/512bits/top/README.md) | [`__18.opt.e02775c083006892.s`](aarch64/mull/512bits/opt/__18.opt.e02775c083006892.s) | 123.855 | 459.546 | 221.405 | 448.003 |
+| [768 bits](aarch64/mull/768bits/top/README.md) | [`__38.opt.42cbc21e06284b16.s`](aarch64/mull/768bits/opt/__38.opt.42cbc21e06284b16.s) | 197.141 | 895.118 | 1,018.393 | 1,023.720 |
+| [1024 bits](aarch64/mull/1024bits/top/README.md) | [`__36.opt.6c76193c2f5d4851.s`](aarch64/mull/1024bits/opt/__36.opt.6c76193c2f5d4851.s) | 382.513 | 1,500.907 | 727.854 | 1,512.478 |
+| [2048 bits](aarch64/mull/2048bits/top/README.md) | [`__17.opt.8e8e951e5fdb65dd.s`](aarch64/mull/2048bits/opt/__17.opt.8e8e951e5fdb65dd.s) | 1,124.109 | 4,690.752 | 2,379.193 | 4,700.491 |
+| [4096 bits](aarch64/mull/4096bits/top/README.md) | [`__22.opt.8c47c714456c786e.s`](aarch64/mull/4096bits/opt/__22.opt.8c47c714456c786e.s) | 3,028.149 | 13,971.271 | 28,680.883 | 14,420.524 |
+| [6144 bits](aarch64/mull/6144bits/top/README.md) | [`__11.opt.610f2b55ad16ee83.s`](aarch64/mull/6144bits/opt/__11.opt.610f2b55ad16ee83.s) | 6,542.940 | 25,663.167 | 64,583.160 | 30,408.878 |
+| [8192 bits](aarch64/mull/8192bits/top/README.md) | [`__49.opt.9934f295bd350ece.s`](aarch64/mull/8192bits/opt/__49.opt.9934f295bd350ece.s) | 8,552.100 | 40,891.071 | 114,845.672 | 43,779.007 |
+| [12288 bits](aarch64/mull/12288bits/top/README.md) | [`__10.opt.a033f48010d1dcae.s`](aarch64/mull/12288bits/opt/__10.opt.a033f48010d1dcae.s) | 18,791.290 | 70,169.947 | 258,488.096 | 92,034.692 |
+| [16384 bits](aarch64/mull/16384bits/top/README.md) | [`__26.opt.5e3de06faed6ee3d.s`](aarch64/mull/16384bits/opt/__26.opt.5e3de06faed6ee3d.s) | 27,161.743 | 106,806.547 | 459,577.808 | 132,487.782 |
+| [24576 bits](aarch64/mull/24576bits/top/README.md) | [`__10.opt.fc09a2fa59aa87e9.s`](aarch64/mull/24576bits/opt/__10.opt.fc09a2fa59aa87e9.s) | 49,240.193 | 185,708.364 | 1,033,840.532 | 278,002.203 |
+| [32768 bits](aarch64/mull/32768bits/top/README.md) | [`__17.opt.cc30fb9f83354636.s`](aarch64/mull/32768bits/opt/__17.opt.cc30fb9f83354636.s) | 78,594.325 | 272,501.118 | 1,837,375.504 | 292,063.440 |
+| [65536 bits](aarch64/mull/65536bits/top/README.md) | [`__17.opt.03f232018a09fa16.s`](aarch64/mull/65536bits/opt/__17.opt.03f232018a09fa16.s) | 193,753.327 | 732,265.912 | 7,346,011.250 | 594,775.830 |
+| [131072 bits](aarch64/mull/131072bits/top/README.md) | [`__17.opt.861305d975e713d1.s`](aarch64/mull/131072bits/opt/__17.opt.861305d975e713d1.s) | 474,239.012 | 1,899,420.152 | 29,374,098.238 | 1,252,625.273 |
 
 The three larger Pi 5 kernels use a direct five-prime NTT. Their
 transform lengths are 8,192, 16,384 and 32,768 points respectively.
@@ -48,9 +48,9 @@ The four-library comparison ends at 131072 bits.
 
 | Operand size | Archived assembly | Standalone Pi 5 cycles/call |
 | --- | --- | ---: |
-| [262144 bits](mull/262144bits/top/README.md) | [`__6.opt.300c0706187c0d7c.s`](mull/262144bits/opt/__6.opt.300c0706187c0d7c.s) | 1,063,926.965 |
-| [524288 bits](mull/524288bits/top/README.md) | [`__7.opt.66e6c86257041bc7.s`](mull/524288bits/opt/__7.opt.66e6c86257041bc7.s) | 2,366,100.289 |
-| [1048576 bits](mull/1048576bits/top/README.md) | [`__7.opt.062728101c1c404f.s`](mull/1048576bits/opt/__7.opt.062728101c1c404f.s) | 5,379,157.410 |
+| [262144 bits](aarch64/mull/262144bits/top/README.md) | [`__6.opt.300c0706187c0d7c.s`](aarch64/mull/262144bits/opt/__6.opt.300c0706187c0d7c.s) | 1,063,926.965 |
+| [524288 bits](aarch64/mull/524288bits/top/README.md) | [`__7.opt.66e6c86257041bc7.s`](aarch64/mull/524288bits/opt/__7.opt.66e6c86257041bc7.s) | 2,366,100.289 |
+| [1048576 bits](aarch64/mull/1048576bits/top/README.md) | [`__7.opt.062728101c1c404f.s`](aarch64/mull/1048576bits/opt/__7.opt.062728101c1c404f.s) | 5,379,157.410 |
 
 To run the four comparisons on Raspberry Pi 5, use 64-bit Linux with
 access to user-mode hardware cycle counters. Each script runs all 14
@@ -137,17 +137,17 @@ across Levels 1, 3, and 5 compared with the upstream ARM64 baseline.
 
 The 505-bit field example computes one product per call with lazy inputs
 and canonical outputs. The table gives the standalone median for each
-listed assembly. See the [package](gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/top/README.md#selected-assembly-and-benchmarks)
+listed assembly. See the [package](aarch64/gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/top/README.md#selected-assembly-and-benchmarks)
 for current selections. Each listed archive also passed 2,280,614 cases in
-the [original verification run](gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/top/README.md#standalone-verification).
-The [archive table](gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/README.md#archived-assembly-cycle-counts)
+the [original verification run](aarch64/gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/top/README.md#standalone-verification).
+The [archive table](aarch64/gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/README.md#archived-assembly-cycle-counts)
 lists all candidates.
 
 | CPU | Archived assembly | Hardware cycles/call |
 | --- | --- | ---: |
-| Cortex-A76 | [`__9.opt.02998e12d1ab9327.s`](gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/opt/__9.opt.02998e12d1ab9327.s) | 564.547 |
-| Apple M4 P-core | [`__25.opt.089be702c60e6075.s`](gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/opt/__25.opt.089be702c60e6075.s) | 160.512 |
-| Apple M4 E-core | [`__23.opt.188b4d9380c6b47f.s`](gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/opt/__23.opt.188b4d9380c6b47f.s) | 299.548 |
+| Cortex-A76 | [`__9.opt.02998e12d1ab9327.s`](aarch64/gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/opt/__9.opt.02998e12d1ab9327.s) | 564.547 |
+| Apple M4 P-core | [`__25.opt.089be702c60e6075.s`](aarch64/gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/opt/__25.opt.089be702c60e6075.s) | 160.512 |
+| Apple M4 E-core | [`__23.opt.188b4d9380c6b47f.s`](aarch64/gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/opt/__23.opt.188b4d9380c6b47f.s) | 299.548 |
 
 ## Run the tests and benchmarks
 
@@ -159,12 +159,13 @@ through 131072 bits. The three larger packages target AArch64 Linux and
 require GMP development files for testing and timing.
 
 ```sh
-./mull/256bits/top/do
-CORE=ecore ./mull/256bits/top/do  # Apple M4 only
+./aarch64/mull/256bits/top/do
+CORE=ecore ./aarch64/mull/256bits/top/do  # Apple M4 only
 ```
 
-On AArch64 Linux, every [`mull/`](mull/README.md) and [`gf/`](gf/README.md)
-package runs memory and secret-dependency checks before the native tests and benchmark
+On AArch64 Linux, every [multiplication](aarch64/mull/README.md) and
+[field arithmetic](aarch64/gf/README.md) package runs memory and
+secret-dependency checks before the native tests and benchmark
 when Valgrind and `valgrind/memcheck.h` are available. Otherwise `./do`
 reports `SKIP` and continues natively. Packages with Apple M4 support keep
 their native macOS tests and benchmarks.
@@ -180,7 +181,7 @@ run this from the repository root on AArch64 Linux.
 
 ```sh
 (
-    find gf mull -type f -path '*/top/do' | sort |
+    find aarch64 -type f -path '*/top/do' | sort |
     while IFS= read -r runner; do
         "$runner" --checktools || exit "$?"
     done
@@ -190,21 +191,21 @@ run this from the repository root on AArch64 Linux.
 Run `python3 scripts/generate_checktools.py` after editing the
 [check templates](scripts/checktools/), adding a package or changing its
 archive validation rules. The [generator](scripts/generate_checktools.py)
-discovers the packages under `mull/` and `gf/` and writes each
+discovers the packages under `aarch64/mull/` and `aarch64/gf/` and writes each
 `top/do` and `top/common/run_checktools.c`. Add `--check` to detect missing
 or stale copies without writing files.
 
 On AArch64 Linux, benchmark a specific pilot `opt/` archive by its filename hash.
 
 ```sh
-make -C mull/256bits bench 4f230290d5f38114
+make -C aarch64/mull/256bits bench 4f230290d5f38114
 ```
 
 On native Apple M4, `make bench` uses the package's P-core runner by default
 when present. Set `CORE` to select an available runner explicitly.
 
 ```sh
-cd gf/3t2p324m1/fp2/montmul/ulazy2p_ulazy2p/single
+cd aarch64/gf/3t2p324m1/fp2/montmul/ulazy2p_ulazy2p/single
 make bench 10bd2ddb2b83188a CORE=pcore
 make bench 10bd2ddb2b83188a CORE=ecore
 ```
@@ -213,20 +214,20 @@ On native arm64 macOS, use the 505-bit Fp2 package's runner for the core
 you want to measure.
 
 ```sh
-cd gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/top
+cd aarch64/gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/top
 CORE=pcore ./do
 CORE=ecore ./do
 ```
 
 Each runner compiles its selected archive and checks it against an
-independent reference before timing. All `mull/` and `gf/` packages
+independent reference before timing. All `aarch64/mull/` and `aarch64/gf/` packages
 expose build requirements and benchmark options through `./do --help`.
-[Pi 5 package](mull/256bits/top/README.md) · [Apple M4 package](gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/top/README.md)
+[Pi 5 package](aarch64/mull/256bits/top/README.md) · [Apple M4 package](aarch64/gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single/top/README.md)
 
 ### Compare full-width multiplication on Apple M4
 
 On native arm64 macOS, run these commands from the repository root.
-EvolveMul uses the [selected M4 kernels](mull/README.md) and requires
+EvolveMul uses the [selected M4 kernels](aarch64/mull/README.md) and requires
 Python 3, Apple Clang, `otool`, `ld.lld`, `llvm-objdump` and `llvm-objcopy`.
 
 ```sh
@@ -247,7 +248,7 @@ Full runs use 51 samples and 256 input pairs per width. `--quick` uses
 five samples and limits the 131072-bit timing loop to the first 16 pairs.
 The Pi 5 `PAIRS` setting has no effect on M4.
 
-The M4 runner rejects [EvolveMul kernels](mull/README.md) that use `x18`
+The M4 runner rejects [EvolveMul kernels](aarch64/mull/README.md) that use `x18`
 or `x29`. Asterisks identify historical measurements with `x29` as scratch.
 The separate 1024- and 2048-bit s2n-bignum Karatsuba controls also use
 `x29` as scratch, which can break stack unwinding on Apple platforms.
@@ -256,7 +257,8 @@ The separate 1024- and 2048-bit s2n-bignum Karatsuba controls also use
 
 `genReadme.sh` uses Python 3.10 or newer to detect README types from the
 directory layout. It previews a diff by default. With no path, it targets
-`mull/256bits`, `mull/512bits`, `gf/2p255m19`, and `gf/3t2p324m1/fp2`.
+`aarch64/mull/256bits`, `aarch64/mull/512bits`, `aarch64/gf/2p255m19`,
+and `aarch64/gf/3t2p324m1/fp2`.
 
 - Aggregate READMEs start with a short introduction. The script generates
   an `Options` list linking to each immediate child.
@@ -272,24 +274,25 @@ directory layout. It previews a diff by default. With no path, it targets
   and measurement records. `--write` restores recorded scores and repairs
   unambiguous links. Missing evidence or ambiguous links stop the update.
 - The script generates the entire `top/README.md` and `top/SHA256SUMS`
-  for both `gf/` and `mull/`. The three largest multiplication packages
-  store their manifest in `top/common/SHA256SUMS`.
+  for both `aarch64/gf/` and `aarch64/mull/`. The three largest multiplication
+  packages store their manifest in `top/common/SHA256SUMS`.
   Edit the ABI in the implementation README.
   The standalone table links each CPU's runner and selected assembly
   alongside its median cycles per call. The generator checks each copy
   against `opt/`. The default `./do` checks the full digest before execution.
 
-Use relative links to files in the repository and omit local build paths.
-Use `--recursive` to include the packages under a path.
+Run these commands from the repository root. Include the ISA directory
+in package paths and use `--recursive` to include child packages.
+Keep documentation links relative and omit local build paths.
 
 ```sh
 ./scripts/genReadme.sh --list
-./scripts/genReadme.sh --dir=mull/256bits/README.md
-./scripts/genReadme.sh --dir=gf --dir=mull --recursive --write
-./scripts/genReadme.sh --dir=gf --dir=mull --recursive --check
+./scripts/genReadme.sh --dir=aarch64/mull/256bits/README.md
+./scripts/genReadme.sh --dir=aarch64 --recursive --write
+./scripts/genReadme.sh --dir=aarch64 --recursive --check
 ```
 
-After updating `mull/`, run `python3 scripts/plot_readme.py` to refresh
+After updating `aarch64/mull/`, run `python3 scripts/plot_readme.py` to refresh
 the Cortex-A76 selections, percentage ranges and both Pi 5 charts on
 this page. The script reads the other libraries' results from the table
 and requires Matplotlib. Use `--check` to verify the page and images
@@ -309,24 +312,24 @@ cycle counter. The default target is `cortex-a76`. The `CPU` environment
 variable selects the Linux CPU number for pinning (default `1`).
 
 ```sh
-./scripts/genReadme.sh --dir=gf/2p255m19 --recursive --bench --cpu=cortex-a76 --write
+./scripts/genReadme.sh --dir=aarch64/gf/2p255m19 --recursive --bench --cpu=cortex-a76 --write
 ```
 
 On native arm64 macOS with Apple M4, run the two core classes separately.
 Each run checks the requested core's PMU counters and measures independent calls.
 
 ```sh
-./scripts/genReadme.sh --dir=gf --recursive --bench --cpu=apple-m4-pcore --write
-./scripts/genReadme.sh --dir=gf --recursive --bench --cpu=apple-m4-ecore --write
+./scripts/genReadme.sh --dir=aarch64/gf --recursive --bench --cpu=apple-m4-pcore --write
+./scripts/genReadme.sh --dir=aarch64/gf --recursive --bench --cpu=apple-m4-ecore --write
 ```
 
 By default, `--bench` measures each supported package's selected assembly.
 The M4 targets skip packages without the requested runner and report the count.
 
-For each supported `gf/` package, `--all-archives` measures every assembly
+For each supported `aarch64/gf/` package, `--all-archives` measures every assembly
 in `opt/`. The M4 field runners reject `x18` and `w18`.
 
-For `mull/`, support depends on the target.
+For `aarch64/mull/`, support depends on the target.
 
 - **Cortex-A76** supports `--all-archives` through 2048 bits. At 4096 bits
   and above, omit this flag. The native timing runners accept only the
@@ -359,7 +362,7 @@ and installs the winner. It can create a missing E-core runner when the
 package's M4 harness supports both core types. Run it on native Apple M4 macOS.
 
 ```sh
-./scripts/genReadme.sh --dir=gf/17t2p664m1/fp2/montmul/ulazy2p_ucano \
+./scripts/genReadme.sh --dir=aarch64/gf/17t2p664m1/fp2/montmul/ulazy2p_ucano \
     --recursive --bench --select-ecore --write
 ```
 
@@ -372,8 +375,10 @@ assembly, checksums and READMEs. All candidates remain in `opt/`.
 
 ## Repository layout
 
-- [`mull/`](mull/README.md#options) contains full-width unsigned multiplication for 256 to 1048576 bits.
-- [`gf/`](gf/README.md#options) contains prime-field and extension-field kernels organized by modulus, field and operation.
+The [AArch64 index](aarch64/README.md) links to both kernel families.
+
+- [`aarch64/mull/`](aarch64/mull/README.md#options) contains full-width unsigned multiplication for 256 to 1048576 bits.
+- [`aarch64/gf/`](aarch64/gf/README.md#options) contains prime-field and extension-field kernels organized by modulus, field and operation.
 
 Each implementation README gives the ABI, preconditions, postconditions,
 and cycle counts for the archives in `opt/`. Copy an implementation's

@@ -7,9 +7,9 @@ of `top/` can run by itself.
 
 ```sh
 python3 scripts/generate_checktools.py
-./scripts/genReadme.sh --dir=gf --dir=mull --recursive --write
+./scripts/genReadme.sh --dir=aarch64 --recursive --write
 python3 scripts/generate_checktools.py --check
-./scripts/genReadme.sh --dir=gf --dir=mull --recursive --check
+./scripts/genReadme.sh --dir=aarch64 --recursive --check
 ```
 
 `genReadme.sh` checks the packaged copies against `opt/` and generates the
@@ -31,7 +31,7 @@ of the same operation, run
 
 ```sh
 (
-    cd gf/3t2p324m1/fp2/montmul/ulazy2p_ucano/batch4/top || exit 1
+    cd aarch64/gf/3t2p324m1/fp2/montmul/ulazy2p_ucano/batch4/top || exit 1
     ./do --checktools || exit "$?"
     for archive in ../opt/*.opt.*.s; do
         ./do --checktools "$archive" || exit "$?"

@@ -47,7 +47,7 @@ class M4RegisterTests(unittest.TestCase):
             assemble.assert_called_once()
 
     def test_all_standalone_m4_loaders_match(self):
-        copies = list((ROOT / "mull").glob("*bits/top/common/m4/m4_kernel_image.py"))
+        copies = list((ROOT / "aarch64/mull").glob("*bits/top/common/m4/m4_kernel_image.py"))
         self.assertTrue(copies)
         for path in copies:
             with self.subTest(path=path):
@@ -121,8 +121,45 @@ class PackageTests(unittest.TestCase):
             shutil.copyfile(copy, package / "opt" / copy.name)
         return package
 
+    def copy_architecture_tree(self):
+        self.copy_package("aarch64/mull/256bits")
+        self.copy_package("aarch64/gf/2p255m19/fp/modmadd")
+        for folder in ("aarch64", "aarch64/mull", "aarch64/gf", "aarch64/gf/2p255m19",
+                       "aarch64/gf/2p255m19/fp"):
+            (self.root / folder / "README.md").write_text(f"# {Path(folder).name}\n")
+
+    def test_old_package_paths_suggest_new_locations_without_writing(self):
+        self.copy_architecture_tree()
+
+        def snapshot():
+            return {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+
+        before = snapshot()
+        for old in ("mull", "mull/256bits", "gf", "gf/2p255m19/fp/modmadd"):
+            with self.subTest(path=old):
+                result = subprocess.run([self.script, f"--dir={old}", "--recursive", "--write"],
+                                        cwd=self.root, capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(f"--dir=aarch64/{old}", result.stderr)
+                self.assertEqual(snapshot(), before)
+
+    def test_recursive_architecture_index_includes_both_package_trees(self):
+        self.copy_architecture_tree()
+        listing = self.generate("aarch64", "--list").stdout.splitlines()
+        expected = [f"aggregate\taarch64/{path}README.md"
+                    for path in ("", "mull/", "gf/", "gf/2p255m19/", "gf/2p255m19/fp/")]
+        for package in ("mull/256bits", "gf/2p255m19/fp/modmadd"):
+            expected.extend((f"implementation\taarch64/{package}/README.md",
+                             f"top\taarch64/{package}/top/README.md"))
+        self.assertCountEqual(listing, expected)
+        self.generate("aarch64", "--write")
+        index = (self.root / "aarch64/README.md").read_text()
+        self.assertCountEqual([line for line in index.splitlines() if line.startswith("- ")],
+                              ["- [`gf`](gf/README.md)", "- [`mull`](mull/README.md)"])
+        self.generate("aarch64", "--check")
+
     def test_multiplication_readmes_keep_one_archive_table(self):
-        for package in (ROOT / "mull").glob("*bits"):
+        for package in (ROOT / "aarch64/mull").glob("*bits"):
             with self.subTest(package=package.name):
                 text = re.sub(r"<!--.*?-->", "", (package / "README.md").read_text(), flags=re.S)
                 archive = text.split("## Archived assembly cycle counts\n", 1)[1]
@@ -131,7 +168,7 @@ class PackageTests(unittest.TestCase):
                 self.assertNotRegex((package / "top/README.md").read_text(), r"\b[0-9a-fA-F]{64}\b")
 
     def test_repair_archive_scores_without_changing_selections(self):
-        for folder, prefix in (("mull/4096bits", "__24."), ("mull/768bits", "__0.")):
+        for folder, prefix in (("aarch64/mull/4096bits", "__24."), ("aarch64/mull/768bits", "__0.")):
             with self.subTest(package=folder):
                 package = self.copy_package(folder)
                 shutil.copytree(ROOT / folder / "opt", package / "opt", dirs_exist_ok=True)
@@ -160,7 +197,7 @@ class PackageTests(unittest.TestCase):
             self.assertNotIn("| Pi 5 Cortex-A76 (CPU", text)
 
     def test_history_cannot_supply_a_standalone_measurement(self):
-        package = self.copy_package("mull/256bits")
+        package = self.copy_package("aarch64/mull/256bits")
         runner = package / "top/cortex-a76/do"
         archive, = runner.parent.glob("*.opt.*.s")
         readme = package / "README.md"
@@ -173,7 +210,7 @@ class PackageTests(unittest.TestCase):
         self.generate(package, "--check")
 
     def test_previous_pi5_selection_keeps_its_archived_measurement(self):
-        folder = "mull/768bits"
+        folder = "aarch64/mull/768bits"
         package = self.copy_package(folder)
         runner = package / "top/cortex-a76/do"
         previous, = runner.parent.glob("__38.opt.*.s")
@@ -196,7 +233,7 @@ class PackageTests(unittest.TestCase):
         self.generate(package, "--check")
 
     def test_legacy_scores_require_the_full_archive_identity(self):
-        folder = "mull/768bits"
+        folder = "aarch64/mull/768bits"
         package = self.copy_package(folder)
         source, = (ROOT / folder / "opt").glob("__0.opt.*.s")
         shutil.copy2(source, package / "opt")
@@ -205,7 +242,7 @@ class PackageTests(unittest.TestCase):
         scores = self.root / "docs/benchmarks/gen-readme-pi5-legacy.csv"
         header = scores.read_text().splitlines()[0]
         scores.write_text(f"{header}\n"
-                          f"mull/256bits,{source.name},{digest},111.000\n"
+                          f"aarch64/mull/256bits,{source.name},{digest},111.000\n"
                           f"{folder},{source.name.replace('__0.', '__1.')},{digest},222.000\n"
                           f"{folder},{source.name},{different},333.000\n")
         readme = package / "README.md"
@@ -217,7 +254,7 @@ class PackageTests(unittest.TestCase):
             self.assertEqual(readme.read_bytes(), before)
 
     def test_missing_legacy_file_stops_archive_generation(self):
-        folder = "mull/768bits"
+        folder = "aarch64/mull/768bits"
         package = self.copy_package(folder)
         shutil.copytree(ROOT / folder / "opt", package / "opt", dirs_exist_ok=True)
         self.generate(package, "--write")
@@ -236,7 +273,7 @@ class PackageTests(unittest.TestCase):
             self.assertEqual(readme.read_text(), damaged)
 
     def test_archive_link_repair_preserves_annotations(self):
-        folder = "mull/4096bits"
+        folder = "aarch64/mull/4096bits"
         package = self.copy_package(folder)
         shutil.copytree(ROOT / folder / "opt", package / "opt", dirs_exist_ok=True)
         self.generate(package, "--write")
@@ -263,7 +300,7 @@ class PackageTests(unittest.TestCase):
             self.assertEqual(readme.read_text(), damaged)
 
     def test_malformed_archive_rows_are_not_kept_as_extra_rows(self):
-        package = self.copy_package("mull/256bits")
+        package = self.copy_package("aarch64/mull/256bits")
         readme = package / "README.md"
         archive, = (package / "top/cortex-a76").glob("*.opt.*.s")
         link = f"[`{archive.name}`](opt/{archive.name})"
@@ -284,7 +321,7 @@ class PackageTests(unittest.TestCase):
                     self.assertEqual(readme.read_text(), damaged)
 
     def test_invalid_legacy_score_does_not_publish(self):
-        package = self.copy_package("mull/768bits")
+        package = self.copy_package("aarch64/mull/768bits")
         scores = self.root / "docs/benchmarks/gen-readme-pi5-legacy.csv"
         header, first, *_ = scores.read_text().splitlines()
         for invalid in (first.rsplit(",", 1)[0] + ",nan", first + "\n" + first,
@@ -295,7 +332,7 @@ class PackageTests(unittest.TestCase):
                 self.assertFalse((package / "top/README.md").exists())
 
     def test_runner_default_must_match_the_single_shell_glob(self):
-        folder = "gf/3t2p324m1/fp2/montsqr/ulazy2p_ucano/single"
+        folder = "aarch64/gf/3t2p324m1/fp2/montsqr/ulazy2p_ucano/single"
         package = self.copy_package(folder)
         top = package / "top"
         directory = top / "apple-m4-pcore"
@@ -321,8 +358,8 @@ class PackageTests(unittest.TestCase):
 
     def test_embedded_runner_digests_match_the_default_archive(self):
         for folder, runners in (
-            ("mull/4096bits", ("cortex-a76/do", "apple-m4-pcore/do", "apple-m4-ecore/do")),
-            ("gf/2p255m19/fp/montmul/ucano_ucano/single", ("cortex-a76/do", "do")),
+            ("aarch64/mull/4096bits", ("cortex-a76/do", "apple-m4-pcore/do", "apple-m4-ecore/do")),
+            ("aarch64/gf/2p255m19/fp/montmul/ucano_ucano/single", ("cortex-a76/do", "do")),
         ):
             package = self.copy_package(folder)
             top = package / "top"
@@ -334,7 +371,7 @@ class PackageTests(unittest.TestCase):
                 digest, = re.findall(r"[0-9a-f]{64}", original)
                 wrong = digest[:-1] + ("0" if digest[-1] != "0" else "1")
                 changes = [original.replace(digest, wrong)]
-                if folder.startswith("gf/"):
+                if folder.startswith("aarch64/gf/"):
                     changes.append(original.replace('if [ "$name" = \'__', 'if [ "$name" = \'__9'))
                 for changed in changes:
                     self.assertNotEqual(changed, original)
@@ -349,7 +386,7 @@ class PackageTests(unittest.TestCase):
             self.generate(package, "--check")
 
     def test_single_core_large_product(self):
-        package = self.copy_package("mull/262144bits")
+        package = self.copy_package("aarch64/mull/262144bits")
         top = package / "top"
         self.generate(package, "--write")
         self.generate(package, "--check")
@@ -370,7 +407,7 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(manifest.read_text(), f"{digest}  {name}\n")
 
     def test_standalone_regeneration(self):
-        for folder in ("gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single", "mull/256bits"):
+        for folder in ("aarch64/gf/27t2p500m1/fp2/montmul/ulazy2p_ucano/single", "aarch64/mull/256bits"):
             with self.subTest(package=folder):
                 package = self.copy_package(folder)
                 top = package / "top"

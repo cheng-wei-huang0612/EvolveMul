@@ -12,11 +12,11 @@ From the repository root, create a reordered copy and verify it by repeating
 the same search.
 
 ```sh
-src=mull/512bits/sym/__18.sym.s
+src=aarch64/mull/512bits/sym/__18.sym.s
 mkdir -p tmp
 python3 -m CFGpreprocessor "$src" -o tmp/ordered.sym.s
 python3 -m CFGpreprocessor "$src" --verify tmp/ordered.sym.s
-python3 -m CFGpreprocessor --check mull/768bits/sym/*.sym.s
+python3 -m CFGpreprocessor --check aarch64/mull/768bits/sym/*.sym.s
 ```
 
 The CLI also runs as `python3 /path/to/CFGpreprocessor/` or as

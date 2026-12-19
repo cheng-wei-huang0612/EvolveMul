@@ -67,7 +67,7 @@ bench_size() (
         "$bench_bits" "$reps" "$calls" >&2
     "$compiler" -O3 -std=c11 -Wall -Wextra -Werror -mcpu=cortex-a76 \
         "-DBITS=$bench_bits" "-DFUNCTION=mul$bench_bits" "-DREFERENCE=$reference" \
-        "$root/scripts/bench-mul.c" "$root/mull/${bench_bits}bits/top/common/baseline.c" \
+        "$root/scripts/bench-mul.c" "$root/aarch64/mull/${bench_bits}bits/top/common/baseline.c" \
         "$@" -o "$work/bench"
     CPU="$CPU" REPS="$reps" CALLS="$calls" "$work/bench"
 )

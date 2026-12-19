@@ -11,6 +11,9 @@ from tempfile import TemporaryDirectory
 
 SCRIPTS = Path(__file__).resolve().parent
 ROOT = SCRIPTS.parent
+AARCH64 = Path("aarch64")
+MULL = AARCH64 / "mull"
+GF = AARCH64 / "gf"
 TEMPLATES = SCRIPTS / "checktools"
 FIELD_OPERATIONS = {
     "modmul": "FIELD_MUL", "modmul_u64": "FIELD_MUL_U64",
@@ -69,13 +72,13 @@ def mull_files():
     runner = template("mull-do.sh")
     sources = ('-DBITS="$bits" -DFUNCTION="mul$bits" \\\n'
                '        common/run_checktools.c common/baseline.c')
-    mull = ROOT / "mull"
+    mull = ROOT / MULL
     widths = sorted(int(path.name.removesuffix("bits")) for path in mull.glob("*bits")
                     if path.is_dir() and path.name.removesuffix("bits").isdecimal())
     if not widths:
-        raise SystemExit("No multiplication packages found under mull/")
+        raise SystemExit("No multiplication packages found under aarch64/mull/")
     for bits in widths:
-        package = Path(f"mull/{bits}bits/top")
+        package = MULL / f"{bits}bits/top"
         common = ROOT / package / "common"
         if not (common / "baseline.c").is_file() or bits <= 0 or bits % 64:
             raise SystemExit(f"Invalid multiplication package: {package}")
@@ -111,7 +114,7 @@ def archive_validation(native, package):
 
 
 def field_driver(package, header, native):
-    group, field, operation, *variant = package.parent.relative_to("gf").parts
+    group, field, operation, *variant = package.parent.relative_to(GF).parts
     montgomery = operation in ("montmul", "montsqr")
     tower = field in ("fp6", "fp12")
     if tower:
@@ -169,7 +172,7 @@ def field_driver(package, header, native):
 
 def field_files():
     shell = template("field-do.sh")
-    for top in sorted((ROOT / "gf").rglob("top")):
+    for top in sorted((ROOT / GF).rglob("top")):
         if not top.is_dir():
             continue
         package = top.relative_to(ROOT)

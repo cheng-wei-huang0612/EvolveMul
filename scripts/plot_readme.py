@@ -11,6 +11,7 @@ from matplotlib.ticker import StrMethodFormatter
 
 
 ROOT = Path(__file__).resolve().parents[1]
+MULL = Path("aarch64/mull")
 README = ROOT / "README.md"
 PLOTS = ROOT / "docs/benchmarks"
 SERIES = {
@@ -34,7 +35,7 @@ def selected_result(directory):
 
 
 def comparison(document):
-    """Keep the three comparison columns and read each selection from mull/."""
+    """Keep the three comparison columns and read each selection from aarch64/mull/."""
     header = "| Operand size | Archived assembly | " + " | ".join(
         f"{name} cycles/call" for name in SERIES
     ) + " |"
@@ -46,7 +47,7 @@ def comparison(document):
     for row in rows:
         size, _, _, *others = row.strip("| ").split(" | ")
         bits = int(size.split()[0].lstrip("["))
-        directory = f"mull/{bits}bits"
+        directory = MULL / f"{bits}bits"
         assembly, cycles = selected_result(directory)
         cells = [cycles, *others]
         values = [float(cell.replace(",", "")) for cell in cells]
@@ -55,7 +56,7 @@ def comparison(document):
         data[bits] = values
         link = f"[{bits} bits]({directory}/top/README.md)"
         table.append("| " + " | ".join([link, assembly, *cells]) + " |")
-    widths = sorted(int(p.name[:-4]) for p in (ROOT / "mull").glob("[0-9]*bits") if p.is_dir())
+    widths = sorted(int(p.name[:-4]) for p in (ROOT / MULL).glob("[0-9]*bits") if p.is_dir())
     if list(data) != widths[:len(rows)] or not data or max(data) != 131072:
         raise ValueError("Expected one comparison row per width through 131072 bits in ascending order")
     document = document[:start] + "\n".join(table) + document[end:]
@@ -65,7 +66,7 @@ def comparison(document):
     end = document.index("\n\n", start)
     standalone = document[start:end].splitlines()[:2]
     for bits in widths[len(rows):]:
-        directory = f"mull/{bits}bits"
+        directory = MULL / f"{bits}bits"
         assembly, cycles = selected_result(directory)
         standalone.append(f"| [{bits} bits]({directory}/top/README.md) | {assembly} | {cycles} |")
     document = document[:start] + "\n".join(standalone) + document[end:]

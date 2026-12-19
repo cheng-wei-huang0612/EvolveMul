@@ -27,6 +27,10 @@ from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 # Archive discovery and native measurements
 
+AARCH64 = Path("aarch64")
+MULL = AARCH64 / "mull"
+GF = AARCH64 / "gf"
+
 ARCHIVE_NAME = re.compile(r"__(\d+)\.opt\.([0-9a-f]{16,64})\.s")
 RUNNER_DEFAULT = re.compile(
     r'^[ \t]*artifact=(?:"\$runner_dir/(?P<fixed>[^"$`\\\r\n]+)"'
@@ -491,7 +495,7 @@ def render_group(readme, document, implementations):
     directory = readme.parent
     children = sorted({directory / implementation.relative_to(directory).parts[0]
                        for implementation in implementations})
-    if directory == ROOT / "mull":
+    if directory == ROOT / MULL:
         children.sort(key=lambda child: int(child.name.removesuffix("bits")))
     elif all(re.fullmatch(r"fp[0-9]*", child.name) for child in children):
         children.sort(key=lambda child: int(child.name[2:] or "1"))
@@ -632,7 +636,7 @@ def render_implementation(root, readme, document, implementation, records, packa
     headers.extend(column for column in columns.values() if column not in headers)
     column_index = {architecture: headers.index(column) for architecture, column in columns.items()}
     m4_indices = [index for name, index in column_index.items() if name.startswith("apple-m4-")]
-    annotate = implementation.parent == root / "mull" and bool(m4_indices)
+    annotate = implementation.parent == root / MULL and bool(m4_indices)
     any_marked = False
     archived_rows = {}
     extra_rows = []
@@ -743,7 +747,7 @@ def render_selection(root, readme, document, implementation, packages, records):
             continue
         record = selection_record(root, implementation, architecture, package, records)
         cycles = selection_cycles(record)
-        if (record and implementation.parent == root / "mull" and architecture != PI5
+        if (record and implementation.parent == root / MULL and architecture != PI5
                 and mull_uses_frame_scratch(package.archive)):
             cycles += r"\*"
         selected_rows.append([label, relative_link(package.archive, readme), cycles])
@@ -757,7 +761,7 @@ def render_selection(root, readme, document, implementation, packages, records):
 
 def manifest_path(implementation):
     package = implementation / "top"
-    if implementation.parent == ROOT / "mull":
+    if implementation.parent == ROOT / MULL:
         from readme_mull import manifest_name
         return package / manifest_name(int(implementation.name.removesuffix("bits")))
     return package / "SHA256SUMS"
@@ -773,7 +777,7 @@ def package_manifest(readme, packages):
 
 def render_top(root, readme, source, implementation, records, packages):
     """Derive the whole standalone README from the contract, runners and results."""
-    if implementation.parent == root / "mull":
+    if implementation.parent == root / MULL:
         from readme_mull import sections
     else:
         from readme_gf import sections
@@ -803,7 +807,7 @@ def render_top(root, readme, source, implementation, records, packages):
                               format_count(record["calls"]), format_count(record["correctness_cases"])])
         runner = relative_link(package.runner, readme, f"`{arch}/do`") if package.runner else "—"
         rows.append([label, runner, relative_link(package.artifact, readme), cycles])
-        if implementation.parent == root / "mull" and arch != PI5 and mull_uses_frame_scratch(package.archive):
+        if implementation.parent == root / MULL and arch != PI5 and mull_uses_frame_scratch(package.archive):
             warnings.append(label.removeprefix("Apple M4 "))
 
     blocks = [f"# Standalone {symbol[1]}", contract, "## Selected assembly and benchmarks",
@@ -835,8 +839,8 @@ def render(root, readme, kind, implementations, records, packages, *, document, 
 
 ROOT = Path(sys.argv.pop(1)).resolve().parent
 sys.path.insert(0, str(ROOT / "scripts"))
-FIELD = ROOT / "gf/2p255m19"
-PILOT = (ROOT / "mull/256bits", ROOT / "mull/512bits", FIELD, ROOT / "gf/3t2p324m1/fp2")
+PILOT = (ROOT / MULL / "256bits", ROOT / MULL / "512bits",
+         ROOT / GF / "2p255m19", ROOT / GF / "3t2p324m1/fp2")
 BENCHMARKS = ROOT / "docs/benchmarks"
 LEGACY_SCORES = BENCHMARKS / "gen-readme-pi5-legacy.csv"
 RECORDS = {
@@ -887,7 +891,12 @@ def resolve_path(argument):
     path = Path(argument)
     if not path.is_absolute() and not path.exists():
         path = ROOT / path
-    return path.resolve()
+    path = path.resolve()
+    if path.is_relative_to(ROOT):
+        relative = path.relative_to(ROOT)
+        if relative.parts and relative.parts[0] in (MULL.name, GF.name):
+            raise ValueError(f"{relative} has moved. Use --dir={AARCH64 / relative} instead.")
+    return path
 
 
 def resolve_readme(argument):
@@ -906,8 +915,11 @@ def targets(arguments, recursive):
     result = {}
     for argument in arguments or PILOT:
         path = resolve_path(argument)
+        if descend and path == ROOT:
+            # Avoid discovering private experiments or other worktrees.
+            path = ROOT / AARCH64
         if (descend and path.is_dir() and path.is_relative_to(ROOT)
-                and (path == ROOT or not (path / "README.md").is_file())
+                and not (path / "README.md").is_file()
                 and not (path.name == "top" and is_implementation(path.parent))):
             directory = path
             implementations = implementation_directories(directory)
@@ -1174,8 +1186,8 @@ def run(args):
         for implementation in implementations:
             package = packages[implementation].get(architecture)
             if args.select_ecore:
-                if not implementation.is_relative_to(ROOT / "gf"):
-                    raise ValueError("--select-ecore is for gf/ packages with M4 support")
+                if not implementation.is_relative_to(ROOT / GF):
+                    raise ValueError("--select-ecore is for aarch64/gf/ packages with M4 support")
                 if package is None:
                     package = packages[implementation].get("apple-m4-pcore")
             if package is None and architecture != PI5:
@@ -1196,7 +1208,7 @@ def run(args):
                         records[architecture], outputs, snapshots)
                     continue
                 candidates = archives(implementation) if args.all_archives else [selection]
-                if args.all_archives and architecture != PI5 and implementation.parent == ROOT / "mull":
+                if args.all_archives and architecture != PI5 and implementation.parent == ROOT / MULL:
                     candidates = mull_m4_candidates(implementation, candidates)
                 for archive in candidates:
                     print(f"Benchmarking {archive.relative_to(ROOT)} on {architecture}", file=sys.stderr, flush=True)
@@ -1266,7 +1278,7 @@ def main():
                         help="Local benchmark target (default: cortex-a76 on Raspberry Pi 5)")
     parser.add_argument("--all-archives", action="store_true", help="Benchmark every eligible opt archive")
     parser.add_argument("--select-ecore", action="store_true",
-                        help="Screen all gf/ archives, recheck close E-core results and package the winner")
+                        help="Screen all aarch64/gf/ archives, recheck close E-core results and package the winner")
     parser.add_argument("--reps", type=int, help="Override the runner's sample count")
     parser.add_argument("--calls", type=int, help="Override calls per sample")
     actions = parser.add_mutually_exclusive_group()

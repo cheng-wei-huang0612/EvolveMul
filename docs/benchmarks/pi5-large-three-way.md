@@ -89,9 +89,9 @@ The default cache directories are `~/.cache/EvolveMul/bench-gmp` and
 
 | Input to the benchmark | SHA-256 |
 | --- | --- |
-| [262144-bit assembly](../../mull/262144bits/opt/__6.opt.300c0706187c0d7c.s) | `300c0706187c0d7c65c50c65b7f5d591d9978019e5f8a48a97289c0dd4460890` |
-| [524288-bit assembly](../../mull/524288bits/opt/__7.opt.66e6c86257041bc7.s) | `66e6c86257041bc7bf916f20630ea332f2717c4388798df2835b2073c16795bf` |
-| [1048576-bit assembly](../../mull/1048576bits/opt/__7.opt.062728101c1c404f.s) | `062728101c1c404ffdda77c79bd668ecf335af2da1dc26abf304f2612473fdd5` |
+| [262144-bit assembly](../../aarch64/mull/262144bits/opt/__6.opt.300c0706187c0d7c.s) | `300c0706187c0d7c65c50c65b7f5d591d9978019e5f8a48a97289c0dd4460890` |
+| [524288-bit assembly](../../aarch64/mull/524288bits/opt/__7.opt.66e6c86257041bc7.s) | `66e6c86257041bc7bf916f20630ea332f2717c4388798df2835b2073c16795bf` |
+| [1048576-bit assembly](../../aarch64/mull/1048576bits/opt/__7.opt.062728101c1c404f.s) | `062728101c1c404ffdda77c79bd668ecf335af2da1dc26abf304f2612473fdd5` |
 | GMP `libgmp.a` | `ee61df5a665305412c377e87eef6516a7ba6fdf5b9849e1340bebd13a22a3fa4` |
 | GMP `gmp-mparam.h` | `5e42ef54e0444e67d26e282b104c01b80e70160185df587c2449267298f9d39a` |
 | s2n-bignum `libs2nbignum.a` | `c84088dadfb5542f72fb7a7c763cc32f980fdce904f391994df83d5075d00c63` |
@@ -117,6 +117,6 @@ signed-difference Karatsuba, invoking the 131072-bit NTT 3, 9 and
 
 | Earlier input | SHA-256 |
 | --- | --- |
-| [262144-bit assembly](../../mull/262144bits/opt/__0.opt.991397dfff0a9fcd.s) | `991397dfff0a9fcde453ebd773ff177eaaa12e5bd16cf93c702852d89bca38ae` |
-| [524288-bit assembly](../../mull/524288bits/opt/__0.opt.0b1e4bd75564f7b4.s) | `0b1e4bd75564f7b4c3a23f179c1e9386062ea38f54d035acc68654b383d386d5` |
-| [1048576-bit assembly](../../mull/1048576bits/opt/__0.opt.a3e034e7a720662e.s) | `a3e034e7a720662e90bcff602298f2168a8784b7102f0e2cb17c3d961f1fd1e0` |
+| [262144-bit assembly](../../aarch64/mull/262144bits/opt/__0.opt.991397dfff0a9fcd.s) | `991397dfff0a9fcde453ebd773ff177eaaa12e5bd16cf93c702852d89bca38ae` |
+| [524288-bit assembly](../../aarch64/mull/524288bits/opt/__0.opt.0b1e4bd75564f7b4.s) | `0b1e4bd75564f7b4c3a23f179c1e9386062ea38f54d035acc68654b383d386d5` |
+| [1048576-bit assembly](../../aarch64/mull/1048576bits/opt/__0.opt.a3e034e7a720662e.s) | `a3e034e7a720662e90bcff602298f2168a8784b7102f0e2cb17c3d961f1fd1e0` |

@@ -57,7 +57,7 @@ def candidates(bits):
 
 
 def selected(bits, core):
-    top = ROOT / "mull" / f"{bits}bits" / "top"
+    top = ROOT / "aarch64/mull" / f"{bits}bits" / "top"
     directory = top / f"apple-m4-{core}"
     artifact, = directory.glob("*.opt.*.s")
     digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
@@ -83,7 +83,7 @@ def compile_case(work, core, bits, calls, name, flags, include, libs):
                     work / "arm" / folder / f"{name}.S", "-o", obj], check=True)
         libs = [obj]
     ref = "schoolbook" if bits >= 4096 else f"mul{bits}_c"
-    baseline = ROOT / "mull" / f"{bits}bits" / "top" / "common" / "baseline.c"
+    baseline = ROOT / "aarch64/mull" / f"{bits}bits" / "top" / "common" / "baseline.c"
     sp.run([CC, *FLAGS, *target, *include, *flags, f"-DBITS={bits}", f"-DFUNCTION=mul{bits}",
             f"-DPRODUCT_ENTRY={name}", f"-DREFERENCE={ref}", f"-DCALLS={calls}",
             HERE / "bench-mul-m4.c", baseline, *libs, "-o", exe], check=True)

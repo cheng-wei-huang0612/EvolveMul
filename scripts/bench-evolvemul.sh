@@ -13,7 +13,7 @@ trap 'exit 1' HUP INT TERM
 
 select_archive() {
     archive_bits=$1
-    set -- "$root/mull/${archive_bits}bits/top/cortex-a76/"*.opt.*.s
+    set -- "$root/aarch64/mull/${archive_bits}bits/top/cortex-a76/"*.opt.*.s
     [ "$#" -eq 1 ] && [ -f "$1" ] ||
         fail "Expected one selected Cortex-A76 archive for $archive_bits bits."
     filename=${1##*/}
